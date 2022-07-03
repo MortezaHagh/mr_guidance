@@ -10,7 +10,7 @@ from create_mrdsl_model import CreateDstarLiteModel
 # dist_type: manhattan or euclidean
 # expand_method: random or heading
 setting = {'adj_type': '4adj', 'dist_type': 'manhattan',
-           'expand_method': 'heading', 'res_len': 1}
+           'expand_method': 'heading', 'res_len': 1000}
 model = CreateDstarLiteModel(setting)
 
 # # mrpp dstar lite
@@ -39,7 +39,15 @@ print('run_time: ', str(run_time))
 # # results-json
 # [jsonRobots, jsonMap] = results(model)
 
-# print(paths[0].__dict__)
+i=0
+print(paths[i].actions)
+print("len actions ", len(paths[i].actions))
+print("======")
+print(paths[i].headings)
+print("len headings ", len(paths[i].headings))
+print("======")
+print(paths[i].nodes)
+print("len nodes ", len(paths[i].nodes))
 
 # plot
 fig, ax = plot_model(model)

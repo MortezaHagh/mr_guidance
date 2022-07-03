@@ -1,5 +1,6 @@
 import time
 import numpy as np
+from reorder import reorder
 from mrpp_dsl.cal_cost import cal_cost
 from mrpp_dsl.initialize import initialize
 from mrpp_dsl.update_map import update_map
@@ -13,13 +14,19 @@ from mrpp_dsl.adapted_dstarlite import adapted_dstarlite
 
 class Path(object):
     def __init__(self, model, robot):
-        # path summery
-        nodes = np.array(robot.path)
-        inds = np.where(np.diff(nodes) != 0)
-        inds = np.append(inds, len(nodes)-1)
-        self.nodes = nodes[inds]
+        # # path summery
+        # nodes = np.array(robot.path)
+        # inds = np.where(np.diff(nodes) != 0)
+        # inds = np.append(inds, len(nodes)-1)
+        # self.nodes = nodes[inds]
 
-        # self.nodes = np.array(robot.path)
+        robot.dirs.pop(0)
+        robot.dirs.append(robot.dirs[-1])
+        headings = np.rad2deg(robot.dirs)
+        actions = np.array(robot.actions)
+        self.nodes = np.array(robot.path)
+        # self.headings, self.actions = headings, actions
+        [self.headings, self.actions] = reorder(headings, actions)
         self.x = np.array([model.nodes.x[i] for i in self.nodes])
         self.y = np.array([model.nodes.y[i] for i in self.nodes])
         self.dirs = node_to_dir(self.x, self.y)
@@ -38,7 +45,7 @@ def main(model):
     k = 0
     times = []
     robot_list = [i for i in range(model.robot_count)]
-    is_complete = [False for i in range(model.robot_count)]
+    is_complete = [0 for i in range(model.robot_count)]
 
     # # multirobot D*Lite PP
     while False in is_complete:
@@ -55,7 +62,7 @@ def main(model):
                 model, open[r], robots[r], is_complete[r], update_list)
 
             # update Robot list
-            if is_complete[r] == True:
+            if is_complete[r] == 2:
                 robot_list.remove(r)
 
         # time
@@ -65,7 +72,7 @@ def main(model):
         t = t+1
         is_failed = failure_check(robots, robot_list, t)
         if is_failed == True:
-            if k == 2:
+            if k == 4:
                 print("**** failed in path planning for all robots ****")
                 break
             else:

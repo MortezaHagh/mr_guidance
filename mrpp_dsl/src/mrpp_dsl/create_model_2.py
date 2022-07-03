@@ -16,13 +16,13 @@ class Map(object):
 
 
 class Robot(object):
-    def __init__(self, map, xs, ys, xt, yt, dir, id, nodes_count):
+    def __init__(self, map, xs, ys, xt, yt, heading, id, nodes_count):
 
         self.xs = xs
         self.ys = ys
         self.xt = xt
         self.yt = yt
-        self.dir = np.deg2rad(np.random.choice([0, 90, 180, 270], 1)[-1])
+        self.heading = np.deg2rad(np.random.choice([0, 90, 180, 270], 1)[-1])
         self.start_node = (self.ys - map.y_min)*(map.nx) + \
             self.xs-map.x_min
         self.goal_node = (self.yt - map.y_min)*(map.nx) + \
@@ -39,6 +39,8 @@ class Robot(object):
         self.RHS = np.inf*np.ones(nodes_count)
         self.RHS[self.goal_node] = 0
         self.start = {'node': self.start_node, 'key': np.inf*np.ones(2)}
+        self.actions = []
+        self.dirs = [self.heading]
 
 
 class Obstacles(object):

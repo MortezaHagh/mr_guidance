@@ -1,0 +1,8 @@
+
+def reorder(headings, actions):
+    for i in range(len(actions)-1):
+        if actions[i]=='wait' and actions[i+1]=='turn':
+            actions[i] = "turn"
+            actions[i+1]="wait"
+            headings[i] = headings[i+1]
+    return headings, actions

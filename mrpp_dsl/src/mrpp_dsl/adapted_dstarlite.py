@@ -1,4 +1,5 @@
 import numpy as np
+from copy import copy
 from mrpp_dsl.distance import distance
 from mrpp_dsl.turn_cost import turn_cost
 from mrpp_dsl.update_vertex import update_vertex
@@ -23,6 +24,13 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
         if model.GV[node] == robot.id:
             model.GV[node] = 0
 
+    # update update_list after reaching the goal
+    if is_complete == 1:
+        nodes = [robot.start['node']]
+        model.GV[robot.start['node']] = robot.id
+        [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
+        return model, open, robot, is_complete, update_list
+
     to_update = []
     v = [i for i in range(model.robot_count+1) if i != (robot.id-1)]
     for iv in v:
@@ -38,9 +46,11 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
 
     # not successful
     if robot.csp_flag == False:
+        robot.actions.append('wait')
         nodes = [robot.start['node']]
-        model.GV[robot.start['node']] = robot.id
         robot.path.append(nodes[-1])
+        robot.dirs.append(robot.heading)
+        model.GV[robot.start['node']] = robot.id
         [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
         return model, open, robot, is_complete, update_list
 
@@ -58,16 +68,30 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
     if model.expand_method == 'random':
         tie_breaker = np.random.rand(len(candids))
     elif model.expand_method == 'heading':
-        dtheta = turn_cost(robot.start['node'], candids, model, robot.dir)
+        dtheta = turn_cost(robot.start['node'], candids, model, robot.heading)
         tie_breaker = np.abs(dtheta)
 
     c2 = [tie_breaker, c1]
     inds = np.lexsort(c2)
+    robot.heading = robot.heading + dtheta[inds[0]]
+
+    # actions
+    if not dtheta[inds[0]] == 0:
+        robot.actions.append('turn')
+        robot.dirs.append(robot.heading)
+        robot.path.append(robot.start['node'])
+        robot.prev_path.remove(robot.start['node'])
+        nodes = [robot.start['node']]
+        k = 1
+    else:
+        nodes = []
+        k = 0
 
     # new start node and move
+    robot.actions.append('move')
     robot.start['node'] = candids[inds[0]]
     robot.path.append(robot.start['node'])
-    robot.dir = robot.dir + dtheta[inds[0]]
+    robot.dirs.append(robot.heading)
     slx = model.nodes.x[robot.s_last]
     sly = model.nodes.y[robot.s_last]
     x = model.nodes.x[robot.start['node']]
@@ -77,8 +101,8 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
     # reservation
     if robot.start['node'] != robot.goal_node:
         s = robot.start['node']
-        nodes = [s]
-        while s != robot.goal_node and len(nodes) < model.res_len:
+        nodes.append(s)
+        while s != robot.goal_node and len(nodes) < (model.res_len+k):
             succ = model.successors[s]
             succ_ind = [i for i, n in enumerate(
                 succ) if model.GV[n] in [0, robot.id]]
@@ -92,7 +116,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
             s = candids[inds[0]]
             nodes.append(s)
     else:
-        is_complete = True
+        is_complete = 1
         nodes = [robot.goal_node]
 
     # update GV of new path
