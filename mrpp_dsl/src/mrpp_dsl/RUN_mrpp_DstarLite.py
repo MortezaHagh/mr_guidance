@@ -1,0 +1,53 @@
+from main import main
+from results import results
+import matplotlib.pyplot as plt
+from plot_model import plot_model
+from plot_solution import plot_solution
+from plot_animation import PlotAnimation1
+from create_mrdsl_model import CreateDstarLiteModel
+
+
+# dist_type: manhattan or euclidean
+# expand_method: random or heading
+setting = {'adj_type': '4adj', 'dist_type': 'manhattan',
+           'expand_method': 'heading', 'res_len': 1}
+model = CreateDstarLiteModel(setting)
+
+# # mrpp dstar lite
+[paths, times, robot_count] = main(model)
+
+# results
+tpl = 0
+tps = 0
+tpt = 0
+makespan = 0
+run_time = sum(times)
+for p in paths:
+    tpl += p.length
+    tps += p.smoothness
+    tpt += p.turns
+    makespan = max(makespan, p.makespan)
+
+
+# print results
+print('tpl: ', str(tpl))
+print('tps: ', str(tps))
+print('tpt: ', str(tpt))
+print('makespan: ', str(makespan))
+print('run_time: ', str(run_time))
+
+# # results-json
+# [jsonRobots, jsonMap] = results(model)
+
+# print(paths[0].__dict__)
+
+# plot
+fig, ax = plot_model(model)
+plot_solution(paths, ax)
+plt.show()
+
+# # animation
+# fig, ax = plot_model(model)
+# animation = PlotAnimation1(fig, ax, paths)
+# animation.anim.save('results/animation2.gif', fps=4)
+# plt.show()

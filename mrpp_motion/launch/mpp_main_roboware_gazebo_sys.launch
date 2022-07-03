@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<launch>
+   
+    <!-- args -->
+    <arg name="from_database" default="False"/>
+    <arg name="warehouse" default="DKN"/>
+    <arg name="path_unit" default="0.5"/>
+
+    <!-- <include file="$(find init_sim)/launch/empty_world.launch"/> -->
+    <!-- <include file="$(find init_sim)/launch/launch_map_robots.launch"/> -->
+
+
+    <node pkg="mrpp_motion" type="main.py" name="main_motion" output="screen" args="-from_database $(arg from_database) -warehouse $(arg warehouse) -path_unit $(arg path_unit)">
+    </node>
+
+    <!-- launch-prefix="bash -c 'sleep 5; $0 $@'"" -->
+</launch>

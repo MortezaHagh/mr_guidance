@@ -1,0 +1,51 @@
+
+class Params(object):
+    def __init__(self) -> None:
+        self.simParams()
+    
+    def set_name_space(self, name_space):
+        self.name_space = name_space
+        self.cmd_topic = name_space+self.cmd_topic
+        self.lis_topic = name_space+self.lis_topic
+        self.action_name = name_space+self.action_name
+        
+    # parameters for simulation
+    def sim_params(self):
+        self.lis_topic = '/odom'
+        self.action_name = "/motion_action"
+        self.cmd_topic = '/cmd_vel'
+        self.path_strategy = ""
+        self.angular_max_speed = 0.4
+        self.linear_max_speed =  0.8
+        self.dis_tres = 0.15
+        self.ang_tres = 0.1
+        self.name_space = ''
+
+    # parameters for swimbot
+    def swimbot_params(self):
+        self.lis_topic = '/t1/odom'
+        self.action_name = "/t1/srpp_action_swimbot"
+        self.cmd_topic = '/t1/cmd_vel'
+        self.path_strategy_short = 1
+        self.angular_max_speed = 0.2
+        self.linear_max_speed =  0.1
+        self.dis_tres = 0.1
+        self.ang_tres = 0.1
+        self.name_space = '/t1'
+
+    # parameters for cynor
+    def cynor_params(self):
+        self.lis_topic = '/robot_abs_position'
+        self.action_name = "srpp_action_cynor"
+        self.cmd_topic = '/cmd_vel'
+        self.path_strategy_short = 0
+        self.angular_max_speed = 0.3
+        self.linear_max_speed = 0.3
+        self.dis_tres = 0.10
+        self.ang_tres = 0.05
+        self.name_space = 'cynor'
+
+        # self.angular_max_speed = 0.2
+        # self.linear_max_speed = 0.3
+        # self.dis_tres = 0.07
+        # self.ang_tres = 0.1
