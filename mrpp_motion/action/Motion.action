@@ -1,7 +1,6 @@
 # Define the goal
 geometry_msgs/Pose2D[] poses
 int32[] robot_nodes
-float32[] robot_path_lens
 ---
 # Define the result
 string result

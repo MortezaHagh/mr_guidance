@@ -2,15 +2,15 @@
 
 import sys
 import rospy
-from my_client import Client
 from parameters import Params
 from robot_path import robot_path
-from motion_server import MotionAction
+from motion_ac_client import Client
+from motion_ac_server import MotionActionServer
 
 # settings
 # path strategy: 'summery', ''
 path_unit = 0.5
-path_strategy = ''
+path_strategy = "summery"
 warehouse = 'DKN'
 from_database = False
 
@@ -50,33 +50,31 @@ rospy.init_node("MRPP", anonymous=True)
 
 # action servers
 action_params = []
-for nr in range(robot_count):
-    name_s = '/t' + str(nr)
+for ir in range(robot_count):
+    name_s = '/t' + str(ir)
     action_params.append(Params())
-    action_params[nr].set_name_space(name_s)
+    action_params[ir].set_name_space(name_s)
 
-    MotionAction(action_params[nr])
+    MotionActionServer(action_params[ir])
     rospy.sleep(0.1)
 
-# # calling action clients
-# ac_client = [0 for i in range(robot_count)]
-# r_state = [0 for i in range(robot_count)]
+# calling action clients
+ac_client = [0 for i in range(robot_count)]
+r_state = [0 for i in range(robot_count)]
 
-# for nr in range(robot_count):
-#     robot_data = [data[i][nr] for i in range(len_data)]
-#     ac_client[nr] = Client(init_params[nr].action_name, robot_data, path_unit)
-#     r_state[nr] = ac_client[nr].client_obj.get_state()
+for ir in range(robot_count):
+    ac_client[ir] = Client(action_params[ir].action_name, paths[ir], path_unit)
+    r_state[ir] = ac_client[ir].client_obj.get_state()
 
-# # checking states and getting results
-# s_flag = [True for i in range(robot_count)]
-# while any([s < 2 for s in r_state]):
-#     for nr in range(robot_count):
-#         r_state[nr] = ac_client[nr].client_obj.get_state()
-#         if s_flag[nr] and r_state[nr] >= 2:
-#             rospy.loginfo(
-#                 "Main: " + str(ac_client[nr].client_obj.get_result()))
-#             s_flag[nr] = False
-#         rospy.sleep(0.2)
+# checking states and getting results
+s_flag = [True for i in range(robot_count)]
+while any([s < 2 for s in r_state]):
+    for ir in range(robot_count):
+        r_state[ir] = ac_client[ir].client_obj.get_state()
+        if s_flag[ir] and r_state[ir] >= 2:
+            rospy.loginfo(
+                "Main: " + str(ac_client[ir].client_obj.get_result()))
+            s_flag[ir] = False
+        rospy.sleep(0.2)
 
-print(paths[1].__dict__)
 rospy.loginfo("Main function finished.")

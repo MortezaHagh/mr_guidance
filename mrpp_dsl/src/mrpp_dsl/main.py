@@ -13,13 +13,13 @@ from mrpp_dsl.adapted_dstarlite import adapted_dstarlite
 
 class Path(object):
     def __init__(self, model, robot):
-        # # path summery
-        # nodes = np.array(robot.path)
-        # inds = np.where(np.diff(nodes) != 0)
-        # inds = np.append(inds, len(nodes)-1)
-        # self.nodes = nodes[inds]
+        # path summery
+        nodes = np.array(robot.path)
+        inds = np.where(np.diff(nodes) != 0)
+        inds = np.append(inds, len(nodes)-1)
+        self.nodes = nodes[inds]
 
-        self.nodes = np.array(robot.path)
+        # self.nodes = np.array(robot.path)
         self.x = np.array([model.nodes.x[i] for i in self.nodes])
         self.y = np.array([model.nodes.y[i] for i in self.nodes])
         self.dirs = node_to_dir(self.x, self.y)

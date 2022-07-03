@@ -1,7 +1,7 @@
 
 class Params(object):
-    def __init__(self) -> None:
-        self.simParams()
+    def __init__(self):
+        self.sim_params()
     
     def set_name_space(self, name_space):
         self.name_space = name_space
@@ -14,11 +14,11 @@ class Params(object):
         self.lis_topic = '/odom'
         self.action_name = "/motion_action"
         self.cmd_topic = '/cmd_vel'
-        self.path_strategy = ""
+        self.path_strategy = "summery"
         self.angular_max_speed = 0.4
         self.linear_max_speed =  0.8
-        self.dis_tres = 0.15
-        self.ang_tres = 0.1
+        self.dis_tresh = 0.15
+        self.ang_tresh = 0.1
         self.name_space = ''
 
     # parameters for swimbot
@@ -29,8 +29,8 @@ class Params(object):
         self.path_strategy_short = 1
         self.angular_max_speed = 0.2
         self.linear_max_speed =  0.1
-        self.dis_tres = 0.1
-        self.ang_tres = 0.1
+        self.dis_tresh = 0.1
+        self.ang_tresh = 0.1
         self.name_space = '/t1'
 
     # parameters for cynor
@@ -41,11 +41,11 @@ class Params(object):
         self.path_strategy_short = 0
         self.angular_max_speed = 0.3
         self.linear_max_speed = 0.3
-        self.dis_tres = 0.10
-        self.ang_tres = 0.05
+        self.dis_tresh = 0.10
+        self.ang_tresh = 0.05
         self.name_space = 'cynor'
 
         # self.angular_max_speed = 0.2
         # self.linear_max_speed = 0.3
-        # self.dis_tres = 0.07
-        # self.ang_tres = 0.1
+        # self.dis_tresh = 0.07
+        # self.ang_tresh = 0.1
