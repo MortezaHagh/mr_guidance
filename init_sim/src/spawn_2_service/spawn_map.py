@@ -73,7 +73,7 @@ print("Got it.")
 spawn_obst = rospy.ServiceProxy("gazebo/spawn_sdf_model", SpawnModel)
 
 # model file
-with open('/home/morteza/catkin_ws/src/init_sim/models/cylinder1/model2.sdf', 'r') as file2:
+with open(pkg_path+'/models/cylinder1/model2.sdf', 'r') as file2:
     model_file = file2.read()
 
 # spawn models
