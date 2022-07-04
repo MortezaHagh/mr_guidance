@@ -4,7 +4,7 @@ from collections import namedtuple
 from math import atan2, sin, cos, tan, pi, hypot
 from typing import List, Union
 
-Waypoint = namedtuple('Waypoint', ['x', 'y'])
+Waypoint = namedtuple('Waypoint', ['x', 'y', 't'])
 LineSegment = namedtuple('LineSegment', ['x0', 'y0', 'x1', 'y1', 'finish_t'])
 ArcSegment = namedtuple('ArcSegment', ['r', 'cx', 'cy', 'a0', 'a1', 'finish_t'])
 WaitSegment = namedtuple('WaitSegment', ['finish_t'])
@@ -14,7 +14,7 @@ PathSegment = Union[LineSegment, ArcSegment]
 # Breaks a discrete p into segments of lines and arcs.
 #
 # Arguments:
-# - p: path; a list of waypoints, where each waypoint has members of x, y.
+# - p: path; a list of waypoints, where each waypoint has members of x, y, t.
 # - turning_radius: used to generate arcs
 #
 # Returns:
@@ -51,7 +51,11 @@ def joint_segment(p, i, r):
     if a0 > a1:
         t0 += pi
         t1 += pi
-    return ArcSegment(r, cx, cy, t0, t1, None)
+    # Calculate finish time
+    arc_length = r * abs(a1 - a0)
+    nominal_speed = hypot(p[i-1].x - p[i].x, p[i-1].y - p[i].y) / (p[i].t - p[i-1].t)
+    t_finish = p[i].t + 1/2 * arc_length / nominal_speed
+    return ArcSegment(r, cx, cy, t0, t1, t_finish)
 
 def connecting_segment(p, i, j, r):
     # Calculate line direction
@@ -85,7 +89,15 @@ def connecting_segment(p, i, j, r):
     x1 = p[j].x - end_offset * ex
     y0 = p[i].y + start_offset * ey
     y1 = p[j].y - end_offset * ey
-    return LineSegment(x0, y0, x1, y1, None)
+    # Calculate time at the end of the path
+    if end_offset == 0:
+        t_finish = p[j].t
+    else:
+        nominal_speed = L / (p[j].t - p[i].t)
+        end_arc_length = r * abs(end_rotation)
+        t_finish = p[j].t - 1/2 * end_arc_length / nominal_speed
+    # Return
+    return LineSegment(x0, y0, x1, y1, t_finish)
 
 def arrival_heading(p, i):
     assert i >= 1
@@ -103,25 +115,27 @@ def _visualize_segments(segments):
     for s in segments:
         if type(s) is LineSegment:
             plt.plot([s.x0, s.x1], [s.y0, s.y1], 'k-')
+            plt.plot(s.x1, s.y1, 'k.')
+            plt.annotate('  t = %.2f' % s.finish_t, (s.x1, s.y1))
         elif type(s) is ArcSegment:
-            plt.plot(s.cx, s.cy, 'b.')
             t = np.linspace(s.a0, s.a1, 20)
-            plt.plot(s.cx + s.r * np.cos(t), s.cy + s.r * np.sin(t), 'b-')
-            plt.plot(s.cx + s.r * cos(s.a0), s.cy + s.r * sin(s.a0), 'g.')
+            plt.plot(s.cx + s.r * np.cos(t), s.cy + s.r * np.sin(t), 'k-')
+            plt.plot(s.cx + s.r * cos(s.a1), s.cy + s.r * sin(s.a1), 'k.')
+            plt.annotate('  t = %.2f' % s.finish_t, (s.cx + s.r * cos(s.a1), s.cy + s.r * sin(s.a1)))
     plt.axis('equal')
     plt.show()
 
 def test_visualize():
     import matplotlib.pyplot as plt
     path = [
-        Waypoint(0, 0),
-        Waypoint(1, 0),
-        Waypoint(1, 1),
-        Waypoint(1, 2),
-        Waypoint(1, 3),
-        Waypoint(2, 4),
-        Waypoint(2, 3),
-        Waypoint(3, 4)
+        Waypoint(0, 0, 0),
+        Waypoint(1, 0, 1),
+        Waypoint(1, 1, 2),
+        Waypoint(1, 2, 3),
+        Waypoint(1, 3, 4),
+        Waypoint(2, 4, 5),
+        Waypoint(2, 3, 6),
+        Waypoint(3, 4, 7)
     ]
     segments = segment_path(path, 0.1)
     for p in path:
