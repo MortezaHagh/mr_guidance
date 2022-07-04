@@ -39,7 +39,7 @@ class Robot(object):
         self.RHS = np.inf*np.ones(nodes_count)
         self.RHS[self.goal_node] = 0
         self.start = {'node': self.start_node, 'key': np.inf*np.ones(2)}
-        self.actions = []
+        self.actions = ['wait']
         self.dirs = [self.heading]
 
 
