@@ -2,6 +2,7 @@
 
 import tf
 import rospy
+import time
 import numpy as np
 from nav_msgs.msg import Odometry
 from math import sqrt, pow, pi, atan2
@@ -11,10 +12,11 @@ from tf.transformations import euler_from_quaternion
 
 class WayPointsTrack():
 
-    def __init__(self, path, init_params):
+    def __init__(self, goal, init_params):
 
         # parameters
-        self.path = path
+        self.path = goal.poses
+        self.actions = goal.actions
         self.linear_speed = 1.0
         self.angular_speed = 0.5
         self.topic_type = Odometry
@@ -42,8 +44,16 @@ class WayPointsTrack():
         # move one by one to waypoints in the list
         waypoints = self.path
         for i in range(1, len(waypoints)):
-            self.go_to_point(waypoints[i])
-            self.heading(waypoints[i].theta, self.ang_tresh2)
+            if self.actions[i] == 'wait':
+                rospy.sleep(1.5)
+            elif self.actions[i] == 'move':
+                self.go_to_point(waypoints[i])
+            elif self.actions == 'turn':
+                self.heading(waypoints[i].theta, self.ang_tresh2)
+
+            # t1 = time.process_time()
+            # t2 = time.process_time()-t1
+
             rospy.loginfo("hey")
 
     def check_topic_ready(self):
@@ -104,7 +114,7 @@ class WayPointsTrack():
 
             if abs(angle_diff) > self.ang_tresh0:
                 angular_speed = self.angular_speed * angle_diff
-                print('z1')
+
             if move_cmd.angular.z > 0:
                 move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
             else:
@@ -114,13 +124,11 @@ class WayPointsTrack():
             if abs(angle_diff) > self.ang_tresh1:
                 move_cmd.linear.x = 0.0
                 self.cmd_vel.publish(move_cmd)
-                print('z2')
                 self.rate.sleep()
                 continue
 
             # publish cmd
             self.cmd_vel.publish(move_cmd)
-            print("x")
             self.rate.sleep()
 
         self.stop()

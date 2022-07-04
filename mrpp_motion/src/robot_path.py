@@ -3,10 +3,60 @@ import numpy as np
 from mrpp_dsl.main import main
 
 
+def remove_wait(paths):
+    for r, p in enumerate(paths):
+        inds = [0]
+        for i, a in enumerate(p.actions):
+            if not a == 'wait':
+                inds.append(i)
+        inds = np.array(list(set(inds)))
+        paths[r].x = paths[r].x[inds]
+        paths[r].y = paths[r].y[inds]
+        paths[r].nodes = paths[r].nodes[inds]
+        paths[r].actions = paths[r].actions[inds]
+        paths[r].headings_rad = paths[r].headings_rad[inds]
+
+
+def modify_path(paths):
+    for r, p in enumerate(paths):
+        inds = []
+        i = 0
+        while i < len(p.actions):
+            flag = False
+            if i < len(p.actions)-1 and p.actions[i] == 'move' and p.actions[i+1] == 'move':
+                flag = True
+
+            elif i < len(p.actions)-1 and (p.actions[i] in ['wait', 'turn']) and p.actions[i+1] == 'move':
+                inds.append(i)
+                flag = True
+            else:
+                inds.append(i)
+                i += 1
+            if flag:
+                while(i < len(p.actions)-1 and p.actions[i+1] == 'move'):
+                    i += 1
+                inds.append(i)
+                i += 1
+
+        inds = np.array(inds) #list(set(inds))
+        paths[r].x = paths[r].x[inds]
+        paths[r].y = paths[r].y[inds]
+        paths[r].nodes = paths[r].nodes[inds]
+        paths[r].actions = paths[r].actions[inds]
+        paths[r].headings_rad = paths[r].headings_rad[inds]
+
+    return paths
+
+
 def robot_path(model, path_strategy="", path_unit=0.5):
 
     # path coords, nodes, directionsby main
     [paths, times, robot_count] = main(model)
+    # print(paths[0].actions)
+    # print(paths[0].nodes)
+    # print("=========")
+
+    paths = modify_path(paths)
 
     if not path_strategy == "summery":
         # return main path
@@ -33,13 +83,6 @@ def robot_path(model, path_strategy="", path_unit=0.5):
             paths[r].x = paths[r].x[inds2] * path_unit
             paths[r].y = paths[r].y[inds2] * path_unit
 
-    # for r in range(robot_count):
-    #     print(" ======== " + str(r+1))
-    #     print('    x', paths[r].x)
-    #     print('nodes', paths[r].nodes)
-    #     print(' dirs', paths[r].dirs)
-    #     print('lengs', paths[r].lengs)
-
     return [paths, robot_count]
 
 
@@ -49,8 +92,8 @@ if __name__ == '__main__':
     path_unit = 0.5
     path_strategy = ""  # summery
     [paths, robot_count] = robot_path(model, path_strategy, path_unit)
-    print(paths[0].x)
-    print(paths[0].y)
-    print(paths[0].dirs)
-    print(paths[0].headings_rad)
+    # print(paths[0].x)
+    # print(paths[0].y)
+    # print(paths[0].headings_rad)
     print(paths[0].actions)
+    print(paths[0].nodes)
