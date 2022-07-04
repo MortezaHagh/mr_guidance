@@ -34,12 +34,9 @@ class MotionActionServer(object):
     def execute_cb(self, goal):
         success = False
 
-        # get goal data
-        poses = goal.poses
-
         # track client's path by  WayPointsTrack of my_pointop
         # try:
-        self.wpt = WayPointsTrack(poses, self.action_params)
+        self.wpt = WayPointsTrack(goal, self.action_params)
         success = True
         # except Exception as e:
         #     print(e)

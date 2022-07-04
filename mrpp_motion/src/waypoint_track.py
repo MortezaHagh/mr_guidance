@@ -11,10 +11,10 @@ from tf.transformations import euler_from_quaternion
 
 class WayPointsTrack():
 
-    def __init__(self, path, init_params):
+    def __init__(self, goal, init_params):
 
         # parameters
-        self.path = path
+        self.path = goal.poses
         self.linear_speed = 1.0
         self.angular_speed = 0.5
         self.topic_type = Odometry
