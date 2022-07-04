@@ -15,6 +15,7 @@ class WayPointsTrack():
     def __init__(self, goal, init_params):
 
         # parameters
+        self.step_time = 1.5
         self.path = goal.poses
         self.actions = goal.actions
         self.linear_speed = 1.0
@@ -45,11 +46,21 @@ class WayPointsTrack():
         waypoints = self.path
         for i in range(1, len(waypoints)):
             if self.actions[i] == 'wait':
-                rospy.sleep(1.5)
+                rospy.sleep(self.step_time)
+
             elif self.actions[i] == 'move':
+                t1 = time.time()
                 self.go_to_point(waypoints[i])
+                t2 = time.time()-t1
+                if t2 < self.step_time:
+                    rospy.sleep(self.step_time-t2)
+
             elif self.actions == 'turn':
+                t1 = time.time()
                 self.heading(waypoints[i].theta, self.ang_tresh2)
+                t2 = time.time()-t1
+                if t2 < self.step_time:
+                    rospy.sleep(self.step_time-t2)
 
             # t1 = time.process_time()
             # t2 = time.process_time()-t1
