@@ -3,7 +3,7 @@ import numpy as np
 from mrpp_dsl.main import main
 
 
-def robot_path(model, path_strategy="summery", path_unit=0.5):
+def robot_path(model, path_strategy="", path_unit=0.5):
 
     # path coords, nodes, directionsby main
     [paths, times, robot_count] = main(model)
@@ -53,3 +53,4 @@ if __name__ == '__main__':
     print(paths[0].y)
     print(paths[0].dirs)
     print(paths[0].headings_rad)
+    print(paths[0].actions)

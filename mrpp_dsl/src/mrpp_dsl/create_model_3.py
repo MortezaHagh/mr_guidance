@@ -1,6 +1,5 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from plot_model import plot_model
 
 
 class Map(object):
@@ -46,8 +45,8 @@ class Robot(object):
 class Obstacles(object):
     def __init__(self, map):
         self.r = 0.25
-        xc1 = [3, 3, 3, 5, 5, 5, 7, 7, 7, 9, 9, 9, 11, 11, 11]
-        yc1 = [3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5]
+        xc1 = [3, 3, 5, 5, 7, 7, 9, 9, 11, 11]
+        yc1 = [3, 5, 3, 5, 3, 5, 3, 5, 3, 5]
 
         xc2 = xc1*2
         yc2 = yc1 + [y+6 for y in yc1]
@@ -83,13 +82,13 @@ class CreateModel(object):
         self.nodes = Nodes(map)
 
         # Robot
-        self.robot_count = 4
+        self.robot_count = 1
         self.robots = []
-        dir = [0, 0, 0, 0]
-        xs = [1, 12, 10, 4]
-        ys = [3, 10, 1, 12]
-        xt = [10, 4, 4, 10]
-        yt = [10, 4, 10, 4]
+        dir = [0.0]
+        xs = [0]
+        ys = [0]
+        xt = [1]
+        yt = [6]
 
         for i in range(self.robot_count):
             self.robots.append(

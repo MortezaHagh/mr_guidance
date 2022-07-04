@@ -14,11 +14,12 @@ class Params(object):
         self.lis_topic = '/odom'
         self.action_name = "/motion_action"
         self.cmd_topic = '/cmd_vel'
-        self.path_strategy = "summery"
-        self.angular_max_speed = 0.5
+        self.path_strategy = "" #summery
+        self.angular_max_speed = 0.7
         self.linear_max_speed =  0.7
-        self.dis_tresh = 0.15
-        self.ang_tresh = 0.15
+        self.dis_tresh = 0.1
+        self.ang_tresh1 = 0.2
+        self.ang_tresh2 = 0.2
         self.name_space = ''
 
     # parameters for swimbot
