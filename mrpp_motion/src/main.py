@@ -51,7 +51,7 @@ rospy.init_node("MRPP", anonymous=True)
 # action servers
 action_params = []
 for ir in range(robot_count):
-    name_s = '' #/t' + str(ir)
+    name_s = '/t' + str(ir)
     action_params.append(Params())
     action_params[ir].set_name_space(name_s)
 

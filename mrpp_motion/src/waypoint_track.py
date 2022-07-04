@@ -104,7 +104,7 @@ class WayPointsTrack():
 
             if abs(angle_diff) > self.ang_tresh0:
                 angular_speed = self.angular_speed * angle_diff
-                print('z1')
+
             if move_cmd.angular.z > 0:
                 move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
             else:
@@ -114,13 +114,13 @@ class WayPointsTrack():
             if abs(angle_diff) > self.ang_tresh1:
                 move_cmd.linear.x = 0.0
                 self.cmd_vel.publish(move_cmd)
-                print('z2')
+
                 self.rate.sleep()
                 continue
 
             # publish cmd
             self.cmd_vel.publish(move_cmd)
-            print("x")
+
             self.rate.sleep()
 
         self.stop()
