@@ -1,6 +1,6 @@
 # Define the goal
 geometry_msgs/Pose2D[] poses
-int32[] robot_nodes
+string[] actions
 ---
 # Define the result
 string result

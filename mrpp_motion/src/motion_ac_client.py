@@ -28,9 +28,15 @@ class Client():
             temp.theta = self.path.headings_rad[i]
             pose2D_array[i] = temp
 
+        # action array
+        action_array = []
+        for a in self.path.actions:
+            action_array.append(a)
+
         # create goal object for action server
         goal = MotionGoal()
         goal.poses = pose2D_array
+        goal.actions = action_array
 
         rospy.loginfo(self.action_name +
                       " client, sending goal to action server")
