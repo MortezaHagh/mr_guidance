@@ -9,12 +9,13 @@ def remove_wait(paths):
         for i, a in enumerate(p.actions):
             if not a == 'wait':
                 inds.append(i)
-        inds = np.array(list(set(inds)))
+        inds = np.array(inds)
         paths[r].x = paths[r].x[inds]
         paths[r].y = paths[r].y[inds]
         paths[r].nodes = paths[r].nodes[inds]
         paths[r].actions = paths[r].actions[inds]
         paths[r].headings_rad = paths[r].headings_rad[inds]
+    return paths
 
 
 def modify_path(paths):
@@ -38,7 +39,7 @@ def modify_path(paths):
                 inds.append(i)
                 i += 1
 
-        inds = np.array(inds) #list(set(inds))
+        inds = np.array(inds)  # list(set(inds))
         paths[r].x = paths[r].x[inds]
         paths[r].y = paths[r].y[inds]
         paths[r].nodes = paths[r].nodes[inds]
@@ -52,11 +53,10 @@ def robot_path(model, path_strategy="", path_unit=0.5):
 
     # path coords, nodes, directionsby main
     [paths, times, robot_count] = main(model)
-    # print(paths[0].actions)
-    # print(paths[0].nodes)
-    # print("=========")
 
-    paths = modify_path(paths)
+    # modify paths
+    # paths = modify_path(paths)
+    paths = remove_wait(paths)
 
     if not path_strategy == "summery":
         # return main path
@@ -95,5 +95,5 @@ if __name__ == '__main__':
     # print(paths[0].x)
     # print(paths[0].y)
     # print(paths[0].headings_rad)
-    print(paths[0].actions)
-    print(paths[0].nodes)
+    print(paths[2].actions)
+    print(paths[2].nodes)
