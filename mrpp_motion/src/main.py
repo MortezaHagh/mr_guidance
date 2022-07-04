@@ -10,7 +10,7 @@ from motion_ac_server import MotionActionServer
 # settings
 # path strategy: 'summery', ''
 path_unit = 0.5
-path_strategy = "summery"
+path_strategy = ""
 warehouse = 'DKN'
 from_database = False
 

@@ -15,10 +15,10 @@ class Params(object):
         self.action_name = "/motion_action"
         self.cmd_topic = '/cmd_vel'
         self.path_strategy = "summery"
-        self.angular_max_speed = 0.4
-        self.linear_max_speed =  0.8
+        self.angular_max_speed = 0.5
+        self.linear_max_speed =  0.7
         self.dis_tresh = 0.15
-        self.ang_tresh = 0.1
+        self.ang_tresh = 0.15
         self.name_space = ''
 
     # parameters for swimbot

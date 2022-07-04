@@ -15,7 +15,7 @@ class WayPointsTrack():
 
         # parameters
         self.path = path
-        self.linear_speed = 1.5
+        self.linear_speed = 1.0
         self.angular_speed = 0.5
         self.dis_tresh = init_params.dis_tresh
         self.ang_tresh = init_params.ang_tresh
@@ -24,7 +24,7 @@ class WayPointsTrack():
         self.angular_max_speed = init_params.angular_max_speed
 
         # rate & shutdown hook
-        self.rate = rospy.Rate(40)
+        self.rate = rospy.Rate(10)
         rospy.on_shutdown(self.shutdown)
 
         # /cmd_vel puplisher
@@ -51,7 +51,7 @@ class WayPointsTrack():
         waypoints = self.path
         for i in range(1, len(waypoints)):
             self.go_to_point(waypoints[i])
-            self.heading(waypoints[i])
+            self.heading(waypoints[i].theta)
             rospy.loginfo(self.action_name +
                           " WayPointsTrack, reached goal %d" % (i+1))
 
@@ -86,9 +86,8 @@ class WayPointsTrack():
         self.position = temp
 
     def shutdown(self):
-        print(self.action_name+"shutting down, from WayPointsTrack.")
+        print(self.action_name+" shutting down, from WayPointsTrack.")
         self.cmd_vel.publish(Twist())
-        rospy.sleep(0.5)
 
     def go_to_point(self, goal):
         rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
@@ -97,7 +96,7 @@ class WayPointsTrack():
         # get odom data, goal & distance
         position = self.position
         orientation = self.orientation
-        goal_z = np.deg2rad(goal.theta)
+        goal_z = goal.theta
         goal_x, goal_y = goal.x, goal.y
         rospy.loginfo(self.action_name+" WayPointsTrack, goal: x:%.2f y:%.2f theta:%.2f" %
                       (goal_x, goal_y, goal.theta))
@@ -119,12 +118,8 @@ class WayPointsTrack():
 
             # angular velocity
             path_angle = atan2(goal_y - start_y, goal_x - start_x)
-            angle_diff = path_angle - orientation
-            angle_diff = (angle_diff + pi) % (2*pi) - pi
-            if angle_diff > pi:
-                angle_diff = angle_diff - 2*pi
-            elif angle_diff < -pi:
-                angle_diff = angle_diff + 2*pi
+            angle_diff = path_angle-orientation
+            angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
             angular_speed = self.angular_speed * angle_diff
 
             if move_cmd.angular.z > 0:
@@ -133,11 +128,9 @@ class WayPointsTrack():
                 move_cmd.angular.z = max(
                     angular_speed, -self.angular_max_speed)
 
-            if abs(angle_diff) > self.ang_tresh:
-                move_cmd.linear.x = 0.0
-                self.cmd_vel.publish(move_cmd)
-                self.rate.sleep()
-                continue
+            # if abs(angle_diff) > self.ang_tresh:
+            #     self.heading(path_angle)
+            #     continue
 
             # publish cmd
             self.cmd_vel.publish(move_cmd)
@@ -146,26 +139,16 @@ class WayPointsTrack():
         self.cmd_vel.publish(Twist())
         rospy.sleep(0.2)
 
-    def heading(self, waypoint):
-        goal_z = np.deg2rad(waypoint.theta)
+    def heading(self, goal_z):
         orientation = self.orientation
         move_cmd = Twist()
-        # adjust orientation at goal position
-        angle_diff = orientation - goal_z
-        angle_diff = (angle_diff + pi) % (2*pi) - pi
-        if angle_diff > pi:
-            angle_diff = angle_diff-2*pi
-        elif angle_diff < -pi:
-            angle_diff = angle_diff+2*pi
+        angle_diff = goal_z - orientation
+        angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
 
         while abs(angle_diff) > self.ang_tresh:
             orientation = self.orientation
             angle_diff = goal_z - orientation
-            angle_diff = (angle_diff + pi) % (2*pi) - pi
-            if angle_diff > pi:
-                angle_diff = angle_diff-2*pi
-            elif angle_diff < -pi:
-                angle_diff = angle_diff+2*pi
+            angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
 
             angular_speed = self.angular_speed * angle_diff
 

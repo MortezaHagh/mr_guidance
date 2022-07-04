@@ -25,7 +25,7 @@ class Client():
             temp = Pose2D()
             temp.x = self.path.x[i]*self.path_unit
             temp.y = self.path.y[i]*self.path_unit
-            temp.theta = self.path.dirs[i]
+            temp.theta = self.path.headings_rad[i]
             pose2D_array[i] = temp
 
         # create goal object for action server

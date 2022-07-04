@@ -1,6 +1,6 @@
 import time
 import numpy as np
-from reorder import reorder
+from mrpp_dsl.reorder import reorder
 from mrpp_dsl.cal_cost import cal_cost
 from mrpp_dsl.initialize import initialize
 from mrpp_dsl.update_map import update_map
@@ -27,6 +27,7 @@ class Path(object):
         self.nodes = np.array(robot.path)
         # self.headings, self.actions = headings, actions
         [self.headings, self.actions] = reorder(headings, actions)
+        self.headings_rad = np.deg2rad(self.headings)
         self.x = np.array([model.nodes.x[i] for i in self.nodes])
         self.y = np.array([model.nodes.y[i] for i in self.nodes])
         self.dirs = node_to_dir(self.x, self.y)
