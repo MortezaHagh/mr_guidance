@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from mrpp_dsl.create_model_4 import CreateModel
+from mrpp_dsl.create_model_3 import CreateModel
 
 
 class CreateDstarLiteModel(CreateModel):

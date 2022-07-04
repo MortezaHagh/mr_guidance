@@ -19,6 +19,7 @@ class WayPointsTrack():
         self.angular_speed = 0.5
         self.topic_type = Odometry
         self.dis_tresh = init_params.dis_tresh
+        self.ang_tresh0 = init_params.ang_tresh0
         self.ang_tresh1 = init_params.ang_tresh1
         self.ang_tresh2 = init_params.ang_tresh2
         self.action_name = init_params.action_name
@@ -96,23 +97,30 @@ class WayPointsTrack():
                 self.linear_speed * distance, self.linear_max_speed)
 
             # angular velocity
+            angular_speed = 0
             path_angle = atan2(goal_y - start_y, goal_x - start_x)
             angle_diff = path_angle-orientation
             angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
-            angular_speed = self.angular_speed * angle_diff
 
+            if abs(angle_diff) > self.ang_tresh0:
+                angular_speed = self.angular_speed * angle_diff
+                print('z1')
             if move_cmd.angular.z > 0:
                 move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
             else:
                 move_cmd.angular.z = max(
                     angular_speed, -self.angular_max_speed)
 
-            # if abs(angle_diff) > self.ang_tresh1:
-            #     self.heading(path_angle, self.ang_tresh1)
-            #     continue
+            if abs(angle_diff) > self.ang_tresh1:
+                move_cmd.linear.x = 0.0
+                self.cmd_vel.publish(move_cmd)
+                print('z2')
+                self.rate.sleep()
+                continue
 
             # publish cmd
             self.cmd_vel.publish(move_cmd)
+            print("x")
             self.rate.sleep()
 
         self.stop()
