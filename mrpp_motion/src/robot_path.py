@@ -55,8 +55,8 @@ def robot_path(model, path_strategy="", path_unit=0.5):
     [paths, times, robot_count] = main(model)
 
     # modify paths
-    # paths = modify_path(paths)
-    paths = remove_wait(paths)
+    paths = modify_path(paths)
+    # paths = remove_wait(paths)
 
     if not path_strategy == "summery":
         # return main path
