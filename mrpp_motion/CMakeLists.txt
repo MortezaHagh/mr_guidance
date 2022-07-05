@@ -1,7 +1,6 @@
 cmake_minimum_required(VERSION 3.0.2)
 project(mrpp_motion)
 
-
 find_package(catkin REQUIRED COMPONENTS
   rospy
   actionlib
@@ -10,6 +9,8 @@ find_package(catkin REQUIRED COMPONENTS
   nav_msgs
   actionlib_msgs
 )
+
+catkin_python_setup()
 
 add_action_files(
   FILES
