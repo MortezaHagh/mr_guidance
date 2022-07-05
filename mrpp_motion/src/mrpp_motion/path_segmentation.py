@@ -109,21 +109,22 @@ def departion_heading(p, i):
     assert i+1 < len(p)
     return atan2(p[i+1].y - p[i].y, p[i+1].x - p[i].x)
 
-def _visualize_segments(segments):
+def _visualize_segments(segments, details=True):
     import matplotlib.pyplot as plt
     import numpy as np
     for s in segments:
         if type(s) is LineSegment:
             plt.plot([s.x0, s.x1], [s.y0, s.y1], 'k-')
-            plt.plot(s.x1, s.y1, 'k.')
-            plt.annotate('  t = %.2f' % s.finish_t, (s.x1, s.y1))
+            if details:
+                plt.plot(s.x1, s.y1, 'k.')
+                plt.annotate('  t = %.2f' % s.finish_t, (s.x1, s.y1))
         elif type(s) is ArcSegment:
             t = np.linspace(s.a0, s.a1, 20)
             plt.plot(s.cx + s.r * np.cos(t), s.cy + s.r * np.sin(t), 'k-')
-            plt.plot(s.cx + s.r * cos(s.a1), s.cy + s.r * sin(s.a1), 'k.')
-            plt.annotate('  t = %.2f' % s.finish_t, (s.cx + s.r * cos(s.a1), s.cy + s.r * sin(s.a1)))
+            if details:
+                plt.plot(s.cx + s.r * cos(s.a1), s.cy + s.r * sin(s.a1), 'k.')
+                plt.annotate('  t = %.2f' % s.finish_t, (s.cx + s.r * cos(s.a1), s.cy + s.r * sin(s.a1)))
     plt.axis('equal')
-    plt.show()
 
 def test_visualize():
     import matplotlib.pyplot as plt
@@ -141,6 +142,7 @@ def test_visualize():
     for p in path:
         plt.plot(p.x, p.y, 'rx')
     _visualize_segments(segments)
+    plt.show()
 
 if __name__ == "__main__":
     test_visualize()
