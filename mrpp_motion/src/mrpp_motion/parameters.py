@@ -15,7 +15,7 @@ class Params(object):
         self.action_name = "/motion_action"
         self.cmd_topic = '/cmd_vel'
         self.path_strategy = "" #summery
-        self.angular_max_speed = 1.0 # 0.5
+        self.angular_max_speed = 0.8 # 0.5
         self.linear_max_speed =  0.2 # 0.15
         self.angular_min_speed = 0.0
         self.linear_min_speed =  0.0

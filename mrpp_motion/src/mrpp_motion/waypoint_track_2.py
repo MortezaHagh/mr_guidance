@@ -55,7 +55,7 @@ class WayPointsTrack():
 
             elif self.actions[i] == 'move':
                 t1 = rospy.Time.now().to_sec()
-                self.move(waypoints[i])
+                self.move(waypoints[i-1], waypoints[i]) # move move2
                 t2 = rospy.Time.now().to_sec()-t1
                 print(self.name_space+" move ==== ", t2)
                 if t2 < self.step_time:
@@ -100,14 +100,19 @@ class WayPointsTrack():
         print(self.action_name+" WayPointsTrack, shutting down.")
         self.cmd_vel.publish(Twist())
 
-    def move(self, goal):
-        # rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
-        move_cmd = Twist()
+    def move(self, current, goal):
+        ahead = self.dis_tresh
+        goal_x, goal_y = goal.x, goal.y
+        dx, dy = current.x-goal.x, current.y-goal.y
+        if dy == 0:
+            goal_x = goal_x+ahead
+        else:
+            goal_y = goal_y+ahead
 
         # get odom data, goal & distance
+        move_cmd = Twist()
         position = self.position
         orientation = self.orientation
-        goal_x, goal_y = goal.x, goal.y
         distance = sqrt(pow(goal_x - position.x, 2) +
                         pow(goal_y - position.y, 2))
 
@@ -119,30 +124,27 @@ class WayPointsTrack():
             start_x = position.x
             start_y = position.y
 
-            # linear velocity
+            # distance
             distance = sqrt(pow((goal_x - start_x), 2) +
                             pow((goal_y - start_y), 2))
+            if distance <= self.dis_tresh:
+                break
+
+            # linear velocity
             x_speed = self.linear_speed * distance
             move_cmd.linear.x = min(
                 x_speed, self.linear_max_speed)
-
-            # move_cmd.linear.x = max(
-            #     x_speed, self.linear_min_speed)
 
             # angular velocity
             angular_speed = 0
             path_angle = atan2(goal_y - start_y, goal_x - start_x)
             angle_diff = path_angle-orientation
             angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
+            angular_speed = self.angular_speed * angle_diff * abs((distance-self.dis_tresh)/distance) ###
 
-            # if abs(angle_diff) > self.ang_tresh0:
-            angular_speed = self.angular_speed * angle_diff
-
-            if move_cmd.angular.z >= 0:
-                # angular_speed = max(angular_speed, self.angular_min_speed)
+            if angular_speed >= 0:
                 move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
             else:
-                # angular_speed = min(angular_speed, -self.angular_min_speed)
                 move_cmd.angular.z = max(
                     angular_speed, -self.angular_max_speed)
 
@@ -171,7 +173,7 @@ class WayPointsTrack():
 
             angular_speed = self.angular_speed * angle_diff
 
-            if move_cmd.angular.z >= 0:
+            if angular_speed >= 0:
                 # angular_speed = max(angular_speed, self.angular_min_speed)
                 move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
             else:
@@ -185,8 +187,88 @@ class WayPointsTrack():
 
         self.stop()
 
-    def move2(self):
-        pass
+    def move2(self, current, goal):
+        step = 0.2
+        ahead = self.dis_tresh
+        dx, dy = current.x-goal.x, current.y-goal.y
+        if dy == 0:
+            print("dy ", dx, dy)
+            x = np.arange(current.x, goal.x, step)
+            x = np.append(x, goal.x+ahead)
+            y = goal.y*np.ones(len(x))
+            print(x, y)
+        else:
+            print("dy ", dx, dy)
+            y = np.arange(current.y, goal.y, step)
+            y = np.append(y, goal.y+ahead)
+            x = goal.x*np.ones(len(y))
+            print(x, y)
+
+        # get odom data, goal & distance
+        move_cmd = Twist()
+        position = self.position
+        orientation = self.orientation
+        distance = sqrt(pow(x[-1] - position.x, 2) +
+                        pow(y[-1] - position.y, 2))
+
+        while distance > self.dis_tresh:
+
+            # get odom data
+            position = self.position
+            orientation = self.orientation
+            current_x = position.x
+            current_y = position.y
+            distance = sqrt(pow((x[-1] - current_x), 2) +
+                            pow((y[-1] - current_y), 2))
+            if distance <= self.dis_tresh:
+                break
+
+            # linear velocity
+            x_speed = self.linear_speed * distance
+            move_cmd.linear.x = min(
+                x_speed, self.linear_max_speed)
+
+            i = 1
+            disxy = sqrt(pow(x[i] - position.x, 2) +
+                         pow(y[i] - position.y, 2))
+            while disxy > self.dis_tresh:
+                # get odom data
+                position = self.position
+                orientation = self.orientation
+                current_x = position.x
+                current_y = position.y
+                disxy = sqrt(pow(x[i] - position.x, 2) +
+                             pow(y[i] - position.y, 2))
+                if disxy <= self.dis_tresh:
+                    break
+
+                # angular velocity
+                angular_speed = 0
+                path_angle = atan2(y[i] - current_y, x[i] - current_x)
+                angle_diff = path_angle-orientation
+                angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
+                angular_speed = self.angular_speed * angle_diff
+
+                if angular_speed >= 0:
+                    move_cmd.angular.z = min(
+                        angular_speed, self.angular_max_speed)
+                else:
+                    move_cmd.angular.z = max(
+                        angular_speed, -self.angular_max_speed)
+
+                if abs(angle_diff) > self.ang_tresh1:
+                    move_cmd.linear.x = 0.0
+                    self.cmd_vel.publish(move_cmd)
+                    self.rate.sleep()
+                    continue
+
+                # publish cmd
+                self.cmd_vel.publish(move_cmd)
+                self.rate.sleep()
+
+            i += 1
+
+        self.stop()
 
     def stop(self):
         t = 0
