@@ -5,6 +5,7 @@
     <arg name="from_database" default="False"/>
     <arg name="warehouse" default="DKN"/>
     <arg name="path_unit" default="0.5"/>
+    <arg name="use_sim_time" value="true"/>
 
     <!-- <include file="$(find init_sim)/launch/empty_world.launch"/> -->
     <!-- <include file="$(find init_sim)/launch/launch_map_robots.launch"/> -->

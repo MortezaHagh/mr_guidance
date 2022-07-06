@@ -37,6 +37,7 @@
           <contact_max_correcting_vel>2000.000000</contact_max_correcting_vel>
           <contact_surface_layer>0.01000</contact_surface_layer>
         </constraints>
+        <updateRate>-1</updateRate>
       </ode>
     </physics>
   </world>
