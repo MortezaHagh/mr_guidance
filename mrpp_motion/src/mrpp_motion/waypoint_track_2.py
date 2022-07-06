@@ -15,10 +15,10 @@ class WayPointsTrack():
     def __init__(self, goal, init_params):
 
         # parameters
-        self.step_time = 10
+        self.step_time = 5
         self.path = goal.poses
         self.actions = goal.actions
-        self.linear_speed = 2.0  # 1.0
+        self.linear_speed = 1.0  # 1.0
         self.angular_speed = 1.0  # 0.5
         self.topic_type = Odometry
         self.name_space = init_params.name_space
