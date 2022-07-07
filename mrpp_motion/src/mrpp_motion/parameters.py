@@ -22,7 +22,7 @@ class Params(object):
         self.dis_tresh = 0.1
         self.ang_tresh0 = 0.02
         self.ang_tresh1 = 0.2 # 0.2
-        self.ang_tresh2 = 0.2 # 0.2
+        self.ang_tresh2 = 0.05 # 0.2
         self.name_space = ''
 
     # parameters for swimbot
