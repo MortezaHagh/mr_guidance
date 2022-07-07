@@ -38,6 +38,11 @@ def joint_segment(p, i, r):
         return None  # straight path, no joint
     # calculate arc:
     a0, a1 = arrival_heading(p, i), departion_heading(p, i)
+    if abs(a1 - a0) > pi:
+        if a1 < a0:
+            a1 += 2 * pi
+        else:
+            a0 += 2 * pi
     assert abs(a1 - a0) < 3/4 * pi + 1e-5, f"Angle at joint {i} is too sharp."
     d = pi - (a1 - a0)
     L = r / sin(d/2)
@@ -136,7 +141,15 @@ def test_visualize():
         Waypoint(1, 3, 4),
         Waypoint(2, 4, 5),
         Waypoint(2, 3, 6),
-        Waypoint(3, 4, 7)
+        Waypoint(3, 4, 7),
+        Waypoint(3, 5, 8),
+        Waypoint(2, 5, 9),
+        Waypoint(2, 6, 10),
+        Waypoint(4, 6, 11),
+        Waypoint(4, 5, 12),
+        Waypoint(5, 5, 13),
+        Waypoint(5, 4, 14),
+        Waypoint(4, 4, 15),
     ]
     segments = segment_path(path, 0.1)
     for p in path:
