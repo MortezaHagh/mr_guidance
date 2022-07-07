@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<launch>
+  <node pkg="rviz" type="rviz" name="rviz" args="--display-config $(find init_sim)/launch/conf.rviz"></node>
+  <node pkg="tf" type="static_transform_publisher" name="t0_static" args="0.0 0.0 0.0 0.0 0.0 0.0 map /t0/odom 100"></node>
+  <node pkg="tf" type="static_transform_publisher" name="t1_static" args="0.0 0.0 0.0 0.0 0.0 0.0 map /t1/odom 100"></node>
+  <node pkg="tf" type="static_transform_publisher" name="t2_static" args="0.0 0.0 0.0 0.0 0.0 0.0 map /t2/odom 100"></node>
+  <node pkg="tf" type="static_transform_publisher" name="t3_static" args="0.0 0.0 0.0 0.0 0.0 0.0 map /t3/odom 100"></node>
+</launch>

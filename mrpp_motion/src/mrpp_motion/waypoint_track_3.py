@@ -5,9 +5,9 @@ import rospy
 import time
 from math import hypot, atan, atan2
 import numpy as np
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import Odometry, Path
 from math import sqrt, pow, pi, atan2
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import Twist, PoseStamped
 from tf.transformations import euler_from_quaternion
 from .path_segmentation import segment_path, Waypoint
 from .path_lookahead import lookahead
@@ -42,6 +42,9 @@ class WayPointsTrack():
         self.cmd_vel = rospy.Publisher(
             init_params.cmd_topic, Twist, queue_size=5)
 
+        # /ti/path publisher (for diagnostics)
+        path_publisher = rospy.Publisher(f'{init_params.name_space}/path', Path, queue_size=10)
+
         # listener
         self.topic = init_params.lis_topic
         self.check_topic_ready()
@@ -59,6 +62,17 @@ class WayPointsTrack():
         final_waypoint = self.path[-1]
         while True:
             rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
+
+            # Publish path for debugging purposes
+            msg = Path()
+            msg.header.frame_id = 'map'
+            for pose in goal.poses:
+                pose_ = PoseStamped()
+                pose_.pose.position.x = pose.x
+                pose_.pose.position.y = pose.y
+                msg.poses.append(pose_)
+            path_publisher.publish(msg)
+
             # Check if we're at the final point
             dist_to_goal = hypot(self.position.x - final_waypoint.x, self.position.y - final_waypoint.y)
             if dist_to_goal < self.dis_tresh:
