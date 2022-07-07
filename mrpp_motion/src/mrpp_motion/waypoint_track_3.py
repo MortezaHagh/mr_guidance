@@ -3,13 +3,13 @@
 import tf
 import rospy
 import time
-from math import hypot, atan, atan2
+from math import hypot, atan, atan2, sin, cos
 import numpy as np
 from nav_msgs.msg import Odometry, Path
 from math import sqrt, pow, pi, atan2
 from geometry_msgs.msg import Twist, PoseStamped
 from tf.transformations import euler_from_quaternion
-from .path_segmentation import segment_path, Waypoint
+from .path_segmentation import ArcSegment, LineSegment, segment_path, Waypoint
 from .path_lookahead import lookahead
 
 
@@ -43,7 +43,7 @@ class WayPointsTrack():
             init_params.cmd_topic, Twist, queue_size=5)
 
         # /ti/path publisher (for diagnostics)
-        path_publisher = rospy.Publisher(f'{init_params.name_space}/path', Path, queue_size=10)
+        self.path_publisher = rospy.Publisher(f'{init_params.name_space}/path', Path, queue_size=10)
 
         # listener
         self.topic = init_params.lis_topic
@@ -59,81 +59,77 @@ class WayPointsTrack():
             P.append(Waypoint(p.x, p.y, i))
             i += 1
         segmented_path = segment_path(P, self.turning_radius)
-        final_waypoint = self.path[-1]
+
+        for segment in segmented_path:
+            rospy.logdebug(f"[ns: {init_params.name_space}] Following segment: {segment}")
+            self.follow_segment(segment)  # blocks until segment is traversed
+
+        rospy.logdebug("Goad succeeded.")
+        self.cmd_vel.publish(Twist())  # Stop
+
+
+    def follow_segment(self, segment):
+        if type(segment) is LineSegment:
+            xf = segment.x1
+            yf = segment.y1
+        elif type(segment) is ArcSegment:
+            xf = segment.cx + segment.r * cos(segment.a1)
+            yf = segment.cy + segment.r * sin(segment.a1)
+        else:
+            raise NotImplemented()
+
         while True:
             rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
 
             # Publish path for debugging purposes
             msg = Path()
             msg.header.frame_id = 'map'
-            for pose in goal.poses:
+            for pose in self.path:
                 pose_ = PoseStamped()
                 pose_.pose.position.x = pose.x
                 pose_.pose.position.y = pose.y
                 msg.poses.append(pose_)
-            path_publisher.publish(msg)
+            self.path_publisher.publish(msg)
 
-            # Check if we're at the final point
-            dist_to_goal = hypot(self.position.x - final_waypoint.x, self.position.y - final_waypoint.y)
+            # Check if segment is finished
+            dist_to_goal = hypot(self.position.x - xf, self.position.y - yf)
             if dist_to_goal < self.dis_tresh:
                 break
-            if dist_to_goal > self.lookahead_radius:
-                lookahead_point = lookahead(
-                    segmented_path,
-                    self.position.x,
-                    self.position.y,
-                    self.orientation,
-                    self.lookahead_radius
+
+            # Use pure pursuit for geometric segments
+            if type(segment) is ArcSegment or type(segment) is LineSegment:
+                if dist_to_goal > self.lookahead_radius:
+                    lookahead_point = lookahead(
+                        [segment],
+                        self.position.x,
+                        self.position.y,
+                        self.orientation,
+                        self.lookahead_radius
+                    )  # Use the intersection of the segment with lookahead circle as lookahead carrot
+                    if lookahead_point is None:
+                        rospy.logerr_throttle(1, f"Failed to find a lookahead point for segment {segment}.")
+                        continue
+                else:
+                    lookahead_point = xf, yf  # Use endpoint as lookahead carrot
+                lookahead_point_angle = atan2(
+                    lookahead_point[1] - self.position.y,
+                    lookahead_point[0] - self.position.x,
                 )
-                if lookahead_point is None:
-                    rospy.logerr_throttle(1, "Failed to find a lookahead point.")
-                    continue
-            else:
-                lookahead_point = final_waypoint.x, final_waypoint.y
-            lookahead_point_angle = atan2(
-                lookahead_point[1] - self.position.y,
-                lookahead_point[0] - self.position.x,
-            )
-            move_cmd = Twist()
-            move_cmd.linear.x = self.linear_speed
-            angular_error = self.orientation - lookahead_point_angle
-            if angular_error > pi:
-                angular_error -= 2 * pi
-            elif angular_error < -pi:
-                angular_error += 2 * pi
-            # The following coefficient keeps the turning radius equal to self.turning_radius
-            # Proof: let omega = kp * theta & omega = v/R. Also note that for two intersecting circles, theta = atan(r/R).
-            # See also: https://www.ri.cmu.edu/pub_files/pub3/coulter_r_craig_1992_1/coulter_r_craig_1992_1.pdf
-            Kp = self.linear_speed * atan(self.lookahead_radius / self.turning_radius) / self.turning_radius
-            move_cmd.angular.z = np.clip(-Kp * angular_error, -self.angular_max_speed, self.angular_max_speed)
-            self.cmd_vel.publish(move_cmd)
+                move_cmd = Twist()
+                move_cmd.linear.x = self.linear_speed
+                angular_error = self.orientation - lookahead_point_angle
+                if angular_error > pi:
+                    angular_error -= 2 * pi
+                elif angular_error < -pi:
+                    angular_error += 2 * pi
+                # The following coefficient keeps the turning radius equal to self.turning_radius
+                # Proof: let omega = kp * theta & omega = v/R. Also note that for two intersecting circles, theta = atan(r/R).
+                # Relevant: https://www.ri.cmu.edu/pub_files/pub3/coulter_r_craig_1992_1/coulter_r_craig_1992_1.pdf
+                Kp = self.linear_speed * atan(self.lookahead_radius / self.turning_radius) / self.turning_radius
+                move_cmd.angular.z = np.clip(-Kp * angular_error, -self.angular_max_speed, self.angular_max_speed)
+                self.cmd_vel.publish(move_cmd)
             self.rate.sleep()
 
-        rospy.loginfo("Goad succeeded.")
-        self.cmd_vel.publish(Twist())  # Stop
-
-        # move one by one to waypoints in the list
-        # waypoints = self.path
-        # for i in range(1, len(waypoints)):
-        #     if self.actions[i] == 'wait':
-        #         rospy.sleep(self.step_time)
-
-        #     elif self.actions[i] == 'move':
-        #         t1 = time.time()
-        #         self.go_to_point(waypoints[i])
-        #         t2 = time.time()-t1
-        #         if t2 < self.step_time:
-        #             rospy.sleep(self.step_time-t2)
-
-        #     elif self.actions == 'turn':
-        #         t1 = time.time()
-        #         self.heading(waypoints[i].theta, self.ang_tresh2)
-        #         t2 = time.time()-t1
-        #         if t2 < self.step_time:
-        #             rospy.sleep(self.step_time-t2)
-
-            # t1 = time.process_time()
-            # t2 = time.process_time()-t1
 
     def check_topic_ready(self):
         self.topic_msg = None
