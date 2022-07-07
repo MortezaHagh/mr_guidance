@@ -59,18 +59,23 @@ class WayPointsTrack():
         final_waypoint = self.path[-1]
         while True:
             rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
-            if hypot(self.position.x - final_waypoint.x, self.position.y - final_waypoint.y) < self.dis_tresh:
+            # Check if we're at the final point
+            dist_to_goal = hypot(self.position.x - final_waypoint.x, self.position.y - final_waypoint.y)
+            if dist_to_goal < self.dis_tresh:
                 break
-            lookahead_point = lookahead(
-                segmented_path,
-                self.position.x,
-                self.position.y,
-                self.orientation,
-                self.lookahead_radius
-            )
-            if lookahead_point is None:
-                rospy.logerr_throttle(1, "Failed to find a lookahead point.")
-                continue
+            if dist_to_goal > self.lookahead_radius:
+                lookahead_point = lookahead(
+                    segmented_path,
+                    self.position.x,
+                    self.position.y,
+                    self.orientation,
+                    self.lookahead_radius
+                )
+                if lookahead_point is None:
+                    rospy.logerr_throttle(1, "Failed to find a lookahead point.")
+                    continue
+            else:
+                lookahead_point = final_waypoint.x, final_waypoint.y
             lookahead_point_angle = atan2(
                 lookahead_point[1] - self.position.y,
                 lookahead_point[0] - self.position.x,
