@@ -92,8 +92,9 @@ if __name__ == '__main__':
     path_unit = 0.5
     path_strategy = ""  # summery
     [paths, robot_count] = robot_path(model, path_strategy, path_unit)
-    # print(paths[0].x)
-    # print(paths[0].y)
-    print(paths[0].headings_rad)
-    print(paths[0].actions)
-    print(paths[0].nodes)
+
+    print(paths[1].headings_rad)
+    print(paths[1].actions)
+    print(paths[1].nodes)
+    # print(paths[1].x)
+    # print(paths[1].y)

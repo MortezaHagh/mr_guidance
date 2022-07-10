@@ -15,7 +15,7 @@ class WayPointsTrack():
     def __init__(self, goal, init_params):
 
         # parameters
-        self.step_time = 5
+        self.step_time = 6
         self.path = goal.poses
         self.actions = goal.actions
         self.linear_speed = 1.0  # 1.0
@@ -55,7 +55,7 @@ class WayPointsTrack():
 
             elif self.actions[i] == 'move':
                 t1 = rospy.Time.now().to_sec()
-                self.move(waypoints[i-1], waypoints[i])  # move move2
+                self.move2(waypoints[i-1], waypoints[i])  # move move2
                 t2 = rospy.Time.now().to_sec()-t1
                 print(self.name_space+" move ==== ", t2)
                 if t2 < self.step_time:
@@ -140,7 +140,6 @@ class WayPointsTrack():
             path_angle = atan2(goal_y - position.y, goal_x - position.x)
             angle_diff = path_angle-orientation
             angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
-            # * abs((distance-self.dis_tresh)/1)
             angular_speed = self.angular_speed * angle_diff
 
             if angular_speed >= 0:
@@ -164,8 +163,9 @@ class WayPointsTrack():
         self.stop()
 
     def heading(self, theta, ang_tresh):
-        orientation = self.orientation
         move_cmd = Twist()
+        orientation = self.orientation
+        theta = theta + np.sign(theta)*ang_tresh/2
         angle_diff = theta - orientation
         angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
 
@@ -191,6 +191,7 @@ class WayPointsTrack():
     def move2(self, current, goal):
         r = 2*self.dis_tresh
         ahead = self.dis_tresh
+
         goal_x0, goal_y0 = goal.x, goal.y
         goal_x, goal_y = goal_x0, goal_y0
         dx, dy = goal.x - current.x, goal.y-current.y
@@ -218,16 +219,10 @@ class WayPointsTrack():
             if distance <= self.dis_tresh:
                 break
 
-            # linear velocity
-            x_speed = self.linear_speed * distance
-            move_cmd.linear.x = min(
-                x_speed, self.linear_max_speed)
-
             #triangle
             if dy == 0:
                 delxy = current_y - goal_y
                 theta = np.pi/2
-
             else:
                 delxy = current_x - goal_x
                 theta = np.pi
@@ -238,9 +233,8 @@ class WayPointsTrack():
             angular_speed = 0
             angle_diff = path_angle-orientation
             angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
-            angular_speed = self.angular_speed * angle_diff * \
-                abs((distance-self.dis_tresh)/distance)**2
 
+            angular_speed = self.angular_speed * angle_diff
             if angular_speed >= 0:
                 move_cmd.angular.z = min(
                     angular_speed, self.angular_max_speed)
@@ -248,11 +242,10 @@ class WayPointsTrack():
                 move_cmd.angular.z = max(
                     angular_speed, -self.angular_max_speed)
 
-            if abs(angle_diff) > self.ang_tresh1:
-                move_cmd.linear.x = 0.0
-                self.cmd_vel.publish(move_cmd)
-                self.rate.sleep()
-                continue
+            # linear velocity
+            x_speed = self.linear_speed * (distance-self.dis_tresh*0) * \
+                min(1, (self.ang_tresh1/abs(angle_diff))**2)
+            move_cmd.linear.x = min(x_speed, self.linear_max_speed)
 
             # publish cmd
             self.cmd_vel.publish(move_cmd)
