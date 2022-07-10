@@ -39,7 +39,7 @@ print('run_time: ', str(run_time))
 # # results-json
 # [jsonRobots, jsonMap] = results(model)
 
-i=0
+i = 1
 print(paths[i].actions)
 print("len actions ", len(paths[i].actions))
 print("======")

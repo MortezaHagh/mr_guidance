@@ -76,7 +76,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
     robot.heading = robot.heading + dtheta[inds[0]]
 
     # actions
-    if not dtheta[inds[0]] == 0:
+    if not round(dtheta[inds[0]], 4) == 0:
         robot.actions.append('turn')
         robot.dirs.append(robot.heading)
         robot.path.append(robot.start['node'])
