@@ -9,7 +9,7 @@ from nav_msgs.msg import Odometry, Path
 from math import sqrt, pow, pi, atan2
 from geometry_msgs.msg import Twist, PoseStamped
 from tf.transformations import euler_from_quaternion
-from .path_segmentation import ArcSegment, LineSegment, segment_path, Waypoint
+from .path_segmentation import ArcSegment, LineSegment, PureRotationSegment, WaitSegment, segment_path, Waypoint
 from .path_lookahead import lookahead
 
 
@@ -22,14 +22,12 @@ class WayPointsTrack():
         self.path = goal.poses
         self.actions = goal.actions
         self.linear_speed = 0.1
-        # self.angular_speed = 0.2
+        self.angular_speed = 0.2
         self.turning_radius = 0.1
         self.lookahead_radius = 0.5
         self.topic_type = Odometry
         self.dis_tresh = init_params.dis_tresh
-        self.ang_tresh0 = init_params.ang_tresh0
-        self.ang_tresh1 = init_params.ang_tresh1
-        self.ang_tresh2 = init_params.ang_tresh2
+        self.ang_tresh = 0.1
         self.action_name = init_params.action_name
         self.linear_max_speed = init_params.linear_max_speed
         self.angular_max_speed = init_params.angular_max_speed
@@ -75,6 +73,18 @@ class WayPointsTrack():
         elif type(segment) is ArcSegment:
             xf = segment.cx + segment.r * cos(segment.a1)
             yf = segment.cy + segment.r * sin(segment.a1)
+        elif type(segment) is PureRotationSegment:
+            # Rotate in place
+            while abs(self.orientation - segment.a1) > self.ang_tresh:
+                move_cmd = Twist()
+                error = self.orientation - segment.a1
+                error_sign = abs(error) / error
+                move_cmd.angular.z = -self.angular_speed * error_sign
+                self.cmd_vel.publish(move_cmd)
+                self.rate.sleep()
+            return
+        elif type(segment) is WaitSegment:
+            return  # TODO: implement
         else:
             raise NotImplemented()
 
