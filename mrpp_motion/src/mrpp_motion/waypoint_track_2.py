@@ -19,7 +19,7 @@ class WayPointsTrack():
         self.path = goal.poses
         self.actions = goal.actions
         self.linear_speed = 1.0  # 1.0
-        self.angular_speed = 1.0  # 0.5
+        self.angular_speed = 1.5  # 1.0
         self.topic_type = Odometry
         self.name_space = init_params.name_space
         self.dis_tresh = init_params.dis_tresh
@@ -48,9 +48,11 @@ class WayPointsTrack():
         # move one by one to waypoints in the list
         waypoints = self.path
         rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
+        t0 = rospy.Time.now().to_sec()
+
         for i in range(1, len(waypoints)):
             if self.actions[i] == 'wait':
-                print(self.name_space+"wait")
+                print(self.name_space+" wait")
                 rospy.sleep(self.step_time)
 
             elif self.actions[i] == 'move':
@@ -69,7 +71,8 @@ class WayPointsTrack():
                 if t2 < self.step_time:
                     rospy.sleep(self.step_time-t2)
 
-            rospy.loginfo("hey")
+        t = rospy.Time.now().to_sec()-t0
+        rospy.loginfo("time: "+str(t))
 
     def check_topic_ready(self):
         self.topic_msg = None
@@ -128,7 +131,7 @@ class WayPointsTrack():
                 break
 
             # linear velocity
-            x_speed = self.linear_speed * distance
+            x_speed = self.linear_speed * (distance-self.dis_tresh*0)
             move_cmd.linear.x = min(
                 x_speed, self.linear_max_speed)
 
@@ -146,14 +149,12 @@ class WayPointsTrack():
                     angular_speed, -self.angular_max_speed)
 
             if abs(angle_diff) > self.ang_tresh1:
-                # print("haed 1")
                 move_cmd.linear.x = 0.0
                 self.cmd_vel.publish(move_cmd)
                 self.rate.sleep()
                 continue
 
             # publish cmd
-            # print("move 1")
             self.cmd_vel.publish(move_cmd)
             self.rate.sleep()
 
