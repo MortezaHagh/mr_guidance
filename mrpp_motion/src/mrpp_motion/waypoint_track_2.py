@@ -69,9 +69,6 @@ class WayPointsTrack():
                 if t2 < self.step_time:
                     rospy.sleep(self.step_time-t2)
 
-            # t1 = time.process_time()
-            # t2 = time.process_time()-t1
-
             rospy.loginfo("hey")
 
     def check_topic_ready(self):
@@ -194,7 +191,8 @@ class WayPointsTrack():
 
         goal_x0, goal_y0 = goal.x, goal.y
         goal_x, goal_y = goal_x0, goal_y0
-        dx, dy = goal.x - current.x, goal.y-current.y
+        dx = round(goal.x - current.x, 1)
+        dy = round(goal.y - current.y, 1)
         if dy == 0:
             goal_x = goal_x0+ahead*np.sign(dx)
         else:
@@ -221,13 +219,17 @@ class WayPointsTrack():
 
             #triangle
             if dy == 0:
-                delxy = current_y - goal_y
+                delxy = goal_y - current_y
+                tempxy = goal_x - current_x
+                sxy = np.sign(tempxy)
                 theta = np.pi/2
             else:
                 delxy = current_x - goal_x
+                tempxy = goal_y - current_y
+                sxy = np.sign(tempxy)
                 theta = np.pi
 
-            path_angle = 1*(theta - np.arccos(delxy/r))
+            path_angle = theta - sxy*np.arccos(delxy/r)
 
             # angular velocity
             angular_speed = 0
