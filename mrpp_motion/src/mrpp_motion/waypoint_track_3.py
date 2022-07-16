@@ -21,7 +21,7 @@ class WayPointsTrack():
         self.step_time = 1.5
         self.path = goal.poses
         self.actions = goal.actions
-        self.max_linear_speed = 0.1
+        self.max_linear_speed = 0.2
         self.max_angular_speed = 0.4
         self.turning_radius = 0.1
         self.lookahead_radius = 0.5
@@ -78,6 +78,7 @@ class WayPointsTrack():
 
 
     def follow_segment(self, segment):
+        self.publish_path()  # Publish path for debugging purposes
         if type(segment) is LineSegment:
             xf = segment.x1
             yf = segment.y1
@@ -112,14 +113,7 @@ class WayPointsTrack():
             rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
 
             # Publish path for debugging purposes
-            msg = Path()
-            msg.header.frame_id = 'map'
-            for pose in self.path:
-                pose_ = PoseStamped()
-                pose_.pose.position.x = pose.x
-                pose_.pose.position.y = pose.y
-                msg.poses.append(pose_)
-            self.path_publisher.publish(msg)
+            self.publish_path()
 
             # Check if segment is finished
             dist_to_goal = hypot(self.position.x - xf, self.position.y - yf)
@@ -182,6 +176,7 @@ class WayPointsTrack():
                               " WayPointsTrack, current topic is not ready yet, retrying for getting topic")
         return self.topic_msg
 
+
     def get_odom(self, odom):
         quaternion = odom.pose.pose.orientation
         orientation = euler_from_quaternion(
@@ -190,86 +185,18 @@ class WayPointsTrack():
         # print(np.rad2deg(self.orientation))
         self.position = odom.pose.pose.position
 
+
     def shutdown(self):
         print(self.action_name+" WayPointsTrack, shutting down.")
         self.cmd_vel.publish(Twist())
 
-    def go_to_point(self, goal):
-        rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
-        move_cmd = Twist()
 
-        # get odom data, goal & distance
-        position = self.position
-        orientation = self.orientation
-        goal_x, goal_y = goal.x, goal.y
-        distance = sqrt(pow(goal_x - position.x, 2) +
-                        pow(goal_y - position.y, 2))
-
-        while distance > self.dis_tresh:
-            # get odom data
-            position = self.position
-            orientation = self.orientation
-            start_x = position.x
-            start_y = position.y
-
-            # linear velocity
-            distance = sqrt(pow((goal_x - start_x), 2) +
-                            pow((goal_y - start_y), 2))
-            move_cmd.linear.x = min(
-                self.linear_speed * distance, self.linear_max_speed)
-
-            # angular velocity
-            angular_speed = 0
-            path_angle = atan2(goal_y - start_y, goal_x - start_x)
-            angle_diff = path_angle-orientation
-            angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
-
-            if abs(angle_diff) > self.ang_tresh0:
-                angular_speed = self.angular_speed * angle_diff
-
-            if move_cmd.angular.z > 0:
-                move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
-            else:
-                move_cmd.angular.z = max(
-                    angular_speed, -self.angular_max_speed)
-
-            if abs(angle_diff) > self.ang_tresh1:
-                move_cmd.linear.x = 0.0
-                self.cmd_vel.publish(move_cmd)
-                self.rate.sleep()
-                continue
-
-            # publish cmd
-            self.cmd_vel.publish(move_cmd)
-            self.rate.sleep()
-
-        self.stop()
-
-    def heading(self, theta, ang_tresh):
-        orientation = self.orientation
-        move_cmd = Twist()
-        angle_diff = theta - orientation
-        angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
-
-        while abs(angle_diff) > ang_tresh:
-            orientation = self.orientation
-            angle_diff = theta - orientation
-            angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
-
-            angular_speed = self.angular_speed * angle_diff
-
-            if move_cmd.angular.z > 0:
-                move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
-            else:
-                move_cmd.angular.z = max(
-                    angular_speed, -self.angular_max_speed)
-
-            move_cmd.linear.x = 0.0
-            self.cmd_vel.publish(move_cmd)
-            self.rate.sleep()
-
-        self.stop()
-
-    def stop(self):
-        self.cmd_vel.publish(Twist())
-        rospy.sleep(0.2)
+    def publish_path(self):
+        msg = Path()
+        msg.header.frame_id = 'map'
+        for pose in self.path:
+            pose_ = PoseStamped()
+            pose_.pose.position.x = pose.x
+            pose_.pose.position.y = pose.y
+            msg.poses.append(pose_)
+        self.path_publisher.publish(msg)
