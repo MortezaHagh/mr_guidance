@@ -55,8 +55,6 @@ class WayPointsTrack():
         t_step = 5
         t_thresh = 1
         for p in self.path:
-            if len(P) > 0 and P[-1].x == p.x and P[-1].y == p.y:
-                continue  # skip waits for now
             P.append(Waypoint(p.x, p.y, t_ref + i * t_step))
             i += 1
         segmented_path = segment_path(P, self.turning_radius)
@@ -103,6 +101,7 @@ class WayPointsTrack():
             return
         elif type(segment) is WaitSegment:
             while rospy.get_time() < segment.t1:
+                self.cmd_vel.publish(Twist())  # Stop the robot
                 self.rate.sleep()
             return
         else:

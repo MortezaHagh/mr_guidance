@@ -72,7 +72,7 @@ def connecting_segment(p, i, j, r):
     L = hypot(dx, dy)
     # Handle the cases with no displacement
     if L == 0:
-        if arrival_heading(p, i) == departion_heading(p, j):
+        if i == 0 or j == len(p) - 1 or arrival_heading(p, i) == departion_heading(p, j):
             return WaitSegment(t0=p[i].t, t1=p[j].t)
         else:
             return PureRotationSegment(arrival_heading(p, i), departion_heading(p, j), p[i].t, p[j].t)
