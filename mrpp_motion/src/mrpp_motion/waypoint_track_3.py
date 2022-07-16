@@ -31,6 +31,7 @@ class WayPointsTrack():
         self.action_name = init_params.action_name
         self.linear_max_speed = init_params.linear_max_speed
         self.angular_max_speed = init_params.angular_max_speed
+        self.ns = init_params.name_space
 
         # rate & shutdown hook
         self.rate = rospy.Rate(10)
@@ -136,7 +137,7 @@ class WayPointsTrack():
                         self.lookahead_radius
                     )  # Use the intersection of the segment with lookahead circle as lookahead carrot
                     if lookahead_point is None:
-                        rospy.logerr_throttle(1, f"Failed to find a lookahead point for segment {segment}.")
+                        rospy.logerr_throttle(1, f"[ns: {self.ns}] Failed to find a lookahead point for segment {segment}.")
                         continue
                 else:
                     lookahead_point = xf, yf  # Use endpoint as lookahead carrot
