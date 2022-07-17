@@ -187,8 +187,8 @@ class WayPointsTrack():
         self.stop()
 
     def move2(self, current, goal):
-        r = 2*self.dis_tresh
-        ahead = self.dis_tresh
+        r = 3*self.dis_tresh  # 2
+        ahead = self.dis_tresh/2  # 1
 
         goal_x0, goal_y0 = goal.x, goal.y
         goal_x, goal_y = goal_x0, goal_y0
