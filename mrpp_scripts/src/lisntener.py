@@ -23,6 +23,8 @@ class Listeners(object):
         rospy.Subscriber("/cmd_vel", Twist, self.cmd_callback)
         rospy.Subscriber("/odom", Odometry, self.odom_callback)
 
+        self.f, (self.ax1, self.ax2) = plt.subplots(1, 2, sharey=True)
+
         while not rospy.is_shutdown():
             self.lt.append(self.t)
             self.lvx.append(self.vx)
@@ -36,14 +38,17 @@ class Listeners(object):
         # print(self.cmd_vx, " --- ", self.cmd_vz)
 
     def odom_callback(self, msg):
-        self.t = round(msg.header.stamp.nsecs+msg.header.stamp.nsecs//1000000, 4)
+        self.t = round(msg.header.stamp.secs+msg.header.stamp.nsecs/1e9, 4)
         self.vx = round(msg.twist.twist.linear.x, 3)
         self.vy = round(msg.twist.twist.linear.y, 3)
         self.vz = round(msg.twist.twist.angular.z, 3)
         # print(self.vx, " --- ", self.vy, " --- ", self.vz)
 
     def shutdown_hook(self):
-        plt.plot(self.lt, self.lvx)
+        self.ax1.plot(self.lt, self.lvx)
+        self.ax1.set_title("linear vx")
+        self.ax2.plot(self.lt, self.lvz)
+        self.ax2.set_title("angular vz")
         plt.show()
         print("\n bye!")
 
