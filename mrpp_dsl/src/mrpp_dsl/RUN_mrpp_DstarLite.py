@@ -39,15 +39,15 @@ print('run_time: ', str(run_time))
 # # results-json
 # [jsonRobots, jsonMap] = results(model)
 
-i = 1
-print(paths[i].actions)
-print("len actions ", len(paths[i].actions))
-print("======")
-print(paths[i].headings)
-print("len headings ", len(paths[i].headings))
-print("======")
-print(paths[i].nodes)
-print("len nodes ", len(paths[i].nodes))
+# i = 1
+# print(paths[i].actions)
+# print("len actions ", len(paths[i].actions))
+# print("======")
+# print(paths[i].headings)
+# print("len headings ", len(paths[i].headings))
+# print("======")
+# print(paths[i].nodes)
+# print("len nodes ", len(paths[i].nodes))
 
 # plot
 fig, ax = plot_model(model)

@@ -9,8 +9,8 @@ from nav_msgs.msg import Odometry, Path
 from math import sqrt, pow, pi, atan2
 from geometry_msgs.msg import Twist, PoseStamped
 from tf.transformations import euler_from_quaternion
-from .path_segmentation import ArcSegment, LineSegment, PureRotationSegment, WaitSegment, segment_path, Waypoint
-from .path_lookahead import lookahead
+from mrpp_motion.path_segmentation import ArcSegment, LineSegment, PureRotationSegment, WaitSegment, segment_path, Waypoint
+from mrpp_motion.path_lookahead import lookahead
 
 
 class WayPointsTrack():
