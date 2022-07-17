@@ -72,7 +72,7 @@ class WayPointsTrack():
                     rospy.sleep(self.step_time-t2)
 
         t = rospy.Time.now().to_sec()-t0
-        rospy.loginfo("time: "+str(t))
+        rospy.loginfo(self.name_space+" time: "+str(t))
 
     def check_topic_ready(self):
         self.topic_msg = None
