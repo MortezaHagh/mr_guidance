@@ -30,3 +30,4 @@ class Path(object):
         self.length = cal_cost(self.x, self.y)
         self.turns = round(self.smoothness/90, 1)
         self.makespan = len(self.nodes)
+        self.time = robot.time

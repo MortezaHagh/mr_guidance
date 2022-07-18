@@ -1,0 +1,62 @@
+import time
+from final_path import Path
+from mrpp_dsl.initialize import initialize
+from mrpp_dsl.update_map import update_map
+from mrpp_dsl.failure_check import failure_check
+from mrpp_dsl.cal_priority import cal_priority_time
+from mrpp_dsl.adapted_dstarlite_time import adapted_dstarlite
+
+
+def main(model):
+
+    [open, robots, update_list] = initialize(model)
+
+    t = 1
+    k = 0
+    times = []
+    ac_time = 0
+    robot_list = [i for i in range(model.robot_count)]
+    is_complete = [0 for i in range(model.robot_count)]
+
+    # # multirobot D*Lite PP
+    while False in is_complete:
+
+        # prioritize_robot_list
+        priority_list = cal_priority_time(model, robots, robot_list)
+
+        # process time
+        t_start = time.process_time()
+
+        # adapted MR DstarLite
+        for r in priority_list:
+            [model, open[r], robots[r], is_complete[r], update_list, ac_time] = adapted_dstarlite(
+                model, open[r], robots[r], is_complete[r], update_list, ac_time)
+
+            # update Robot list
+            if is_complete[r] == 2:
+                robot_list.remove(r)
+
+        # time
+        times.append(time.process_time()-t_start)
+
+        # failure check
+        t = t+1
+        is_failed = failure_check(robots, robot_list, t)
+        if is_failed == True:
+            if k == 4:
+                print("**** failed in path planning for all robots ****")
+                break
+            else:
+                k += 1
+        else:
+            k = 0
+
+        # # update data based on the environmental changes
+        # [model, update_list] = update_map(model, update_list, t)
+
+    # path data
+    paths = []
+    for robot in robots:
+        paths.append(Path(model, robot))
+
+    return paths, times, model.robot_count

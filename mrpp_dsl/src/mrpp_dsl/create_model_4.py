@@ -40,6 +40,7 @@ class Robot(object):
         self.start = {'node': self.start_node, 'key': np.inf*np.ones(2)}
         self.actions = ['wait']
         self.dirs = [self.heading]
+        self.time = [0]
 
 
 class Obstacles(object):

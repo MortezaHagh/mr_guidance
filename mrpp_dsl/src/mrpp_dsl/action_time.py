@@ -1,0 +1,25 @@
+import numpy as np
+
+
+def action_time(robot, ac_time, dtheta=0, k=0):
+    t0 = robot.time[-1]
+    if robot.actions[-1] == "wait":
+        t = ac_time
+
+    if k == 0 and robot.actions[-1] == "move":
+        if robot.actions[-2] in ["turn", "wait"]:
+            t = t0 + 2.75
+        else:
+            t = t0 + 2.5
+
+    if k == 1:
+        t = t0 + 1.74
+        if dtheta > np.pi/2:
+            t = t + 1.57
+        robot.time.append(round(t, 2))
+
+        t = t + 2.75
+
+    robot.time.append(round(t, 2))
+    ac_time = max(ac_time, t)
+    return robot, ac_time
