@@ -1,6 +1,6 @@
 #! /usr/bin/env python3
 import numpy as np
-from mrpp_dsl.main import main
+from mrpp_dsl.main_time import main  # main_time
 
 
 def remove_wait(paths):
@@ -55,7 +55,7 @@ def robot_path(model, path_strategy="", path_unit=0.5):
     [paths, times, robot_count] = main(model)
 
     # modify paths
-    # paths = modify_path(paths)
+    paths = modify_path(paths)
     # paths = remove_wait(paths)
 
     if not path_strategy == "summery":
@@ -94,7 +94,8 @@ if __name__ == '__main__':
     [paths, robot_count] = robot_path(model, path_strategy, path_unit)
 
     # print(paths[1].headings_rad)
-    # print(paths[1].actions)
+    # print(paths[0].actions)
+    # print(paths[0].time)
     # print(paths[1].nodes)
     # print(paths[1].x)
     # print(paths[1].y)

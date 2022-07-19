@@ -31,7 +31,7 @@ for i in range(0, len(sys.argv)):
 
 # create model
 model_settings = {'adj_type': '4adj', 'dist_type': 'manhattan',
-                  'expand_method': 'heading', 'res_len': 1}
+                  'expand_method': 'heading', 'res_len': 2}
 
 if from_database:
     from mrpp_mh.CreateModel_MRPP_sys_1 import CreateModel
