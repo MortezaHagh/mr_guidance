@@ -8,7 +8,8 @@ def update_vertex(open, robot, model, update_list):
         if node != robot.goal_node:
             if model.GV[node] in [0, robot.id]:
                 succ = model.successors[node]
-                succ_ind = [i for i, n in enumerate(succ) if model.GV[n] in [0, robot.id]]
+                succ_ind = [i for i, n in enumerate(
+                    succ) if model.GV[n] in [0, robot.id]]
                 if not succ_ind == []:
                     succ_ind = np.array(succ_ind)
                     succ_c = np.array(model.succ_cost[node])
@@ -35,7 +36,7 @@ def update_vertex(open, robot, model, update_list):
             y = model.nodes.y[node]
             sx = model.nodes.x[robot.start['node']]
             sy = model.nodes.y[robot.start['node']]
-            op.h_cost = distance(sx, sy, x, y, model.dist_type)
+            op.h_cost = distance(sx, sy, x, y, model.dist_type2)
             c = min(robot.G[node], robot.RHS[node])
             op.key = [c+robot.km+op.h_cost, c]
             op.ind = open.count

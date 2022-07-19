@@ -4,7 +4,7 @@ from mrpp_dsl.initialize import initialize
 from mrpp_dsl.update_map import update_map
 from mrpp_dsl.cal_priority import cal_priority
 from mrpp_dsl.failure_check import failure_check
-from mrpp_dsl.adapted_dstarlite import adapted_dstarlite
+from mrpp_dsl.adapted_dstarlite import adapted_dstarlite  # adapted_dstarlite, adapted_dstarlite_2
 
 
 def main(model):

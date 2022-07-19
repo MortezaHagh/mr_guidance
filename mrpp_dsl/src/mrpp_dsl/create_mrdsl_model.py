@@ -1,10 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from mrpp_dsl.create_model_4 import CreateModel
+from mrpp_dsl.create_model_2 import CreateModel
 
 
 class CreateDstarLiteModel(CreateModel):
-    def __init__(self, setting={'adj_type': '4adj', 'dist_type': 'manhattan', 'expand_method': 'heading', 'res_len': 1}):
+    def __init__(self, setting={'adj_type': '4adj', 'dist_type': 'manhattan','dist_type2': 'euclidean', 'expand_method': 'heading', 'res_len': 1}):
         CreateModel.__init__(self)
         print('Create DstarLite Model from Base Model')
 
@@ -24,6 +24,7 @@ class CreateDstarLiteModel(CreateModel):
         self.res_len = setting['res_len']
         self.adj_type = setting['adj_type']
         self.dist_type = setting['dist_type']
+        self.dist_type2 = setting['dist_type2']
         self.expand_method = setting['expand_method']
 
         # successors and predecessors, GV
@@ -79,7 +80,7 @@ class CreateDstarLiteModel(CreateModel):
 if __name__ == '__main__':
     from plot_model import plot_model
     setting = {'adj_type': '4adj',
-               'dist_type': 'manhattan', 'expand_method': 'random', 'res_len': 1000}
+               'dist_type': 'manhattan', 'dist_type2': 'euclidean','expand_method': 'random', 'res_len': 1000}
     model = CreateDstarLiteModel(setting)
     plot_model(model)
     plt.show()

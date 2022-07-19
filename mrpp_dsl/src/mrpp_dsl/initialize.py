@@ -6,7 +6,7 @@ class TopNode(object):
     def __init__(self, model, id):
         self.node = model.robots[id].goal_node
         self.h_cost = distance(model.robots[id].xs, model.robots[id].ys,
-                               model.robots[id].xt, model.robots[id].yt, model.dist_type)
+                               model.robots[id].xt, model.robots[id].yt, model.dist_type2)
         self.key = [self.h_cost, 0]
         self.ind = 0
 
