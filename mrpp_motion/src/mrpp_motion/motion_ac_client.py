@@ -30,13 +30,26 @@ class Client():
 
         # action array
         action_array = []
+        time_array = []
         for a in self.path.actions:
             action_array.append(a)
+
+        # time array
+        time_array = []
+        t = 0
+        if len(self.path.time) == 1:
+            for i in range(len(self.path.actions)):
+                time_array.append(t)
+                t = t+6
+        else:
+            for t in self.path.time:
+                time_array.append(t)
 
         # create goal object for action server
         goal = MotionGoal()
         goal.poses = pose2D_array
         goal.actions = action_array
+        goal.time = time_array
 
         rospy.loginfo(self.action_name +
                       " client, sending goal to action server")
