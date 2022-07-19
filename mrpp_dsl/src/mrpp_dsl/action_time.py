@@ -8,11 +8,15 @@ def action_time(robot, ac_time, dtheta=0, k=0):
 
     if k == 0 and robot.actions[-1] == "move":
         if robot.actions[-2] in ["turn", "wait"]:
+            if robot.actions[-2] == "wait" and len(robot.actions)>2:
+                robot.time[-1] = ac_time
             t = t0 + 2.75
         else:
             t = t0 + 2.5
 
     if k == 1:
+        if robot.actions[-3] == "wait" and len(robot.actions)>2:
+                robot.time[-1] = ac_time
         t = t0 + 1.74
         if dtheta > np.pi/2:
             t = t + 1.57
