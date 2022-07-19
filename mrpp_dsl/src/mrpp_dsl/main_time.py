@@ -1,5 +1,5 @@
 import time
-from final_path import Path
+from mrpp_dsl.final_path import Path
 from mrpp_dsl.initialize import initialize
 from mrpp_dsl.update_map import update_map
 from mrpp_dsl.failure_check import failure_check
