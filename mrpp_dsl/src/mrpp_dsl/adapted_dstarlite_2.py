@@ -14,6 +14,7 @@ def update_data(nodes, robot, model):
 
     # nodes to update for other robots
     update1 = list(set(nodes).symmetric_difference(set(robot.prev_path)))
+    update1 = list(set(robot.res_path) | set(update1))
     robot.prev_path = nodes
     neighbors = []
     for i in update1:
@@ -103,7 +104,6 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
         robot.dirs.append(robot.heading)
         robot.path.append(robot.start['node'])
         robot.res_path.append(robot.start['node'])
-        robot.prev_path.remove(robot.start['node'])
         nodes = [robot.start['node']]
         k = 1
     else:
