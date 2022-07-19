@@ -1,20 +1,23 @@
-from main_time import main #main_time
+from main import main  # main_time
 from results import results
 import matplotlib.pyplot as plt
 from plot_model import plot_model
 from plot_solution import plot_solution
 from plot_animation import PlotAnimation1
+from collision_check import collision_check
 from create_mrdsl_model import CreateDstarLiteModel
-
 
 # dist_type: manhattan or euclidean
 # expand_method: random or heading
-setting = {'adj_type': '4adj', 'dist_type': 'manhattan',
-           'expand_method': 'heading', 'res_len': 2}
+setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'euclidean',
+           'expand_method': 'heading', 'res_len': 1000}
 model = CreateDstarLiteModel(setting)
 
 # # mrpp dstar lite
 [paths, times, robot_count] = main(model)
+
+# collision check
+collision_check(paths)
 
 # results
 tpl = 0
