@@ -8,6 +8,7 @@ from mrpp_dsl.compute_shortest_path import compute_shortest_path
 
 def update_data(nodes, robot, model):
 
+    # res_path
     for n in robot.res_path:
         model.GV[n] = robot.id
 
