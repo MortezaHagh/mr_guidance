@@ -1,6 +1,7 @@
 # Define the goal
 geometry_msgs/Pose2D[] poses
 string[] actions
+float64[] time
 ---
 # Define the result
 string result
