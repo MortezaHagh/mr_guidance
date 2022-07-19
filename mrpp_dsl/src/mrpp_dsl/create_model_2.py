@@ -42,6 +42,7 @@ class Robot(object):
         self.actions = ['wait']
         self.dirs = [self.heading]
         self.time = [0]
+        self.res_path = [self.start_node]
 
 
 class Obstacles(object):
