@@ -7,8 +7,13 @@ from mrpp_dsl.compute_shortest_path import compute_shortest_path
 
 
 def update_data(nodes, robot, model):
+
+    for n in robot.res_path:
+        model.GV[n] = robot.id
+
     # nodes to update for other robots
     update1 = list(set(nodes).symmetric_difference(set(robot.prev_path)))
+    update1 = list(set(robot.res_path) | set(update1))
     robot.prev_path = nodes
     neighbors = []
     for i in update1:
@@ -19,6 +24,11 @@ def update_data(nodes, robot, model):
 
 def adapted_dstarlite(model, open, robot, is_complete, update_list):
 
+    # update res_path
+    if model.GV[robot.res_path[0]] == robot.id:
+        model.GV[robot.res_path[0]] = 0
+    del robot.res_path[0]
+
     # update GV for previous path
     for node in robot.prev_path:
         if model.GV[node] == robot.id:
@@ -28,6 +38,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
     if is_complete == 1:
         nodes = [robot.start['node']]
         model.GV[robot.start['node']] = robot.id
+        robot.res_path.append(robot.start['node'])
         [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
         return model, open, robot, is_complete, update_list
 
@@ -51,6 +62,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
         robot.path.append(nodes[-1])
         robot.dirs.append(robot.heading)
         model.GV[robot.start['node']] = robot.id
+        robot.res_path.append(robot.start['node'])
         [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
         return model, open, robot, is_complete, update_list
 
@@ -80,7 +92,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
         robot.actions.append('turn')
         robot.dirs.append(robot.heading)
         robot.path.append(robot.start['node'])
-        robot.prev_path.remove(robot.start['node'])
+        robot.res_path.append(robot.start['node'])
         nodes = [robot.start['node']]
         k = 1
     else:
@@ -96,6 +108,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
     sly = model.nodes.y[robot.s_last]
     x = model.nodes.x[robot.start['node']]
     y = model.nodes.y[robot.start['node']]
+    robot.res_path.append(robot.start['node'])
     robot.km = robot.km + distance(x, y, slx, sly, model.dist_type)
 
     # reservation
@@ -117,7 +130,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
             nodes.append(s)
     else:
         is_complete = 1
-        nodes = [robot.goal_node]
+        nodes.append(robot.goal_node)
 
     # update GV of new path
     for node in nodes:
