@@ -1,6 +1,6 @@
 #! /usr/bin/env python3
 import numpy as np
-from mrpp_dsl.main_time import main  # main_time
+from mrpp_dsl.main_time import main  # main_time, main
 
 
 def remove_wait(paths):
@@ -92,10 +92,11 @@ if __name__ == '__main__':
     path_unit = 0.5
     path_strategy = ""  # summery
     [paths, robot_count] = robot_path(model, path_strategy, path_unit)
+    print('------------\n', 'paths are ready\n', '------------')
 
     # print(paths[1].headings_rad)
     # print(paths[0].actions)
-    # print(paths[0].time)
+    # print(paths[0].times)
     # print(paths[1].nodes)
     # print(paths[1].x)
     # print(paths[1].y)
