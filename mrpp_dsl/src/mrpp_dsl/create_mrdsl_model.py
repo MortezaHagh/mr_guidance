@@ -4,7 +4,7 @@ from mrpp_dsl.create_model_4 import CreateModel
 
 
 class CreateDstarLiteModel(CreateModel):
-    def __init__(self, setting={'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'euclidean', 'expand_method': 'heading', 'res_len': 1, 'edge_time': 6}):
+    def __init__(self, setting={'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'euclidean', 'expand_method': 'heading', 'res_len': 100, 'edge_time': 6}):
         CreateModel.__init__(self)
         print('Create DstarLite Model from Base Model')
 
