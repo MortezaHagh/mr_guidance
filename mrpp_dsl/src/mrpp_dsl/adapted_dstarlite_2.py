@@ -6,7 +6,7 @@ from mrpp_dsl.action_time import action_time_fix
 from mrpp_dsl.update_vertex import update_vertex
 from mrpp_dsl.compute_shortest_path import compute_shortest_path
 
-
+# trying to move if possible even if cal_short_path is failed
 def update_data(nodes, robot, model):
 
     # res_path
