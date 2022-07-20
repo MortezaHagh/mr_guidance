@@ -29,5 +29,5 @@ class Path(object):
         self.smoothness = round(cal_smoothness(self.nodes, self.dirs), 1)
         self.length = cal_cost(self.x, self.y)
         self.turns = round(self.smoothness/90, 1)
-        self.makespan = len(self.nodes)
-        self.time = robot.time
+        self.makespan = len(self.actions)-1
+        self.times = robot.times

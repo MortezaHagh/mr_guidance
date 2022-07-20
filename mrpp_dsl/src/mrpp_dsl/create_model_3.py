@@ -40,9 +40,9 @@ class Robot(object):
         self.start = {'node': self.start_node, 'key': np.inf*np.ones(2)}
         self.actions = ['wait']
         self.dirs = [self.heading]
-        self.time = [0]
+        self.times = [0]
         self.res_path = [self.start_node]
-        
+
 
 class Obstacles(object):
     def __init__(self, map):

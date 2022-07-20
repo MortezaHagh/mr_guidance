@@ -14,7 +14,7 @@ def main(model):
     t = 1
     k = 0
     times = []
-    ac_time = 0
+    ac_time = 0.00
     robot_list = [i for i in range(model.robot_count)]
     is_complete = [0 for i in range(model.robot_count)]
 
@@ -37,7 +37,7 @@ def main(model):
                 robot_list.remove(r)
 
         # time
-        times.append(time.process_time()-t_start)
+        times.append(round(time.process_time()-t_start, 3))
 
         # failure check
         t = t+1

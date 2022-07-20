@@ -33,7 +33,7 @@ def cal_priority_time(model, robots, robot_list):
         d = distance(x, y, robot.xt, robot.yt, model.dist_type)
         dists = np.append(dists, d)
     
-    times = [r.time[-1] for r in robots]
+    times = [r.times[-1] for r in robots]
     times = np.array(times)
     
     m = [dists, times]

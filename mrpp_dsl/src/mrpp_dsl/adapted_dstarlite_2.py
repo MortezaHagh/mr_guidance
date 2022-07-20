@@ -2,6 +2,7 @@ import numpy as np
 from copy import copy
 from mrpp_dsl.distance import distance
 from mrpp_dsl.turn_cost import turn_cost
+from mrpp_dsl.action_time import action_time_fix
 from mrpp_dsl.update_vertex import update_vertex
 from mrpp_dsl.compute_shortest_path import compute_shortest_path
 
@@ -23,7 +24,7 @@ def update_data(nodes, robot, model):
     return to_update, robot
 
 
-def adapted_dstarlite(model, open, robot, is_complete, update_list):
+def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
 
     # update res_path
     if model.GV[robot.res_path[0]] == robot.id:
@@ -41,7 +42,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
         model.GV[robot.start['node']] = robot.id
         robot.res_path.append(robot.start['node'])
         [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
-        return model, open, robot, is_complete, update_list
+        return model, open, robot, is_complete, update_list, ac_time
 
     to_update = []
     v = [i for i in range(model.robot_count+1) if i != (robot.id-1)]
@@ -78,7 +79,10 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
         model.GV[robot.start['node']] = robot.id
         robot.res_path.append(robot.start['node'])
         [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
-        return model, open, robot, is_complete, update_list
+        # update time
+        [robot, ac_time] = action_time_fix(
+            model.edge_time, robot, ac_time, 0, 0)
+        return model, open, robot, is_complete, update_list, ac_time
     else:
         candids = succ[succ_ind]
 
@@ -96,10 +100,11 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
 
     c2 = [tie_breaker, c1]
     inds = np.lexsort(c2)
-    robot.heading = robot.heading + dtheta[inds[0]]
+    dtheta = dtheta[inds[0]]
+    robot.heading = robot.heading + dtheta
 
     # actions
-    if not round(dtheta[inds[0]], 4) == 0:
+    if not round(dtheta, 4) == 0:
         robot.actions.append('turn')
         robot.dirs.append(robot.heading)
         robot.path.append(robot.start['node'])
@@ -147,6 +152,11 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list):
     for node in nodes:
         model.GV[node] = robot.id
 
+    # update data
     [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
 
-    return model, open, robot, is_complete, update_list
+    # update time
+    [robot, ac_time] = action_time_fix(
+        model.edge_time, robot, ac_time, dtheta, k)
+
+    return model, open, robot, is_complete, update_list, ac_time

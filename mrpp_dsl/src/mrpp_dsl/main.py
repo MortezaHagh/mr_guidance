@@ -4,7 +4,8 @@ from mrpp_dsl.initialize import initialize
 from mrpp_dsl.update_map import update_map
 from mrpp_dsl.cal_priority import cal_priority
 from mrpp_dsl.failure_check import failure_check
-from mrpp_dsl.adapted_dstarlite import adapted_dstarlite  # adapted_dstarlite, adapted_dstarlite_2
+# adapted_dstarlite, adapted_dstarlite_2
+from mrpp_dsl.adapted_dstarlite import adapted_dstarlite
 
 
 def main(model):
@@ -14,6 +15,7 @@ def main(model):
     t = 1
     k = 0
     times = []
+    ac_time = 0.00
     robot_list = [i for i in range(model.robot_count)]
     is_complete = [0 for i in range(model.robot_count)]
 
@@ -28,15 +30,15 @@ def main(model):
 
         # adapted MR DstarLite
         for r in priority_list:
-            [model, open[r], robots[r], is_complete[r], update_list] = adapted_dstarlite(
-                model, open[r], robots[r], is_complete[r], update_list)
+            [model, open[r], robots[r], is_complete[r], update_list, ac_time] = adapted_dstarlite(
+                model, open[r], robots[r], is_complete[r], update_list, ac_time)
 
             # update Robot list
             if is_complete[r] == 2:
                 robot_list.remove(r)
 
         # time
-        times.append(time.process_time()-t_start)
+        times.append(round(time.process_time()-t_start, 3))
 
         # failure check
         t = t+1

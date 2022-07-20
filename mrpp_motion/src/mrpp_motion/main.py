@@ -30,8 +30,8 @@ for i in range(0, len(sys.argv)):
         path_unit = float(sys.argv[i+1])
 
 # create model
-model_settings = {'adj_type': '4adj', 'dist_type': 'manhattan',
-                  'expand_method': 'heading', 'res_len': 2}
+model_settings = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
+                  'expand_method': 'heading', 'res_len': 2, 'edge_time':6}
 
 if from_database:
     from mrpp_mh.CreateModel_MRPP_sys_1 import CreateModel

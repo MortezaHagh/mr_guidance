@@ -1,4 +1,4 @@
-from main_time import main  # main_time
+from main_time import main  # main_time, main
 from results import results
 import matplotlib.pyplot as plt
 from plot_model import plot_model
@@ -10,40 +10,43 @@ from create_mrdsl_model import CreateDstarLiteModel
 # dist_type: manhattan or euclidean
 # expand_method: random or heading
 setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-           'expand_method': 'heading', 'res_len': 1000}
+           'expand_method': 'heading', 'res_len': 1000, 'edge_time': 6}
 model = CreateDstarLiteModel(setting)
 
 # # mrpp dstar lite
-[paths, times, robot_count] = main(model)
+[paths, run_times, robot_count] = main(model)
 
 # collision check
 collision_check(paths)
 
 # results
-tpl = 0
-tps = 0
-tpt = 0
+tp_len = 0
+tp_angle = 0
+tp_turns = 0
 makespan = 0
-run_time = sum(times)
+max_time = 0
+run_time = round(sum(run_times), 3)
 for p in paths:
-    tpl += p.length
-    tps += p.smoothness
-    tpt += p.turns
+    tp_len += p.length
+    tp_angle += p.smoothness
+    tp_turns += p.turns
     makespan = max(makespan, p.makespan)
-
+    max_time = max(max_time, p.times[-1])
 
 # print results
-print('tpl: ', str(tpl))
-print('tps: ', str(tps))
-print('tpt: ', str(tpt))
+print('tp_len: ', str(tp_len))
+print('tp_angle: ', str(tp_angle))
+print('tp_turns: ', str(tp_turns))
 print('makespan: ', str(makespan))
 print('run_time: ', str(run_time))
+print('max_time: ', str(max_time))
 
 # # results-json
 # [jsonRobots, jsonMap] = results(model)
 
 # i = 1
-# print(paths[i].actions)
+# print(len(paths[i].actions), '\n', paths[i].actions)
+# print(len(paths[i].times), '\n', paths[i].times)
 # print("len actions ", len(paths[i].actions))
 # print("======")
 # print(paths[i].headings)
