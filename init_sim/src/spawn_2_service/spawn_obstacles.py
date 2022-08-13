@@ -28,7 +28,6 @@ obst_y = [1, 2, 3]
 # spawn sercice
 print("Waiting for gazebo services...")
 rospy.wait_for_service("gazebo/spawn_sdf_model")
-print("Got it.")
 spawn_model = rospy.ServiceProxy("gazebo/spawn_sdf_model", SpawnModel)
 
 # model file

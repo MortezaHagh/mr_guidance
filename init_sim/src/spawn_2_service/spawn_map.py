@@ -7,12 +7,12 @@ from gazebo_msgs.srv import SpawnModel
 from geometry_msgs.msg import Pose, Point, Quaternion
 
 # # settings
-# method: single_sys, single_custome, multi_sys, multi_custome, multi_json
+# method: single_sys, multi_sys, multi_custome, multi_json
 # stype: db, sql, ''
 stype = ''
 path_unit = 0.5
 warehouse = 'test'
-method = 'multi_custome'
+method = 'multi_json'
 
 # # input args
 # args: from_database, warehouse, path_unit, method
