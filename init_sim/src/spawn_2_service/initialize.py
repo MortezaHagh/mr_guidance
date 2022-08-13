@@ -7,18 +7,20 @@ from numpy import deg2rad
 from geometry_msgs.msg import Pose, Point, Quaternion
 
 
-class Initial(object):
+class Initialize(object):
 
-    def __init__(self, method, stype, path_unit=0.5):
+    def __init__(self, method, stype, path_unit=0.5, warehouse='test'):
 
         rospack = rospkg.RosPack()
         self.pkg_path = rospack.get_path('init_sim')
 
+        self.obsts = {'x': [], 'y': '', 'count': 0}
+        self.warehouse_name = warehouse
         self.path_unit = path_unit
         self.robots_data = []
         self.robots_count = 1
         self.id = []
-
+        
         if stype == 'db':
             sysfunc = self.system_db()
         elif stype == 'sql':
@@ -30,8 +32,6 @@ class Initial(object):
         if method == 'single_sys':
             sysfunc()
             self.single_sys()
-        elif method == 'single_custome':
-            self.single_custome()
         elif method == 'multi_sys':
             sysfunc()
             self.multi_sys()
@@ -40,35 +40,14 @@ class Initial(object):
         elif method == 'multi_json':
             self.multi_json()
 
-    def single_custome(self):
-        x = 1
-        y = 1
-        z = 0.0
-        R = 0.0
-        P = 0.0
-        Y = deg2rad(0)
-        pose = Point(x, y, z)
-        theta = tf.transformations.quaternion_from_euler(R, P, Y)
-        orient = Quaternion(*theta)
-        self.robots_initial = Pose(pose, orient)
-        self.id = 1
-
     def multi_custome(self):
-        self.robots_count = 3
+        robots_count = 3
+        self.robots_count = robots_count
         xx = [1, 2, 3]
         yy = [1, 2, 3]
         YY = [0, 0, 0]
-
-        robots_initial = [Pose() for n in range(self.robots_count)]
-        for rd in range(self.robots_count):
-            theta = tf.transformations.quaternion_from_euler(
-                0, 0, deg2rad(YY[rd]))
-            robots_initial[rd].position = Point(xx[rd], yy[rd], 0)
-            orient = Quaternion(*theta)
-            robots_initial[rd].orientation = orient
-
-        self.robots_initial = robots_initial
-        self.id = [i for i in range(self.robots_count)]
+        self.robots_initial = self.robots_initialize(robots_count, xx, yy, YY)
+        self.id = [i for i in range(robots_count)]
 
     def single_sys(self):
         robot_data = self.robots_data[0]
@@ -77,40 +56,32 @@ class Initial(object):
         # robot_data = next(rd for rd in robots_data if rd['id']==id)
 
         # Pose data
-        x = robot_data['position']['x']*self.path_unit/100
-        y = robot_data['position']['y']*self.path_unit/100
-        z = 0.0
-        R = 0.0
-        P = 0.0
+        xx = [robot_data['position']['x']*self.path_unit/100]
+        yy = [robot_data['position']['y']*self.path_unit/100]
         Y = robot_data['position']['theta']
-        Y = deg2rad(float(Y))
-        theta = tf.transformations.quaternion_from_euler(R, P, Y)
-        pose = Point(x, y, z)
-        orient = Quaternion(*theta)
-        self.robots_initial = Pose(pose, orient)
+        YY = [deg2rad(float(Y))]
+        robots_initial = self.robots_initialize(1, xx, yy, YY)
+        self.robots_initial = robots_initial[0]
 
     def multi_sys(self):
-        robots_initial = [Pose() for n in range(self.robots_count)]
         robots_data = self.robots_data
+        xx = [r['position']['x']*self.path_unit/100 for r in robots_data]
+        yy = [r['position']['y']*self.path_unit/100 for r in robots_data]
+        YY = [deg2rad(float(r['position']['theta'] for r in robots_data))]
+
         for rd in range(self.robots_count):
-            x = robots_data[rd]['position']['x']*self.path_unit/100
-            y = robots_data[rd]['position']['y']*self.path_unit/100
-            Y = robots_data[rd]['position']['theta']
-            Y = deg2rad(float(Y))
-            theta = tf.transformations.quaternion_from_euler(0, 0, Y)
-            robots_initial[rd].position = Point(x, y, 0)
-            orient = Quaternion(*theta)
-            robots_initial[rd].orientation = orient
             self.id.append(robots_data[rd]['id'])
-        self.robots_initial = robots_initial
+
+        self.robots_initial = self.robots_initialize(
+            self.robots_count, xx, yy, YY)
 
     def system_db(self):
         from roboware_db.initial_system import RosInitial
         sys_db = RosInitial()
 
         # warehouse
-        warehouse_name = "DKN-Empty"
         warehouses = sys_db.warehouses
+        warehouse_name = self.warehouse_name
         warehouse = next(w for w in warehouses if w['name'] == warehouse_name)
         warehouse_id = warehouse['id']
 
@@ -128,7 +99,7 @@ class Initial(object):
         from sql_handlers.services.warehouse_service import WarehouseService
 
         # warehouse
-        warehouse_name = "DKN"
+        warehouse_name = self.warehouse_name
         warehouses = WarehouseService.getAll()
         warehouse = next(w for w in warehouses if w.name == warehouse_name)
         warehouse_id = warehouse.id
@@ -141,29 +112,33 @@ class Initial(object):
         self.robots_count = robots_count
 
     def multi_json(self):
+        # obstacles
         with open(self.pkg_path+'/src/spawn_2_service/jsonObst.json', 'r') as f:
-            obst = json.load(f)
-        x = [ox*self.path_unit for ox in obst['x']]
-        y = [oy*self.path_unit for oy in obst['y']]
-        self.obst = {'x': x, 'y': y, 'count': obst['count']}
+            obsts = json.load(f)
+        x = [ox*self.path_unit for ox in obsts['x']]
+        y = [oy*self.path_unit for oy in obsts['y']]
+        self.obsts = {'x': x, 'y': y, 'count': obsts['count']}
 
+        # robots
         with open(self.pkg_path+'/src/spawn_2_service/jsonRobots.json', 'r') as f:
             robots = json.load(f)
 
-        self.robots_count = len(robots)
+        robots_count = len(robots)
+        self.robots_count = robots_count
         xx = [r['xs']*self.path_unit for r in robots]
         yy = [r['ys']*self.path_unit for r in robots]
         YY = [r['dir'] for r in robots]
+        self.robots_initial = self.robots_initialize(robots_count, xx, yy, YY)
+        self.id = [i for i in range(self.robots_count)]
 
-        robots_initial = [Pose() for n in range(self.robots_count)]
-        for rd in range(self.robots_count):
-            theta = tf.transformations.quaternion_from_euler(0, 0, YY[rd])
-            robots_initial[rd].position = Point(xx[rd], yy[rd], 0)
+    def robots_initialize(self, robots_count, x, y, yaw):
+        robots_initial = [Pose() for n in range(robots_count)]
+        for rd in range(robots_count):
+            theta = tf.transformations.quaternion_from_euler(0, 0, yaw[rd])
+            robots_initial[rd].position = Point(x[rd], y[rd], 0)
             orient = Quaternion(*theta)
             robots_initial[rd].orientation = orient
-
-        self.robots_initial = robots_initial
-        self.id = [i for i in range(self.robots_count)]
+        return robots_initial
 
 
 if __name__ == '__main__':

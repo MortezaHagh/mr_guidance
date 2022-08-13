@@ -2,16 +2,17 @@
 import sys
 import rospy
 import rospkg
-from initial_db import Initial
+from initialize import Initialize
 from gazebo_msgs.srv import SpawnModel
 from geometry_msgs.msg import Pose, Point, Quaternion
 
 # # settings
 # method: single_sys, single_custome, multi_sys, multi_custome, multi_json
-# stype: db, sql
+# stype: db, sql, ''
 stype = ''
 path_unit = 0.5
-method = 'multi_json'
+warehouse = 'test'
+method = 'multi_custome'
 
 # # input args
 # args: from_database, warehouse, path_unit, method
@@ -31,10 +32,10 @@ for i in range(0, len(sys.argv)):
 
 
 # get data
-init_obj = Initial(method, stype, path_unit)
+init_obj = Initialize(method, stype, path_unit, warehouse)
 robots_initial = init_obj.robots_initial
 robots_count = init_obj.robots_count
-obst = init_obj.obst
+obstacles = init_obj.obsts
 
 # ros init
 rospy.init_node("spawn_multi_robots")
@@ -42,9 +43,8 @@ rospack = rospkg.RosPack()
 pkg_path = rospack.get_path('init_sim')
 
 # spawn_urdf_model service
-print("Waiting for gazebo spawn_urdf_model services...")
+print("Waiting for gazebo spawn_urdf_model services for robots...")
 rospy.wait_for_service("gazebo/spawn_urdf_model")
-print("Got it.")
 spawn_robots = rospy.ServiceProxy("gazebo/spawn_urdf_model", SpawnModel)
 
 # robot file
@@ -58,18 +58,17 @@ reference_frame = 'world'
 for rd in range(robots_count):
     id = init_obj.id[rd]
     model_name = name+str(id)
-    robot_namespace = '/t'+str(id)
-    rospy.set_param('tf_prefix', '/t'+str(id))
+    robot_namespace = '/r'+str(id)
+    rospy.set_param('tf_prefix', '/r'+str(id))
     spawn_robots(model_name, robot_file, robot_namespace,
                  robots_initial[rd], reference_frame)
-    rospy.sleep(0.5)
+    rospy.sleep(0.2)
 
 # spawn obstacles
 
 # spawn_sdf_model sercice
-print("Waiting for gazebo spawn_sdf_model services...")
+print("Waiting for gazebo spawn_sdf_model services for obstacles...")
 rospy.wait_for_service("gazebo/spawn_sdf_model")
-print("Got it.")
 spawn_obst = rospy.ServiceProxy("gazebo/spawn_sdf_model", SpawnModel)
 
 # model file
@@ -81,10 +80,10 @@ name = 'cylinder'
 model_namespace = ''
 reference_frame = 'world'
 
-for i in range(obst['count']):
-    pose = Point(x=obst['x'][i], y=obst['y'][i], z=0)
+for i in range(obstacles['count']):
+    pose = Point(x=obstacles['x'][i], y=obstacles['y'][i], z=0)
     init_pose = Pose(pose, Quaternion())
     model_name = name+str(i)
     spawn_obst(model_name, model_file, model_namespace,
                init_pose, reference_frame)
-    rospy.sleep(0.5)
+    rospy.sleep(0.2)
