@@ -14,7 +14,6 @@ warehouse = 'test'
 method = 'multi_custome'
 
 # # get data
-# method: single_sys, multi_sys, multi_custome, multi_json
 init_obj = Initialize(method, stype, path_unit, warehouse)
 robots_initial = init_obj.robots_initial
 robots_count = init_obj.robots_count

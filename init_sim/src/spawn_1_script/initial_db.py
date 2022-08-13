@@ -1,14 +1,14 @@
 from numpy import deg2rad
 
 
-class Initial(object):
+class Initialize(object):
 
-    def __init__(self, method, stype):
-        self.path_unit = 1
-        self.robots_data = []
-        self.robots_count = 1
+    def __init__(self, method, stype, path_unit=0.5, warehouse='test'):
         self.id = []
+        self.robots_count = 1
+        self.robots_data = []
         self.robots_initial = []
+        self.path_unit = path_unit
 
         if stype == 'sb':
             sysfunc = self.system_db()
@@ -21,8 +21,6 @@ class Initial(object):
         if method == 'single_sys':
             sysfunc()
             self.single_sys()
-        elif method == 'single_custome':
-            self.single_custome()
         elif method == 'multi_sys':
             sysfunc()
             self.multi_sys()
