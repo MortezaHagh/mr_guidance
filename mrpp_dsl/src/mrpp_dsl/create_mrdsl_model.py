@@ -5,7 +5,9 @@ from mrpp_dsl.create_model_4 import CreateModel
 
 class CreateDstarLiteModel(CreateModel):
     def __init__(self, setting={'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'euclidean', 'expand_method': 'heading', 'res_len': 100, 'edge_time': 6}):
+
         CreateModel.__init__(self)
+
         print('Create DstarLite Model from Base Model')
 
         if setting['adj_type'] == '4adj':
@@ -80,8 +82,8 @@ class CreateDstarLiteModel(CreateModel):
 
 if __name__ == '__main__':
     from plot_model import plot_model
-    setting = {'adj_type': '4adj',
-               'dist_type': 'manhattan', 'dist_type2': 'euclidean', 'expand_method': 'random', 'res_len': 1000}
+    setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'euclidean',
+               'expand_method': 'heading', 'res_len': 100, 'edge_time': 6}
     model = CreateDstarLiteModel(setting)
     plot_model(model)
     plt.show()

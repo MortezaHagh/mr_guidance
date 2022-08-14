@@ -1,4 +1,4 @@
-from main_time import main  # main_time, main
+from main import main  # main_time, main
 from results import results
 import matplotlib.pyplot as plt
 from plot_model import plot_model
