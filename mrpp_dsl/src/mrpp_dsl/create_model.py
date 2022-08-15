@@ -32,8 +32,8 @@ class Robot(object):
         self.csp_flag = True
         self.s_goal = self.goal_node
         self.s_last = self.start_node
-        self.path = [self.start_node]
-        self.prev_path = [self.start_node]
+        self.path = [self.start_node]       # traversed path 
+        self.prev_path = [self.start_node]  # planned path
         self.G = np.inf*np.ones(nodes_count)
         self.RHS = np.inf*np.ones(nodes_count)
         self.RHS[self.goal_node] = 0
@@ -41,7 +41,7 @@ class Robot(object):
         self.times = [0]
         self.actions = ['wait']
         self.dirs = [self.heading]
-        self.res_path = [self.start_node]
+        self.res_path = [self.start_node]  # reserved path for traverse
 
 
 class Obstacles(object):
@@ -63,9 +63,9 @@ class Nodes(object):
 
 
 class CreateModel(object):
-    def __init__(self):
+    def __init__(self, map_id=4):
         print('Create Base Model')
-        inputs = ModelInputs()
+        inputs = ModelInputs(map_id)
 
         # Map
         map = Map(inputs)

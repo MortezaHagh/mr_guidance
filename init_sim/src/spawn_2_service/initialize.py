@@ -127,7 +127,7 @@ class Initialize(object):
         self.robots_count = robots_count
         xx = [r['xs']*self.path_unit for r in robots]
         yy = [r['ys']*self.path_unit for r in robots]
-        YY = [r['dir'] for r in robots]
+        YY = [r['heading'] for r in robots]
         self.robots_initial = self.robots_initialize(robots_count, xx, yy, YY)
         self.id = [i for i in range(self.robots_count)]
 

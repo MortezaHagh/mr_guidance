@@ -1,9 +1,17 @@
 
 
 class ModelInputs():
-    def __init__(self):
+    def __init__(self, map_id=4):
         print("Inputs for creating model")
-        self.map4()
+
+        if map_id == 1:
+            self.map1()
+        elif map_id == 2:
+            self.map2()
+        elif map_id == 3:
+            self.map3()
+        elif map_id == 4:
+            self.map4()
 
     def map1(self):
 

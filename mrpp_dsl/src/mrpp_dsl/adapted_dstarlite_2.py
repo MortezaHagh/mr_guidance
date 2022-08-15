@@ -7,6 +7,8 @@ from mrpp_dsl.update_vertex import update_vertex
 from mrpp_dsl.compute_shortest_path import compute_shortest_path
 
 # trying to move if possible even if cal_short_path is failed
+
+
 def update_data(nodes, robot, model):
 
     # res_path
@@ -31,13 +33,14 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         model.GV[robot.res_path[0]] = 0
     del robot.res_path[0]
 
-    # update GV for previous path
+    # update GV for prev_path
     for node in robot.prev_path:
         if model.GV[node] == robot.id:
             model.GV[node] = 0
 
     # update update_list after reaching the goal
     if is_complete == 1:
+        is_complete = 2
         nodes = [robot.start['node']]
         model.GV[robot.start['node']] = robot.id
         robot.res_path.append(robot.start['node'])
@@ -81,7 +84,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
         # update time
         [robot, ac_time] = action_time_fix(
-            model.edge_time, robot, ac_time, 0, 0)
+            model.edge_time, robot, ac_time, 0, -1)
         return model, open, robot, is_complete, update_list, ac_time
     else:
         candids = succ[succ_ind]

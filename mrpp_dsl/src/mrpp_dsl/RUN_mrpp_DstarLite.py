@@ -1,4 +1,4 @@
-from main import main  # main_time, main
+from main_time import main  # main_time, main
 from results import results
 import matplotlib.pyplot as plt
 from plot_model import plot_model
@@ -10,7 +10,7 @@ from create_mrdsl_model import CreateDstarLiteModel
 # dist_type: manhattan or euclidean
 # expand_method: random or heading
 setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-           'expand_method': 'heading', 'res_len': 1000, 'edge_time': 6}
+           'expand_method': 'heading', 'res_len': 1000, 'edge_time': 6, 'map_id': 4}
 model = CreateDstarLiteModel(setting)
 
 # # mrpp dstar lite
@@ -34,26 +34,28 @@ for p in paths:
     max_time = max(max_time, p.times[-1])
 
 # print results
+print("\n----- Results -----")
 print('tp_len: ', str(tp_len))
 print('tp_angle: ', str(tp_angle))
 print('tp_turns: ', str(tp_turns))
 print('makespan: ', str(makespan))
 print('run_time: ', str(run_time))
 print('max_time: ', str(max_time))
+print("-------------------")
 
 # # results-json
 # [jsonRobots, jsonMap] = results(model)
 
-# i = 1
-# print(len(paths[i].actions), '\n', paths[i].actions)
-# print(len(paths[i].times), '\n', paths[i].times)
+i = 0
+print(len(paths[i].actions), '\n', paths[i].actions)
+print(len(paths[i].times), '\n', paths[i].times)
 # print("len actions ", len(paths[i].actions))
 # print("======")
-# print(paths[i].headings)
-# print("len headings ", len(paths[i].headings))
+# print(paths[i].dirs)
 # print("======")
-# print(paths[i].nodes)
-# print("len nodes ", len(paths[i].nodes))
+# print(paths[i].headings)
+# print("======")
+# print(paths[i].headings_rad)
 
 # plot
 fig, ax = plot_model(model)

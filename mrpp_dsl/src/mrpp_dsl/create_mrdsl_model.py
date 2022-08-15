@@ -1,12 +1,12 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from mrpp_dsl.create_model_4 import CreateModel
+from mrpp_dsl.create_model import CreateModel
 
 
 class CreateDstarLiteModel(CreateModel):
-    def __init__(self, setting={'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'euclidean', 'expand_method': 'heading', 'res_len': 100, 'edge_time': 6}):
-
-        CreateModel.__init__(self)
+    def __init__(self, setting={'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'euclidean', 'expand_method': 'heading', 'res_len': 100, 'edge_time': 6, 'map_id': 4}):
+        map_id = setting['map_id']
+        CreateModel.__init__(self, map_id)
 
         print('Create DstarLite Model from Base Model')
 
@@ -83,7 +83,7 @@ class CreateDstarLiteModel(CreateModel):
 if __name__ == '__main__':
     from plot_model import plot_model
     setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'euclidean',
-               'expand_method': 'heading', 'res_len': 100, 'edge_time': 6}
+               'expand_method': 'heading', 'res_len': 100, 'edge_time': 6, 'map_id': 4}
     model = CreateDstarLiteModel(setting)
     plot_model(model)
     plt.show()

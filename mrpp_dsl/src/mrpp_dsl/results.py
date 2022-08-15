@@ -16,7 +16,9 @@ class NpEncoder(json.JSONEncoder):
 def results(model):
     with open('jsonObst.json', 'w') as f:
         jsonObst = json.dump(model.obst.__dict__, f, cls=NpEncoder)
-    jsonRobots = [{"xs": r.xs, "ys": r.ys, "dir": r.dir} for r in model.robots]
+
+    jsonRobots = [{"xs": r.xs, "ys": r.ys, "heading": r.heading}
+                  for r in model.robots]
     with open('jsonRobots.json', 'w') as f:
         jsonRobots = json.dump(jsonRobots, f, cls=NpEncoder)
 

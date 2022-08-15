@@ -28,6 +28,7 @@ def initialize(model):
         open.append(Open(top_node))
         update_list.append([])
 
+    # environment changes
     update_list.append([])
 
     return open, robots, update_list

@@ -14,6 +14,9 @@ class Path(object):
         # inds = np.append(inds, len(nodes)-1)
         # self.nodes = nodes[inds]
 
+        # headings: for robots control
+        # dirs: for calculating smoothness
+
         robot.dirs.pop(0)
         robot.dirs.append(robot.dirs[-1])
         headings = np.rad2deg(robot.dirs)
@@ -24,7 +27,7 @@ class Path(object):
         self.headings_rad = np.deg2rad(self.headings)
         self.x = np.array([model.nodes.x[i] for i in self.nodes])
         self.y = np.array([model.nodes.y[i] for i in self.nodes])
-        self.dirs = node_to_dir(self.x, self.y)
+        self.dirs = node_to_dir(self.x, self.y) # degree
         # self.lengs = node_to_lengs(self.x, self.y, model.dist_type)
         self.smoothness = round(cal_smoothness(self.nodes, self.dirs), 1)
         self.length = cal_cost(self.x, self.y)

@@ -12,7 +12,7 @@ def update_data(nodes, robot, model):
     # res_path
     for n in robot.res_path:
         model.GV[n] = robot.id
-    
+
     # nodes to update for other robots
     update1 = list(set(nodes).symmetric_difference(set(robot.prev_path)))
     update1 = list(set(robot.res_path) | set(update1))
@@ -38,6 +38,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
 
     # update update_list after reaching the goal
     if is_complete == 1:
+        is_complete = 2
         nodes = [robot.start['node']]
         model.GV[robot.start['node']] = robot.id
         robot.res_path.append(robot.start['node'])
@@ -67,7 +68,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         robot.res_path.append(robot.start['node'])
         [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
         # update time
-        [robot, ac_time] = action_time(robot, ac_time, 0, 0)
+        [robot, ac_time] = action_time(robot, ac_time, 0, -1)
         return model, open, robot, is_complete, update_list, ac_time
 
     # candids for new start node

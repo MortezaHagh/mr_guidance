@@ -1,7 +1,7 @@
 
 def failure_check(robots, robot_list, t):
     is_failed = False
-    if t < 3 or robot_list==[]:
+    if t < 3 or robot_list == []:
         return is_failed
 
     stop_count = 0
