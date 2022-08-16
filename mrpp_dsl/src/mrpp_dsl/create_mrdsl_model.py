@@ -4,7 +4,8 @@ from mrpp_dsl.create_model import CreateModel
 
 
 class CreateDstarLiteModel(CreateModel):
-    def __init__(self, setting={'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'euclidean', 'expand_method': 'heading', 'res_len': 100, 'edge_time': 6, 'map_id': 4}):
+    def __init__(self, setting={'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
+                                'expand_method': 'heading', 'res_len': 4, 'pred_len': 1000, 'edge_time': 6, 'map_id': 4}):
         map_id = setting['map_id']
         CreateModel.__init__(self, map_id)
 
@@ -23,6 +24,7 @@ class CreateDstarLiteModel(CreateModel):
         elif setting['dist_type'] == 'euclidean':
             edge_len = np.sqrt(2)
 
+        self.res_len = setting['res_len']
         self.pred_len = setting['pred_len']
         self.adj_type = setting['adj_type']
         self.edge_time = setting['edge_time']
@@ -82,8 +84,8 @@ class CreateDstarLiteModel(CreateModel):
 
 if __name__ == '__main__':
     from plot_model import plot_model
-    setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'euclidean',
-               'expand_method': 'heading', 'res_len': 100, 'edge_time': 6, 'map_id': 4}
+    setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
+               'expand_method': 'heading', 'res_len': 4, 'pred_len': 1000, 'edge_time': 6, 'map_id': 4}
     model = CreateDstarLiteModel(setting)
     plot_model(model)
     plt.show()

@@ -10,6 +10,19 @@ from mrpp_dsl.compute_shortest_path import compute_shortest_path
 def update_data(nodes, robot, model):
 
     # res_path
+    if len(robot.res_path)>3:
+        # just move and update res_path and to_update
+        pass
+    if len(robot.res_path)==3:
+        # move - update - modify path(res_path and ...)
+        pass
+    if len(robot.res_path)>3:
+        # plan
+        pass
+
+    
+    
+    # res_path
     for n in robot.res_path:
         model.GV[n] = robot.id
 

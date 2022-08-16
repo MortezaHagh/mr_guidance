@@ -21,7 +21,6 @@ def action_time(robot, ac_time, dtheta=0, k=0):
         t = t + 2.75
 
     robot.times.append(round(t, 2))
-    ac_time = max(ac_time, t)
     return robot, ac_time
 
 
@@ -38,5 +37,4 @@ def action_time_fix(edge_time, robot, ac_time, dtheta=0, k=0):
     t = t + edge_time
     robot.times.append(round(t, 2))
 
-    ac_time = max(ac_time, t)
     return robot, ac_time
