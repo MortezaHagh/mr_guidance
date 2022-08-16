@@ -33,7 +33,7 @@ class Robot(object):
         self.s_goal = self.goal_node
         self.s_last = self.start_node
         self.path = [self.start_node]       # traversed path 
-        self.prev_path = [self.start_node]  # planned path
+        self.pred_path = [self.start_node]  # planned path
         self.G = np.inf*np.ones(nodes_count)
         self.RHS = np.inf*np.ones(nodes_count)
         self.RHS[self.goal_node] = 0

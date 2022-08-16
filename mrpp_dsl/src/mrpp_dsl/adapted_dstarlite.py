@@ -14,9 +14,9 @@ def update_data(nodes, robot, model):
         model.GV[n] = robot.id
 
     # nodes to update for other robots
-    update1 = list(set(nodes).symmetric_difference(set(robot.prev_path)))
+    update1 = list(set(nodes).symmetric_difference(set(robot.pred_path)))
     update1 = list(set(robot.res_path) | set(update1))  # ***
-    robot.prev_path = nodes
+    robot.pred_path = nodes
     neighbors = []
     for i in update1:
         neighbors.extend(model.predecessors[i])
@@ -31,8 +31,8 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         model.GV[robot.res_path[0]] = 0
     del robot.res_path[0]
 
-    # update GV for prev_path
-    for node in robot.prev_path:
+    # update GV for pred_path
+    for node in robot.pred_path:
         if model.GV[node] == robot.id:
             model.GV[node] = 0
 
@@ -122,7 +122,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
     if robot.start['node'] != robot.goal_node:
         s = robot.start['node']
         nodes.append(s)
-        while s != robot.goal_node and len(nodes) < (model.res_len+k):
+        while s != robot.goal_node and len(nodes) < (model.pred_len+k):
             succ = model.successors[s]
             succ_ind = [i for i, n in enumerate(
                 succ) if model.GV[n] in [0, robot.id]]

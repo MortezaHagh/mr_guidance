@@ -5,7 +5,7 @@ from mrpp_dsl.update_map import update_map
 from mrpp_dsl.cal_priority import cal_priority
 from mrpp_dsl.failure_check import failure_check
 # adapted_dstarlite, adapted_dstarlite_2
-from mrpp_dsl.adapted_dstarlite_2 import adapted_dstarlite
+from mrpp_dsl.adapted_dstarlite import adapted_dstarlite
 from mrpp_dsl.modify_action_times import modify_action_times
 
 
