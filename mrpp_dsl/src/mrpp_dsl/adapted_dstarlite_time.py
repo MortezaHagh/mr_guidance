@@ -11,12 +11,14 @@ def update_data(nodes, robot, model):
 
     # res_path
     if len(robot.res_path)>3:
+        robot.path.append(robot.res_path[0])
+        del robot.res_path[0]
         # just move and update res_path and to_update
         pass
     if len(robot.res_path)==3:
         # move - update - modify path(res_path and ...)
         pass
-    if len(robot.res_path)>3:
+    if len(robot.res_path)<3:
         # plan
         pass
 
