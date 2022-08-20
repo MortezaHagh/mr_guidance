@@ -1,5 +1,5 @@
 import numpy as np
-from copy import copy
+# from copy import copy
 from mrpp_dsl.distance import distance
 from mrpp_dsl.turn_cost import turn_cost
 from mrpp_dsl.action_time import action_time
@@ -9,18 +9,18 @@ from mrpp_dsl.compute_shortest_path import compute_shortest_path
 
 def update_data(nodes, robot, model):
 
-    # res_path
-    if len(robot.res_path)>3:
-        robot.path.append(robot.res_path[0])
-        del robot.res_path[0]
-        # just move and update res_path and to_update
-        pass
-    if len(robot.res_path)==3:
-        # move - update - modify path(res_path and ...)
-        pass
-    if len(robot.res_path)<3:
-        # plan
-        pass
+    # # res_path
+    # if len(robot.res_path)>3:
+    #     robot.path.append(robot.res_path[0])
+    #     del robot.res_path[0]
+    #     # just move and update res_path and to_update
+    #     pass
+    # if len(robot.res_path)==3:
+    #     # move - update - modify path(res_path and ...)
+    #     pass
+    # if len(robot.res_path)<3:
+    #     # plan
+    #     pass
 
     
     

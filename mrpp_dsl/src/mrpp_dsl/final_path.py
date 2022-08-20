@@ -22,8 +22,8 @@ class Path(object):
         headings = np.rad2deg(robot.dirs)
         actions = np.array(robot.actions)
         self.nodes = np.array(robot.path)
-        # self.headings, self.actions = headings, actions
-        [self.headings, self.actions] = reorder(headings, actions)
+        self.headings, self.actions = headings, actions
+        # [self.headings, self.actions] = reorder(headings, actions)
         self.headings_rad = np.deg2rad(self.headings)
         self.x = np.array([model.nodes.x[i] for i in self.nodes])
         self.y = np.array([model.nodes.y[i] for i in self.nodes])

@@ -5,8 +5,8 @@ import rospy
 import time
 import numpy as np
 from nav_msgs.msg import Odometry
-from math import sqrt, pow, pi, atan2
 from geometry_msgs.msg import Twist
+from math import sqrt, pow, pi, atan2
 from tf.transformations import euler_from_quaternion
 
 
@@ -30,11 +30,13 @@ class WayPointsTrack():
         self.action_name = init_params.action_name
         self.linear_max_speed = init_params.linear_max_speed
         self.angular_max_speed = init_params.angular_max_speed
-        self.linear_min_speed = init_params.linear_min_speed
-        self.angular_min_speed = init_params.angular_min_speed
+        # self.linear_min_speed = init_params.linear_min_speed
+        # self.angular_min_speed = init_params.angular_min_speed
 
-        # rate & shutdown hook
+        # rate
         self.rate = rospy.Rate(10)
+
+        # shutdown hook
         rospy.on_shutdown(self.shutdown)
 
         # /cmd_vel puplisher
@@ -43,40 +45,16 @@ class WayPointsTrack():
 
         # listener
         self.topic = init_params.lis_topic
-        self.check_topic_ready()
+        self.check_topic()
         rospy.Subscriber(self.topic, self.topic_type, self.get_odom)
+        rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
 
         # move one by one to waypoints in the list
-        waypoints = self.path
-        rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
-        t0 = rospy.Time.now().to_sec()
+        self.motion2()
 
-        for i in range(1, len(waypoints)):
-            dt = self.times[i]-self.times[i-1]
-            if self.actions[i] == 'wait':
-                print(self.name_space+" wait")
-                rospy.sleep(dt)
+    #----------------------------------------------------------------------------#
 
-            elif self.actions[i] == 'move':
-                t1 = rospy.Time.now().to_sec()
-                self.move2(waypoints[i-1], waypoints[i])  # move move2
-                t2 = rospy.Time.now().to_sec()-t1
-                print(self.name_space+" move ==== ", t2)
-                if t2 < dt:
-                    rospy.sleep(dt-t2)
-
-            elif self.actions[i] == 'turn':
-                t1 = rospy.Time.now().to_sec()
-                self.heading(waypoints[i].theta, self.ang_tresh2)
-                t2 = rospy.Time.now().to_sec()-t1
-                print(self.name_space+" turn ====== ", t2)
-                if t2 < dt:
-                    rospy.sleep(dt-t2)
-
-        t = rospy.Time.now().to_sec()-t0
-        rospy.loginfo(self.name_space+" time: "+str(t))
-
-    def check_topic_ready(self):
+    def check_topic(self):
         self.topic_msg = None
         rospy.loginfo(self.action_name + " WayPointsTrack, checking topic ...")
         while self.topic_msg is None:
@@ -95,72 +73,51 @@ class WayPointsTrack():
         orientation = euler_from_quaternion(
             [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
         self.orientation = orientation[2]
-        # print(np.rad2deg(self.orientation))
         self.position = odom.pose.pose.position
 
     def shutdown(self):
         print(self.action_name+" WayPointsTrack, shutting down.")
-        self.cmd_vel.publish(Twist())
-
-    def move(self, current, goal):
-        ahead = self.dis_tresh
-        goal_x0, goal_y0 = goal.x, goal.y
-        goal_x, goal_y = goal_x0, goal_y0
-        dx, dy = goal.x - current.x, goal.y-current.y
-        if dy == 0:
-            goal_x = goal_x0+ahead*np.sign(dx)
-        else:
-            goal_y = goal_y0+ahead*np.sign(dy)
-
-        # get odom data, goal & distance
-        move_cmd = Twist()
-        position = self.position
-        orientation = self.orientation
-        distance = sqrt(pow(goal_x - position.x, 2) +
-                        pow(goal_y - position.y, 2))
-
-        while distance > self.dis_tresh:
-
-            # get odom data
-            position = self.position
-            orientation = self.orientation
-
-            # distance
-            distance = sqrt(pow((goal_x - position.x), 2) +
-                            pow((goal_y - position.y), 2))
-
-            if distance <= self.dis_tresh:
-                break
-
-            # linear velocity
-            x_speed = self.linear_speed * (distance-self.dis_tresh*0)
-            move_cmd.linear.x = min(
-                x_speed, self.linear_max_speed)
-
-            # angular velocity
-            angular_speed = 0
-            path_angle = atan2(goal_y - position.y, goal_x - position.x)
-            angle_diff = path_angle-orientation
-            angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
-            angular_speed = self.angular_speed * angle_diff
-
-            if angular_speed >= 0:
-                move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
-            else:
-                move_cmd.angular.z = max(
-                    angular_speed, -self.angular_max_speed)
-
-            if abs(angle_diff) > self.ang_tresh1:
-                move_cmd.linear.x = 0.0
-                self.cmd_vel.publish(move_cmd)
-                self.rate.sleep()
-                continue
-
-            # publish cmd
-            self.cmd_vel.publish(move_cmd)
-            self.rate.sleep()
-
         self.stop()
+
+    #----------------------------------------------------------------------------#
+
+    def motion_0(self):
+        for i in range(1, len(waypoints)):
+            self.move_1(waypoints[i-1], waypoints[i])
+            rospy.loginfo(self.name_space+" move_1")
+            self.heading(waypoints[i].theta, self.ang_tresh2)
+            rospy.loginfo(self.name_space+" turn")
+
+    def motion_1(self):
+        waypoints = self.path
+        t0 = rospy.Time.now().to_sec()
+
+        for i in range(1, len(waypoints)):
+            dt = self.times[i]-self.times[i-1]
+            if self.actions[i] == 'wait':
+                print(self.name_space+" wait")
+                rospy.sleep(dt)
+
+            elif self.actions[i] == 'move':
+                t1 = rospy.Time.now().to_sec()
+                self.move_2(waypoints[i-1], waypoints[i])  # move move_2
+                t2 = rospy.Time.now().to_sec()-t1
+                print(self.name_space+" move ==== ", t2)
+                if t2 < dt:
+                    rospy.sleep(dt-t2)
+
+            elif self.actions[i] == 'turn':
+                t1 = rospy.Time.now().to_sec()
+                self.heading(waypoints[i].theta, self.ang_tresh2)
+                t2 = rospy.Time.now().to_sec()-t1
+                print(self.name_space+" turn ====== ", t2)
+                if t2 < dt:
+                    rospy.sleep(dt-t2)
+
+        t = rospy.Time.now().to_sec()-t0
+        rospy.loginfo(self.name_space+" time: "+str(t))
+
+    #----------------------------------------------------------------------------#
 
     def heading(self, theta, ang_tresh):
         move_cmd = Twist()
@@ -188,7 +145,68 @@ class WayPointsTrack():
 
         self.stop()
 
-    def move2(self, current, goal):
+    def move_1(self, current, goal):
+
+        # extend goal further
+        ahead = self.dis_tresh
+        goal_x0, goal_y0 = goal.x, goal.y
+        goal_x, goal_y = goal_x0, goal_y0
+        dx, dy = goal.x - current.x, goal.y-current.y
+        if dy == 0:
+            goal_x = goal_x0+ahead*np.sign(dx)
+        else:
+            goal_y = goal_y0+ahead*np.sign(dy)
+
+        # get odom data and calculate distance
+        move_cmd = Twist()
+        position = self.position
+        orientation = self.orientation
+        distance = sqrt(pow(goal_x - position.x, 2) +
+                        pow(goal_y - position.y, 2))
+
+        while distance > self.dis_tresh:
+
+            # get odom data
+            position = self.position
+            orientation = self.orientation
+
+            # distance
+            distance = sqrt(pow((goal_x - position.x), 2) +
+                            pow((goal_y - position.y), 2))
+
+            if distance <= self.dis_tresh:
+                break
+
+            # linear velocity
+            x_speed = self.linear_speed * (distance)
+            move_cmd.linear.x = min(
+                x_speed, self.linear_max_speed)
+
+            # angular velocity
+            path_angle = atan2(goal_y - position.y, goal_x - position.x)
+            angle_diff = path_angle-orientation
+            angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
+            angular_speed = self.angular_speed * angle_diff
+
+            if angular_speed >= 0:
+                move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
+            else:
+                move_cmd.angular.z = max(
+                    angular_speed, -self.angular_max_speed)
+
+            if abs(angle_diff) > self.ang_tresh1:
+                move_cmd.linear.x = 0.0
+                self.cmd_vel.publish(move_cmd)
+                self.rate.sleep()
+                continue
+
+            # publish cmd
+            self.cmd_vel.publish(move_cmd)
+            self.rate.sleep()
+
+        self.stop()
+
+    def move_2(self, current, goal):
         r = 3*self.dis_tresh  # 2
         ahead = self.dis_tresh/2  # 1
 
@@ -201,7 +219,7 @@ class WayPointsTrack():
         else:
             goal_y = goal_y0+ahead*np.sign(dy)
 
-        # get odom data, goal & distance
+        # get odom data and calculate distance
         move_cmd = Twist()
         position = self.position
         orientation = self.orientation
@@ -235,7 +253,6 @@ class WayPointsTrack():
             path_angle = theta - sxy*np.arccos(delxy/r)
 
             # angular velocity
-            angular_speed = 0
             angle_diff = path_angle-orientation
             angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
 

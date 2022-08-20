@@ -1,5 +1,4 @@
 import numpy as np
-from copy import copy
 from mrpp_dsl.distance import distance
 from mrpp_dsl.turn_cost import turn_cost
 from mrpp_dsl.action_time import action_time_fix
