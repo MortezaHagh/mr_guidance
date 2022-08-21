@@ -1,6 +1,6 @@
 #! /usr/bin/env python3
 import numpy as np
-from mrpp_dsl.main_time import main  # main_time, main
+from mrpp_dsl.main_time import main  # main_time, main, main_0
 
 
 def remove_wait(paths):
@@ -43,6 +43,7 @@ def modify_path(paths):
         paths[r].x = paths[r].x[inds]
         paths[r].y = paths[r].y[inds]
         paths[r].nodes = paths[r].nodes[inds]
+        paths[r].times = paths[r].times[inds]
         paths[r].actions = paths[r].actions[inds]
         paths[r].headings_rad = paths[r].headings_rad[inds]
 
@@ -69,17 +70,17 @@ def robot_path(model, path_strategy="", path_unit=0.5):
         for r, p in enumerate(paths):
             inds = []
             k = -1
-            length = len(p.dirs)
+            length = len(p.nodes)
             while k < length-2:
                 k += 1
                 inds.append(k)
-                while p.dirs[k] == p.dirs[k+1] and k < length-2:
+                while p.dirs[k] == p.dirs[k+1] and k < length-2 or p.nodes[k] == p.nodes[k+1]:
                     k += 1
 
             inds.append(length-1)
             inds2 = np.array(inds)
             paths[r].nodes = paths[r].nodes[inds2]
-            paths[r].dirs = paths[r].dirs[inds2]
+            paths[r].headings_rad = paths[r].headings_rad[inds2]
             paths[r].x = paths[r].x[inds2] * path_unit
             paths[r].y = paths[r].y[inds2] * path_unit
 
@@ -88,15 +89,17 @@ def robot_path(model, path_strategy="", path_unit=0.5):
 
 if __name__ == '__main__':
     from mrpp_dsl.create_mrdsl_model import CreateDstarLiteModel
-    model = CreateDstarLiteModel()
+    setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
+               'expand_method': 'heading', 'res_len': 4, 'pred_len': 1000, 'edge_time': 6, 'map_id': 4}
+    model = CreateDstarLiteModel(setting)
     path_unit = 0.5
     path_strategy = ""  # summery
     [paths, robot_count] = robot_path(model, path_strategy, path_unit)
     print('------------\n', 'paths are ready\n', '------------')
 
     # print(paths[1].headings_rad)
-    # print(paths[0].actions)
-    # print(paths[0].times)
+    print(paths[0].actions)
+    print(paths[0].times)
     # print(paths[1].nodes)
     # print(paths[1].x)
     # print(paths[1].y)

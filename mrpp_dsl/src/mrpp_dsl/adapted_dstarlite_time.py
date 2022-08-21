@@ -1,5 +1,4 @@
 import numpy as np
-# from copy import copy
 from mrpp_dsl.distance import distance
 from mrpp_dsl.turn_cost import turn_cost
 from mrpp_dsl.action_time import action_time
@@ -7,31 +6,22 @@ from mrpp_dsl.update_vertex import update_vertex
 from mrpp_dsl.compute_shortest_path import compute_shortest_path
 
 
-def update_data(nodes, robot, model):
+def update_data(nodes, robot, model, deleted_res):
 
-    # # res_path
-    # if len(robot.res_path)>3:
-    #     robot.path.append(robot.res_path[0])
-    #     del robot.res_path[0]
-    #     # just move and update res_path and to_update
-    #     pass
-    # if len(robot.res_path)==3:
-    #     # move - update - modify path(res_path and ...)
-    #     pass
-    # if len(robot.res_path)<3:
-    #     # plan
-    #     pass
-
-    
-    
     # res_path
     for n in robot.res_path:
         model.GV[n] = robot.id
 
     # nodes to update for other robots
     update1 = list(set(nodes).symmetric_difference(set(robot.pred_path)))
-    update1 = list(set(robot.res_path) | set(update1))
+    # update1 = list(set(robot.res_path) | set(update1))
     robot.pred_path = nodes
+
+    # res_path
+    if not deleted_res in robot.res_path:
+        update1.append(deleted_res)
+
+    # add predecessors
     neighbors = []
     for i in update1:
         neighbors.extend(model.predecessors[i])
@@ -44,20 +34,22 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
     # update res_path
     if model.GV[robot.res_path[0]] == robot.id:
         model.GV[robot.res_path[0]] = 0
+    deleted_res = robot.res_path[0]
     del robot.res_path[0]
 
-    # update GV for previous path
+    # update GV for pred_path
     for node in robot.pred_path:
         if model.GV[node] == robot.id:
             model.GV[node] = 0
 
     # update update_list after reaching the goal
     if is_complete == 1:
-        is_complete = 2
+        if len(robot.res_path) == 1:
+            is_complete = 2
         nodes = [robot.start['node']]
         model.GV[robot.start['node']] = robot.id
-        robot.res_path.append(robot.start['node'])
-        [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
+        [update_list[robot.id-1],
+            robot] = update_data(nodes, robot, model, deleted_res)
         return model, open, robot, is_complete, update_list, ac_time
 
     to_update = []
@@ -81,7 +73,8 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         robot.dirs.append(robot.heading)
         model.GV[robot.start['node']] = robot.id
         robot.res_path.append(robot.start['node'])
-        [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
+        [update_list[robot.id-1],
+            robot] = update_data(nodes, robot, model, deleted_res)
         # update time
         [robot, ac_time] = action_time(robot, ac_time, 0, -1)
         return model, open, robot, is_complete, update_list, ac_time
@@ -133,7 +126,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
     robot.km = robot.km + distance(x, y, slx, sly, model.dist_type)
 
     # reservation
-    nodes = []
+    # nodes = [] ##############
     if robot.start['node'] != robot.goal_node:
         s = robot.start['node']
         nodes.append(s)
@@ -152,14 +145,15 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
             nodes.append(s)
     else:
         is_complete = 1
-        nodes = [robot.goal_node]
+        nodes.append(robot.goal_node)
 
     # update GV of new path
     for node in nodes:
         model.GV[node] = robot.id
 
     # update data
-    [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
+    [update_list[robot.id-1],
+        robot] = update_data(nodes, robot, model, deleted_res)
 
     # update time
     [robot, ac_time] = action_time(robot, ac_time, dtheta, k)

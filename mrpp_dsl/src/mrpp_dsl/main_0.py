@@ -43,7 +43,7 @@ def main(model):
         is_failed = failure_check(robots, robot_list, t)
         if is_failed == True:
             if k == 4:
-                print("\n**** failed in path planning for all robots ****")
+                raise("\n**** failed in path planning for all robots ****")
                 break
             else:
                 k += 1

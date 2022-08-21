@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from model_inputs import ModelInputs
+from mrpp_dsl.model_inputs import ModelInputs
 
 
 class Map(object):

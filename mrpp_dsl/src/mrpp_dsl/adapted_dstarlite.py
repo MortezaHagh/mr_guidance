@@ -6,7 +6,7 @@ from mrpp_dsl.update_vertex import update_vertex
 from mrpp_dsl.compute_shortest_path import compute_shortest_path
 
 
-def update_data(nodes, robot, model):
+def update_data(nodes, robot, model, deleted_res):
 
     # res_path
     for n in robot.res_path:
@@ -14,8 +14,14 @@ def update_data(nodes, robot, model):
 
     # nodes to update for other robots
     update1 = list(set(nodes).symmetric_difference(set(robot.pred_path)))
-    update1 = list(set(robot.res_path) | set(update1))  # ***
+    # update1 = list(set(robot.res_path) | set(update1))
     robot.pred_path = nodes
+
+    # res_path
+    if not deleted_res in robot.res_path:
+        update1.append(deleted_res)
+
+    # add predecessors
     neighbors = []
     for i in update1:
         neighbors.extend(model.predecessors[i])
@@ -28,6 +34,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
     # update res_path
     if model.GV[robot.res_path[0]] == robot.id:
         model.GV[robot.res_path[0]] = 0
+    deleted_res = robot.res_path[0]
     del robot.res_path[0]
 
     # update GV for pred_path
@@ -37,11 +44,12 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
 
     # update update_list after reaching the goal
     if is_complete == 1:
-        is_complete = 2
+        if len(robot.res_path) == 1:
+            is_complete = 2
         nodes = [robot.start['node']]
         model.GV[robot.start['node']] = robot.id
-        robot.res_path.append(robot.start['node'])
-        [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
+        [update_list[robot.id-1],
+            robot] = update_data(nodes, robot, model, deleted_res)
         return model, open, robot, is_complete, update_list, ac_time
 
     to_update = []
@@ -65,7 +73,8 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         robot.dirs.append(robot.heading)
         model.GV[robot.start['node']] = robot.id
         robot.res_path.append(robot.start['node'])
-        [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
+        [update_list[robot.id-1],
+            robot] = update_data(nodes, robot, model, deleted_res)
         # update time
         [robot, ac_time] = action_time_fix(
             model.edge_time, robot, ac_time, 0, -1)
@@ -82,10 +91,10 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
     c1 = succ_c+succ_g
 
     # tiebreaking value
+    dtheta = turn_cost(robot.start['node'], candids, model, robot.heading)
     if model.expand_method == 'random':
         tie_breaker = np.random.rand(len(candids))
     elif model.expand_method == 'heading':
-        dtheta = turn_cost(robot.start['node'], candids, model, robot.heading)
         tie_breaker = np.abs(dtheta)
 
     c2 = [tie_breaker, c1]
@@ -121,7 +130,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
     if robot.start['node'] != robot.goal_node:
         s = robot.start['node']
         nodes.append(s)
-        while s != robot.goal_node and len(nodes) < (model.pred_len+k):
+        while s != robot.goal_node and len(nodes) < (model.pred_len+k+1):
             succ = model.successors[s]
             succ_ind = [i for i, n in enumerate(
                 succ) if model.GV[n] in [0, robot.id]]
@@ -143,7 +152,8 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         model.GV[node] = robot.id
 
     # update data
-    [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
+    [update_list[robot.id-1],
+        robot] = update_data(nodes, robot, model, deleted_res)
 
     # update time
     [robot, ac_time] = action_time_fix(

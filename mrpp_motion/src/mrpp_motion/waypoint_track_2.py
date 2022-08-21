@@ -50,7 +50,7 @@ class WayPointsTrack():
         rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
 
         # move one by one to waypoints in the list
-        self.motion2()
+        self.motion_1()
 
     #----------------------------------------------------------------------------#
 
@@ -82,37 +82,42 @@ class WayPointsTrack():
     #----------------------------------------------------------------------------#
 
     def motion_0(self):
+        waypoints = self.path
         for i in range(1, len(waypoints)):
+            self.heading(waypoints[i-1].theta, self.ang_tresh2)
+            rospy.loginfo(self.name_space+" turn")
             self.move_1(waypoints[i-1], waypoints[i])
             rospy.loginfo(self.name_space+" move_1")
-            self.heading(waypoints[i].theta, self.ang_tresh2)
-            rospy.loginfo(self.name_space+" turn")
 
     def motion_1(self):
         waypoints = self.path
         t0 = rospy.Time.now().to_sec()
 
         for i in range(1, len(waypoints)):
-            dt = self.times[i]-self.times[i-1]
+            tr = self.times[i]
+
             if self.actions[i] == 'wait':
-                print(self.name_space+" wait")
-                rospy.sleep(dt)
+                ts = rospy.Time.now().to_sec()-t0
+                dt = round(tr-ts, 2)
+                print(self.name_space+" wait ====", ' dt:', dt)
+                if dt > 0:
+                    rospy.sleep(dt)
 
             elif self.actions[i] == 'move':
-                t1 = rospy.Time.now().to_sec()
-                self.move_2(waypoints[i-1], waypoints[i])  # move move_2
-                t2 = rospy.Time.now().to_sec()-t1
-                print(self.name_space+" move ==== ", t2)
-                if t2 < dt:
-                    rospy.sleep(dt-t2)
+                self.move_2(waypoints[i-1], waypoints[i])
+                ts = rospy.Time.now().to_sec()-t0
+                dt = round(tr-ts, 2)
+                print(self.name_space+" move ==== ", ' dt:', dt)
+                if dt > 0:
+                    rospy.sleep(dt)
 
             elif self.actions[i] == 'turn':
-                t1 = rospy.Time.now().to_sec()
                 self.heading(waypoints[i].theta, self.ang_tresh2)
-                t2 = rospy.Time.now().to_sec()-t1
-                print(self.name_space+" turn ====== ", t2)
-                if t2 < dt:
-                    rospy.sleep(dt-t2)
+                ts = rospy.Time.now().to_sec()-t0
+                dt = round(tr-ts, 2)
+                print(self.name_space+" turn ====== ", ' dt:', dt)
+                if dt > 0:
+                    rospy.sleep(dt)
 
         t = rospy.Time.now().to_sec()-t0
         rospy.loginfo(self.name_space+" time: "+str(t))
@@ -266,7 +271,7 @@ class WayPointsTrack():
 
             # linear velocity
             x_speed = self.linear_speed * (distance-self.dis_tresh*0) * \
-                min(1, (self.ang_tresh1/abs(angle_diff))**2)
+                min(1, (self.ang_tresh1/abs(angle_diff))**1) #**2
             move_cmd.linear.x = min(x_speed, self.linear_max_speed)
 
             # publish cmd

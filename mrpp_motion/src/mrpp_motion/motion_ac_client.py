@@ -8,6 +8,7 @@ class Client():
 
     def __init__(self, action_name, path, path_unit):
         self.path = path
+        print(path)
         self.path_unit = 1
         self.action_name = action_name
         self.client()
@@ -37,12 +38,12 @@ class Client():
         # time array
         time_array = []
         t = 0
-        if len(self.path.time) == 1:
+        if len(self.path.times) == 1:
             for i in range(len(self.path.actions)):
                 time_array.append(t)
                 t = t+6
         else:
-            for t in self.path.time:
+            for t in self.path.times:
                 time_array.append(t)
 
         # create goal object for action server

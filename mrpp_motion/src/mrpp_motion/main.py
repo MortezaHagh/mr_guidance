@@ -31,7 +31,7 @@ for i in range(0, len(sys.argv)):
 
 # create model
 model_settings = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-                  'expand_method': 'heading', 'res_len': 2, 'edge_time':6}
+           'expand_method': 'heading', 'res_len': 4, 'pred_len': 2, 'edge_time': 6, 'map_id': 4}
 
 if from_database:
     from mrpp_mh.CreateModel_MRPP_sys_1 import CreateModel
@@ -51,7 +51,7 @@ rospy.init_node("MRPP", anonymous=True)
 # action servers
 action_params = []
 for ir in range(robot_count):
-    name_s = '/t' + str(ir)
+    name_s = '/r' + str(ir)
     action_params.append(Params())
     action_params[ir].set_name_space(name_s)
 
