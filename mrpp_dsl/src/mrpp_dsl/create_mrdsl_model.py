@@ -1,5 +1,4 @@
 import numpy as np
-import matplotlib.pyplot as plt
 from mrpp_dsl.create_model import CreateModel
 
 
@@ -83,6 +82,7 @@ class CreateDstarLiteModel(CreateModel):
 
 
 if __name__ == '__main__':
+    import matplotlib.pyplot as plt
     from plot_model import plot_model
     setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
                'expand_method': 'heading', 'res_len': 4, 'pred_len': 1000, 'edge_time': 6, 'map_id': 4}

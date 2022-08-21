@@ -1,0 +1,7 @@
+#goal 
+int32 x
+--- 
+#result 
+int32 x
+--- 
+#feedback 

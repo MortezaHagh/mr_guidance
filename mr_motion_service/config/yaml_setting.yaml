@@ -1,0 +1,9 @@
+adj_type: 4adj
+dist_type: manhattan
+dist_type2: manhattan
+edge_time: 6
+expand_method: heading
+map_id: 1
+path_unit: 0.5
+pred_len: 100
+res_len: 4

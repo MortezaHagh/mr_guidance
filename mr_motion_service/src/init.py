@@ -1,0 +1,59 @@
+#! /usr/bin/env python3
+
+import rospy
+from copy import copy
+import matplotlib.pyplot as plt
+from mrpp_dsl.plot_model import plot_model
+from results_json import dict_to_json, obj_to_json
+from results_yaml import dict_to_yaml, json_to_yaml
+from create_mrdsl_model import CreateDstarLiteModel
+from init_robot_service_server import InitRobotService
+
+
+# # Create Shared Model
+# dist_type: manhattan or euclidean
+# expand_method: random or heading
+setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
+           'expand_method': 'heading', 'res_len': 4, 'pred_len': 100, 'edge_time': 6,
+           'map_id': 1, 'path_unit': 0.5}
+
+model = CreateDstarLiteModel(setting)
+model2 = copy(model)
+
+# model for parameter
+GV = model.GV
+delattr(model, 'GV')
+delattr(model2, 'GV')
+delattr(model2, 'map')
+delattr(model2, 'obst')
+delattr(model2, 'nodes')
+
+# GV parameter
+rospy.set_param('GV', GV)
+
+# init ros node
+rospy.init_node("init")
+
+# init_robot service server
+InitRobotService()
+
+# spin
+rospy.spin()
+
+
+# # to json
+# json_setting_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/json_setting'
+# json_setting = dict_to_json(setting, json_setting_name)
+# json_model_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/json_model'
+# json_model = obj_to_json(model2, json_model_name)
+
+# # to yaml
+# yaml_setting_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/yaml_setting'
+# yaml_setting = dict_to_yaml(setting, yaml_setting_name)
+# json_model_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/json_model.json'
+# yaml_model_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/yaml_model'
+# yaml_model = json_to_yaml(json_model_name, yaml_model_name)
+
+# # plotting
+# plot_model(model)
+# plt.show()

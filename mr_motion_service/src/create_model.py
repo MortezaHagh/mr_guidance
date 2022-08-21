@@ -1,0 +1,88 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from model_inputs import ModelInputs
+
+
+class Map(object):
+    def __init__(self, inputs):
+        self.lim = inputs.lim
+        self.x_min = inputs.x_min
+        self.y_min = inputs.y_min
+        self.x_max = inputs.x_max
+        self.y_max = inputs.y_max
+        self.nx = self.x_max - self.x_min + 1
+        self.ny = self.y_max - self.y_min + 1
+
+
+class Robot(object):
+    def __init__(self, map, xs, ys, xt, yt, heading, id, nodes_count):
+
+        self.xs = xs
+        self.ys = ys
+        self.xt = xt
+        self.yt = yt
+        self.heading = np.deg2rad(heading)
+        self.start_node = (self.ys - map.y_min)*(map.nx) + \
+            self.xs+abs(map.x_min)
+        self.goal_node = (self.yt - map.y_min)*(map.nx) + \
+            self.xt+abs(map.x_min)
+
+        self.km = 0
+        self.id = id+1
+        self.csp_flag = True
+        self.s_goal = self.goal_node
+        self.s_last = self.start_node
+        self.path = [self.start_node]       # traversed path
+        self.pred_path = [self.start_node]  # planned path
+        self.G = np.inf*np.ones(nodes_count)
+        self.RHS = np.inf*np.ones(nodes_count)
+        self.RHS[self.goal_node] = 0
+        self.start = {'node': self.start_node, 'key': np.inf*np.ones(2)}
+        self.times = [0]
+        self.actions = ['wait']
+        self.dirs = [self.heading]
+        self.res_path = [self.start_node]  # reserved path for traverse
+
+
+class Obstacles(object):
+    def __init__(self, map, inputs):
+        self.r = 0.25
+        self.x = inputs.x_obst
+        self.y = inputs.y_obst
+        self.count = len(self.x)
+        self.nodes = [(y-map.y_min)*map.nx + x + abs(map.x_min)
+                      for x, y in zip(self.x, self.y)]
+
+
+class Nodes(object):
+    def __init__(self, map):
+        self.count = map.nx*map.ny
+        self.x = [x for x in range(map.x_min, map.x_max+1)]*map.ny
+        self.y = [y for y in range(map.y_min, map.y_max+1)
+                  for x in range(map.nx)]
+
+
+class CreateModel(object):
+    def __init__(self, map_id=1):
+        print('Create Base Model')
+        inputs = ModelInputs(map_id)
+
+        # Map
+        map = Map(inputs)
+        self.map = map
+
+        # Obstacles
+        self.obst = Obstacles(map, inputs)
+
+        # Nodes
+        self.nodes = Nodes(map)
+
+        # Robot
+        self.robot_count = inputs.robot_count
+
+
+if __name__ == '__main__':
+    from mrpp_dsl.plot_model import plot_model
+    model = CreateModel()
+    plot_model(model)
+    plt.show()
