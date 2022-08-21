@@ -10,7 +10,7 @@ from create_mrdsl_model import CreateDstarLiteModel
 # dist_type: manhattan or euclidean
 # expand_method: random or heading
 setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-           'expand_method': 'heading', 'res_len': 4, 'pred_len': 100, 'edge_time': 6, 'map_id': 4}
+           'expand_method': 'heading', 'res_len': 4, 'pred_len': 2, 'edge_time': 6, 'map_id': 4}
 model = CreateDstarLiteModel(setting)
 
 # # mrpp dstar lite
