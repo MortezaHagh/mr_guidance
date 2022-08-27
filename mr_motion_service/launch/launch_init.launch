@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<launch>
+<node pkg="mr_motion_service" type="init_main.py" name="initialize" output="screen"/>
+
+
+</launch>

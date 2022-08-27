@@ -1,7 +1,9 @@
 #goal 
-int32 x
+int32 xt
+int32 yt
 --- 
 #result 
-int32 x
+int32 start_node
+int32 goal_node
 --- 
 #feedback 

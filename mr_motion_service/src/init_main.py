@@ -3,11 +3,17 @@
 import rospy
 from copy import copy
 import matplotlib.pyplot as plt
-from mrpp_dsl.plot_model import plot_model
+from plot_model import plot_model
 from results_json import dict_to_json, obj_to_json
 from results_yaml import dict_to_yaml, json_to_yaml
 from create_mrdsl_model import CreateDstarLiteModel
 from init_robot_service_server import InitRobotService
+
+
+class MyGV(object):
+    def __init__(self, gv):
+        self.GV = gv
+        self.lock = False
 
 
 # # Create Shared Model
@@ -28,18 +34,36 @@ delattr(model2, 'map')
 delattr(model2, 'obst')
 delattr(model2, 'nodes')
 
-# GV parameter
+# GV parameter and class
 rospy.set_param('GV', GV)
+gv_obj = MyGV(GV)
 
 # init ros node
 rospy.init_node("init")
+rate = rospy.Rate(1)
 
 # init_robot service server
-InitRobotService()
+rsrv = InitRobotService(model, gv_obj)
 
-# spin
-rospy.spin()
+while not rospy.is_shutdown():
+    rate.sleep()
 
+# # spin
+# rospy.spin()
+
+
+print(rsrv.robots_id)
+print(rsrv.robot_count)
+print(rsrv.robots[0].__dict__)
+# print(gv_obj.GV)
+
+# plot
+# fig, ax = plot_model(model, rsrv.robots)
+# plot_solution(paths, ax)
+# plt.show()
+
+
+# ---------------------------------------------
 
 # # to json
 # json_setting_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/json_setting'

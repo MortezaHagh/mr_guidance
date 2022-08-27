@@ -2,7 +2,6 @@
 
 import sys
 import rospy
-from parameters import Params
 from robot_path import robot_path
 from motion_ac_client import Client
 from motion_ac_server import MotionActionServer
