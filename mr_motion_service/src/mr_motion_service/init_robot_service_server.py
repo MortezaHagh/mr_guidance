@@ -13,7 +13,7 @@ class UpdateList(object):
 
 
 class Robot(object):
-    def __init__(self, xs, ys, id=0, name="r", heading=0, xt=0, yt=0, goal_node=0, start_node=0):
+    def __init__(self, xs=0, ys=0, id=0, name="r", heading=0, xt=0, yt=0, goal_node=0, start_node=0):
         self.id = id
         self.xs = xs
         self.ys = ys

@@ -31,8 +31,8 @@ class InitRobotAcion(object):
 
     def __init__(self, model, gv, robot, ulist_obj):
 
-        # setting
-        self.use_odom = False
+        # setting *****************
+        self.use_odom = True
 
         # attributes
         self.id = robot.id
@@ -150,7 +150,7 @@ class InitRobotAcion(object):
         position = odom.pose.pose.position
         self.xs = round(position.x/self.model.path_unit)
         self.ys = round(position.y/self.model.path_unit)
-        self.heading = orientation
+        self.heading = round(orientation, 2)
 
     def shutdown(self):
         print(self.action_name + ': shutting down, from MoveAction')
