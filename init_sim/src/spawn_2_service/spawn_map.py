@@ -87,3 +87,11 @@ for i in range(obstacles['count']):
     spawn_obst(model_name, model_file, model_namespace,
                init_pose, reference_frame)
     rospy.sleep(0.2)
+
+
+# # # # ---------------- mr_motion_service --------------
+# call services 
+rospy.wait_for_service("/init_robot_srv")
+spawn_robots = rospy.ServiceProxy("/init_robot_srv", SpawnModel)
+
+for id in init_obj:

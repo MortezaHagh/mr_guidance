@@ -55,9 +55,9 @@ class InitRobotService(object):
         name = req.name
         heading = np.deg2rad(req.theta)
 
-        ulist_obj = UpdateList(id) # update list of robot
-        robot = Robot(xs, ys, id, name, heading, xt, yt) # robot object
-        
+        ulist_obj = UpdateList(id)  # update list of robot
+        robot = Robot(xs, ys, id, name, heading, xt, yt)  # robot object
+
         # action
         InitRobotAcion(self.model, self.gv, robot, ulist_obj)
 
