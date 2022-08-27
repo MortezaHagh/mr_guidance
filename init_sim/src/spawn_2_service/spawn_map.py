@@ -5,6 +5,7 @@ import rospkg
 from initialize import Initialize
 from gazebo_msgs.srv import SpawnModel
 from geometry_msgs.msg import Pose, Point, Quaternion
+from mr_motion_service.srv import InitRobot, InitRobotRequest
 
 # # settings
 # method: single_sys, multi_sys, multi_custome, multi_json
@@ -90,8 +91,12 @@ for i in range(obstacles['count']):
 
 
 # # # # ---------------- mr_motion_service --------------
-# call services 
+# call services
 rospy.wait_for_service("/init_robot_srv")
-spawn_robots = rospy.ServiceProxy("/init_robot_srv", SpawnModel)
+initial_robots = rospy.ServiceProxy("/init_robot_srv", InitRobot)
 
-for id in init_obj:
+for id in init_obj.id:
+    req = InitRobotRequest()
+    req.id = id
+    req.name = str(id)
+    initial_robots(req)
