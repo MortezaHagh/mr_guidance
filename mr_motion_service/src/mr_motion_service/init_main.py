@@ -4,8 +4,8 @@ import rospy
 from copy import copy
 import matplotlib.pyplot as plt
 from plot_model import plot_model
-from results_json import dict_to_json, obj_to_json
-from results_yaml import dict_to_yaml, json_to_yaml
+from conversion.results_json import dict_to_json, obj_to_json
+from conversion.results_yaml import dict_to_yaml, json_to_yaml
 from create_mrdsl_model import CreateDstarLiteModel
 from init_robot_service_server import InitRobotService
 
@@ -55,7 +55,7 @@ while not rospy.is_shutdown():
 print(rsrv.robots_id)
 print(rsrv.robot_count)
 print(rsrv.robots[0].__dict__)
-# print(gv_obj.GV)
+print(gv_obj.lock)
 
 # plot
 # fig, ax = plot_model(model, rsrv.robots)

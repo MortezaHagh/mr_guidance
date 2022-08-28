@@ -8,6 +8,7 @@ import numpy as np
 from parameters import Params
 from nav_msgs.msg import Odometry
 from mrpp_dsl.distance import distance
+from pp.motion_planning import MotionPlanning #
 from tf.transformations import euler_from_quaternion
 from mr_motion_service.msg import InitaRobotAction, InitaRobotResult, InitaRobotFeedback
 
@@ -25,6 +26,8 @@ class Open(object):
     def __init__(self, top_node):
         self.list = [top_node]
         self.count = 1
+
+# ************************************************************************** #
 
 
 class InitRobotAcion(object):
@@ -66,6 +69,8 @@ class InitRobotAcion(object):
             self.action_name, InitaRobotAction, self.goal_callback, False)
         self._as.start()
 
+    # **********************    Main call back    ****************************** #
+
     def goal_callback(self, goal):
         # goal received
         self.xt = goal.xt
@@ -82,6 +87,9 @@ class InitRobotAcion(object):
         # initialize
         self.initialize()
 
+        # motion planning   #%%%%%%%%%%%%%%%%%%%%%
+        MotionPlanning(self)
+
         # result
         self._result.goal_node = self.goal_node
         self._result.start_node = self.start_node
@@ -90,6 +98,8 @@ class InitRobotAcion(object):
         if success:
             rospy.loginfo('%s: Succeeded' % self.action_name)
             self._as.set_succeeded(self._result)
+
+    # ************************************************************************** #
 
     def create_robot(self):
         self.start_node = (self.ys - self.model.map.y_min)*(self.model.map.nx) + \

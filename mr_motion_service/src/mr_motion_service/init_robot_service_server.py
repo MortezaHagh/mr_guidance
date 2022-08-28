@@ -58,7 +58,7 @@ class InitRobotService(object):
         ulist_obj = UpdateList(id)  # update list of robot
         robot = Robot(xs, ys, id, name, heading, xt, yt)  # robot object
 
-        # action
+        # action ****************
         InitRobotAcion(self.model, self.gv, robot, ulist_obj)
 
         # if successful
