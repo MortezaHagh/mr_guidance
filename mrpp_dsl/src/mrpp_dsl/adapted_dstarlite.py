@@ -123,6 +123,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
     y = model.nodes.y[robot.start['node']]
     robot.res_path.append(robot.start['node'])
     robot.km = robot.km + distance(x, y, slx, sly, model.dist_type)
+    robot.s_last = robot.start['node']
 
     # reservation
     if robot.start['node'] != robot.goal_node:

@@ -87,21 +87,14 @@ class InitRobotAcion(object):
             self.robot.xt+abs(self.model.map.x_min)
 
         self.robot.km = 0
-        self.robot.times = [0]
         self.robot.csp_flag = True
-        self.robot.actions = ['wait']
-        self.robot.dirs = [self.robot.heading]
         self.robot.s_goal = self.robot.goal_node
         self.robot.s_last = self.robot.start_node
-        self.robot.path = [self.robot.start_node]       # traversed path
         self.robot.pred_path = [self.robot.start_node]  # planned path
         self.robot.G = np.inf*np.ones(self.model.nodes.count)
         self.robot.RHS = np.inf*np.ones(self.model.nodes.count)
         self.robot.RHS[self.robot.goal_node] = 0
-        self.robot.start = {
-            'node': self.robot.start_node, 'key': np.inf*np.ones(2)}
-        # reserved path for traverse
-        self.robot.res_path = [self.robot.start_node]
+        self.robot.start = {'node': self.robot.start_node, 'key': np.inf*np.ones(2)}
 
     def initialize(self):
         self.gv.GV[self.robot.start_node] = self.robot.id
