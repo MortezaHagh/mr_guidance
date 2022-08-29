@@ -23,6 +23,7 @@ class CreateDstarLiteModel(CreateModel):
         elif setting['dist_type'] == 'euclidean':
             edge_len = np.sqrt(2)
 
+        self.robot_count = 0
         self.res_len = setting['res_len']
         self.pred_len = setting['pred_len']
         self.adj_type = setting['adj_type']

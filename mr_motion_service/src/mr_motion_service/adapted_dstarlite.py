@@ -1,3 +1,5 @@
+# pyright: reportMissingImports=false
+
 import numpy as np
 from mrpp_dsl.distance import distance
 from mrpp_dsl.turn_cost import turn_cost
