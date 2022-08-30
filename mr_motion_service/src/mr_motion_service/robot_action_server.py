@@ -67,16 +67,19 @@ class InitRobotAcion(object):
         self.initialize()
 
         # motion planning   #%%%%%%%%%%%%%%%%%%%%%
-        MotionPlanning(self.model, self.gv, self.open, self.robot, self.ulist)
+        mp = MotionPlanning(self.model, self.gv, self.open, self.robot, self.ulist, self.action_params)
+        success = mp.is_reached
 
         # result
-        self._result.goal_node = self.robot.goal_node
-        self._result.start_node = self.robot.start_node
-        success = True
-
         if success:
+            self._result.goal_node = self.robot.goal_node
+            self._result.start_node = self.robot.start_node
             rospy.loginfo('%s: Succeeded' % self.action_name)
             self._as.set_succeeded(self._result)
+        else:
+            rospy.loginfo('%s: Failed' % self.action_name)
+            self._as.set_aborted(self._result)
+            
 
     # ************************************************************************** #
 
@@ -94,7 +97,8 @@ class InitRobotAcion(object):
         self.robot.G = np.inf*np.ones(self.model.nodes.count)
         self.robot.RHS = np.inf*np.ones(self.model.nodes.count)
         self.robot.RHS[self.robot.goal_node] = 0
-        self.robot.start = {'node': self.robot.start_node, 'key': np.inf*np.ones(2)}
+        self.robot.start = {
+            'node': self.robot.start_node, 'key': np.inf*np.ones(2)}
 
     def initialize(self):
         self.gv.GV[self.robot.start_node] = self.robot.id
@@ -119,8 +123,8 @@ class InitRobotAcion(object):
             [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
         orientation = orientation[2]
         position = odom.pose.pose.position
-        self.robot.xs = np.floor(position.x/self.model.path_unit)
-        self.robot.ys = np.floor(position.y/self.model.path_unit)
+        self.robot.xs = int(np.floor(position.x/self.model.path_unit))
+        self.robot.ys = int(np.floor(position.y/self.model.path_unit))
         self.robot.heading = round(orientation, 2)
 
     def shutdown(self):

@@ -4,38 +4,58 @@
 
 # from mrpp_dsl.final_path import Path
 import numpy as np
+from time import sleep
 from mrpp_dsl.distance import distance
 from update_vertex import update_vertex
 from mrpp_dsl.turn_cost import turn_cost
+from waypoint_track import WayPointsTrack
 from compute_shortest_path import compute_shortest_path
-
 
 class PathData(object):
     def __init__(self):
-        self.dirs = []
-        self.actions = []
+        self.heading = []
         self.res_path = []
-        self.plan_flag = True
-        self.is_reached = False
+
+    def add_data(self):
+        self.heading.append([])
+        self.res_path.append([])
 
 
 class MotionPlanning(object):
-    def __init__(self, model, gv, open, robot, up_list):
+    def __init__(self, model, gv, open, robot, up_list, action_params):
 
         # attributes
         self.gv = gv
         self.open = open
         self.model = model
         self.robot = robot
-        self.success = False
         self.up_list = up_list
+        self.action_params = action_params
+
+        self.success = False        # in path planning
+        self.pp_complete = False    # in path planning
 
         # path data obj
         self.pd_obj = PathData()
 
-        while self.is_complete != 2 and self.plan_flag == True:
-            # adapted_dstarlite
-            self.adapted_dstarlite()
+        # waypoint track object
+        wp = WayPointsTrack(self.action_params)
+
+        while not self.pp_complete and not wp.is_reached and not wp.failure:
+            
+            # path planning: adapted_dstarlite
+            if not self.pp_complete and wp.plan_flag:
+                self.adapted_dstarlite()
+
+                # pass the plan to motion
+                if self.success:
+                    wp.add_path(self.pd_obj.res_path[-1])
+                else: 
+                    sleep(1)
+
+                # motion planning
+
+        self.is_reached = True
 
     # ************************************************************************** #
 
@@ -59,91 +79,64 @@ class MotionPlanning(object):
 
         # not successful
         if self.robot.csp_flag == False:
-            self.robot.actions.append('wait')
             nodes = [self.robot.start['node']]
-            self.robot.path.append(nodes[-1])
-            self.robot.dirs.append(self.robot.heading)
             self.gv.GV[self.robot.start['node']] = self.robot.id
             self.update_data(nodes)
 
-            #
-            self.pd_obj.success = False
+            # wait
+            self.success = False
             return
 
-        # candids for new start node
-        succ = self.model.successors[self.robot.start['node']]
-        succ_ind = [i for i, n in enumerate(
-            succ) if self.gv.GV[n] in [0, self.robot.id]]
-        candids = succ[succ_ind]
+        sn = self.robot.start['node']
+        self.pd_obj.add_data()
+        nodes = [sn]
+        while len(nodes) < self.model.pred_len:
 
-        # new start node
-        succ_c = self.model.succ_cost[self.robot.start['node']][succ_ind]
-        succ_g = np.array(self.robot.G[candids])
-        c1 = succ_c+succ_g
+            # candids for new start node
+            succ = self.model.successors[sn]
+            succ_ind = [i for i, n in enumerate(
+                succ) if self.gv.GV[n] in [0, self.robot.id]]
+            candids = succ[succ_ind]
 
-        # tiebreaking value
-        dtheta = turn_cost(
-            self.robot.start['node'], candids, self.model, self.robot.heading)
-        if self.model.expand_method == 'random':
-            tie_breaker = np.random.rand(len(candids))
-        elif self.model.expand_method == 'heading':
-            tie_breaker = np.abs(dtheta)
+            # next node
+            succ_c = self.model.succ_cost[sn][succ_ind]
+            succ_g = np.array(self.robot.G[candids])
+            c1 = succ_c+succ_g
 
-        c2 = [tie_breaker, c1]
-        inds = np.lexsort(c2)
-        dtheta = dtheta[inds[0]]
-        self.robot.heading = self.robot.heading + dtheta
+            # tiebreaking value
+            dtheta = turn_cost(sn, candids, self.model, self.robot.heading)
+            if self.model.expand_method == 'random':
+                tie_breaker = np.random.rand(len(candids))
+            elif self.model.expand_method == 'heading':
+                tie_breaker = np.abs(dtheta)
 
-        # actions
-        self.pd_obj.success = True
-        self.pd_obj.dirs.append([])
-        self.pd_obj.actions.apend([])
-        self.pd_obj.res_path.append([])
+            c2 = [tie_breaker, c1]
+            inds = np.lexsort(c2)
+            dtheta = dtheta[inds[0]]
+            self.robot.heading = self.robot.heading + dtheta
 
-        if not round(dtheta, 4) == 0:
-            self.pd_obj.actions[-1].append('turn')
-            self.robot.dirs.append(self.robot.heading)
-            self.robot.path.append(self.robot.start['node'])
-            self.robot.res_path.append(self.robot.start['node'])
-            nodes = [self.robot.start['node']]
-            k = 1
-        else:
-            nodes = []
-            k = 0
+            # actions
+            sn = candids[inds[0]]
+            nodes.append(sn)
 
-        # new start node and move
-        self.robot.actions.append('move')
-        self.robot.start['node'] = candids[inds[0]]
-        self.robot.path.append(self.robot.start['node'])
-        self.robot.dirs.append(self.robot.heading)
+            if len(self.pd_obj.res_path[-1]) < self.model.res_len:
+                self.pd_obj.res_path[-1].append(sn)
+                self.pd_obj.heading[-1].append([self.robot.heading])
+
+            #
+            if sn == self.robot.goal_node:
+                self.pp_complete = True
+                break
+
+        # update km and s_last and start
+        self.robot.start['node'] = sn
         slx = self.model.nodes.x[self.robot.s_last]
         sly = self.model.nodes.y[self.robot.s_last]
         x = self.model.nodes.x[self.robot.start['node']]
         y = self.model.nodes.y[self.robot.start['node']]
-        self.robot.res_path.append(self.robot.start['node'])
         self.robot.km = self.robot.km + \
             distance(x, y, slx, sly, self.model.dist_type)
-
-        # reservation
-        if self.robot.start['node'] != self.robot.goal_node:
-            s = self.robot.start['node']
-            nodes.append(s)
-            while s != self.robot.goal_node and len(nodes) < (self.model.pred_len+k+1):
-                succ = self.model.successors[s]
-                succ_ind = [i for i, n in enumerate(
-                    succ) if self.gv.GV[n] in [0, self.robot.id]]
-                candids = succ[succ_ind]
-                succ_c = self.model.succ_cost[s][succ_ind]
-                succ_g = np.array(self.robot.G[candids])
-                rand_ = np.random.rand(len(candids))
-                c1 = succ_c+succ_g
-                c2 = [rand_, c1]
-                inds = np.lexsort(c2)
-                s = candids[inds[0]]
-                nodes.append(s)
-        else:
-            self.is_complete = 1
-            nodes.append(self.robot.goal_node)
+        self.robot.s_last = self.robot.start['node']
 
         # update GV of new path
         for node in nodes:
@@ -151,10 +144,6 @@ class MotionPlanning(object):
 
         # update data
         self.update_data(nodes)
-
-        #
-        self.pd_obj.res_path.append([])
-        self.pd_obj.actions.apend("wait")
 
     # ************************************************************************** #
 

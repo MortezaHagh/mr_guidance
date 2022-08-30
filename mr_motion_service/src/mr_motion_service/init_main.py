@@ -55,7 +55,6 @@ while not rospy.is_shutdown():
 print(rsrv.robots_id)
 print(rsrv.robot_count)
 print(rsrv.robots[0].pred_path)
-print(rsrv.robots[0].actions)
 
 # print(gv_obj.lock)
 
