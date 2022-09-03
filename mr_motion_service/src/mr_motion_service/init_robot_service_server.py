@@ -40,6 +40,7 @@ class Robot(object):
         self.RHS = np.inf*np.ones(model.nodes.count)
         self.RHS[self.goal_node] = 0
         self.start = {'node': self.start_node, 'key': np.inf*np.ones(2)}
+        self.res_path = []
 
 
 class InitRobotService(object):
@@ -60,8 +61,12 @@ class InitRobotService(object):
 
         self.service = rospy.Service(
             "init_robot_srv", InitRobot, self.service_callback)
+        print("Central Service Server (init_robot_srv) is created. ")
 
     def service_callback(self, req):
+
+        print("Central Service (init_robot_srv) is called. id: " + str(req.id))
+
         # request
         id = req.id
         xs = req.xs
@@ -82,9 +87,9 @@ class InitRobotService(object):
         self.robots.append(robot)
 
         # action ****************
+        print("Creating Initial Robot Action: /r" +
+              str(id) + "/motion_action ...")
         InitRobotAcion(self.model, self.gv, robot, self.ulist_obj)
-
-        # if successful
 
         # service responce
         resp = InitRobotResponse()

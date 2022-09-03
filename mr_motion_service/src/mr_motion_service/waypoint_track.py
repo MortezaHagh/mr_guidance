@@ -1,38 +1,43 @@
 #! /usr/bin/bash python
 
+# pyright: reportMissingImports=false
+
 import tf
 import rospy
+import actionlib
 import numpy as np
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Twist
 from math import sqrt, pow, pi, atan2
 from tf.transformations import euler_from_quaternion
+from mr_motion_service.msg import WPTrackAction, WPTrackResult, WPTrackFeedback
 
 
 class WayPointsTrack():
 
-    def __init__(self, init_params):
+    def __init__(self, init_params, ps):
 
         # flags
-        self.failure = False
-        self.new_move = True
-        self.move_flag = False
-        self.plan_flag = True
-        self.is_reached = False
-        
+        self.last = False
+        self.failure = False       # failure in motion planning
+        self.new_move = True       #
+        self.plan_flag = True      # triggers planning for remaining path
+        self.is_reached = False    # robot reached goal or not
+
         # parameters
-        self.path = []
+        self.path = [ps]
         self.linear_speed = 1.0  # 1.0
         self.angular_speed = 1.5  # 1.0
         self.topic_type = Odometry
-        self.name_space = init_params.name_space
         self.dis_tresh = init_params.dis_tresh
         self.ang_tresh0 = init_params.ang_tresh0
         self.ang_tresh1 = init_params.ang_tresh1
         self.ang_tresh2 = init_params.ang_tresh2
-        self.action_name = init_params.action_name
+        self.name_space = init_params.name_space
         self.linear_max_speed = init_params.linear_max_speed
         self.angular_max_speed = init_params.angular_max_speed
+
+        self.action_name = self.name_space+'/wp_track'
 
         # rate
         self.rate = rospy.Rate(10)
@@ -50,8 +55,14 @@ class WayPointsTrack():
         rospy.Subscriber(self.topic, self.topic_type, self.get_odom)
         rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
 
-        # move one by one to waypoints in the list
-        self.motion_1()
+        # action
+        self._result = WPTrackResult()
+        self._feedback = WPTrackFeedback()
+        self._as = actionlib.SimpleActionServer(
+            self.action_name, WPTrackAction, self.goal_callback, False)
+        self._as.start()
+        print("Action Server " + self.action_name +
+              '/wp_track' + " is running. ")
 
     #----------------------------------------------------------------------------#
 
@@ -80,38 +91,41 @@ class WayPointsTrack():
         print(self.action_name+" WayPointsTrack, shutting down.")
         self.stop()
 
-    #----------------------------------------------------------------------------#
+    #-------------------------  goal_callback  ---------------------------------------------------#
 
-    def add_path(self):
-
-    while i < len(self.path) and
-
-    #----------------------------------------------------------------------------#
-
-    def motion_0(self):
-        waypoints = self.path
-        for i in range(1, len(waypoints)):
-            self.heading(waypoints[i-1].theta, self.ang_tresh2)
-            rospy.loginfo(self.name_space+" turn")
-            self.move_1(waypoints[i-1], waypoints[i])
-            rospy.loginfo(self.name_space+" move_1")
-
-    def motion_1(self):
-        waypoints = self.path
-        t0 = rospy.Time.now().to_sec()
-
+    def goal_callback(self, goal):
         i = 0
-        while i < len(waypoints):
+        motion_flag = True
+        while motion_flag:
 
-            # elif self.actions[i] == 'move':
-            self.move_2(waypoints[i-1], waypoints[i])
-            i += 1
-            # elif self.actions[i] == 'turn':
-            #     self.heading(waypoints[i].theta, self.ang_tresh2)
-            #     print(self.name_space+" turn ====== ", ' dt:', dt)
+            if self.last:
+                motion_flag = False
 
-        t_f = rospy.Time.now().to_sec()-t0
-        rospy.loginfo(self.name_space + " time: ", t_f)
+            if i < len(self.path)-1:
+                self.move_2(self.path[i], self.path[i+1])
+                i += 1
+                if i == len(self.path)-2:
+                    self.plan_flag = True
+                else:
+                    self.plan_flag = False
+                self._feedback.node = self.path[i].node
+                self._feedback.feedback = self.plan_flag
+                self._as.publish_feedback(self._feedback)
+            else:
+                pass
+            self.rate.sleep()
+
+        # result
+        success = True
+        if success:
+            self._result.result = True
+            rospy.loginfo('%s: Succeeded' % self.action_name)
+            self._as.set_succeeded(self._result)
+
+    #----------------------------------------------------------------------------#
+
+    def add_path(self, new_path):
+        self.path.extend(new_path)
 
     #----------------------------------------------------------------------------#
 
@@ -245,7 +259,6 @@ class WayPointsTrack():
                 tempxy = goal_y - current_y
                 sxy = np.sign(tempxy)
                 theta = np.pi
-
             path_angle = theta - sxy*np.arccos(delxy/r)
 
             # angular velocity

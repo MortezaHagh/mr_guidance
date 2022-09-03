@@ -4,8 +4,8 @@ import rospy
 from copy import copy
 import matplotlib.pyplot as plt
 from plot_model import plot_model
-from conversion.results_json import dict_to_json, obj_to_json
-from conversion.results_yaml import dict_to_yaml, json_to_yaml
+# from conversion.results_json import dict_to_json, obj_to_json
+# from conversion.results_yaml import dict_to_yaml, json_to_yaml
 from create_mrdsl_model import CreateDstarLiteModel
 from init_robot_service_server import InitRobotService
 
@@ -20,7 +20,7 @@ class MyGV(object):
 # dist_type: manhattan or euclidean
 # expand_method: random or heading
 setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-           'expand_method': 'heading', 'res_len': 5, 'pred_len': 100, 'edge_time': 6,
+           'expand_method': 'heading', 'res_len': 3, 'pred_len': 100, 'edge_time': 6,
            'map_id': 1, 'path_unit': 0.5}
 
 model = CreateDstarLiteModel(setting)
@@ -43,6 +43,7 @@ rospy.init_node("init")
 rate = rospy.Rate(1)
 
 # init_robot service server
+print("Initializing Central Service Server ... ")
 rsrv = InitRobotService(model, gv_obj)
 
 while not rospy.is_shutdown():
@@ -52,11 +53,11 @@ while not rospy.is_shutdown():
 # rospy.spin()
 
 
+# result
 print(rsrv.robots_id)
 print(rsrv.robot_count)
 print(rsrv.robots[0].pred_path)
 
-# print(gv_obj.lock)
 
 # plot
 # fig, ax = plot_model(model, rsrv.robots)

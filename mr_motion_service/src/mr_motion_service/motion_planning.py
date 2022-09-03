@@ -3,13 +3,24 @@
 # pyright: reportMissingImports=false
 
 # from mrpp_dsl.final_path import Path
+import rospy
+import actionlib
 import numpy as np
-from time import sleep
 from mrpp_dsl.distance import distance
 from update_vertex import update_vertex
 from mrpp_dsl.turn_cost import turn_cost
 from waypoint_track import WayPointsTrack
 from compute_shortest_path import compute_shortest_path
+from mr_motion_service.msg import WPTrackAction, WPTrackGoal
+
+
+class Path(object):
+    def __init__(self):
+        self.x = 0
+        self.y = 0
+        self.node = 0
+        self.theta = 0
+
 
 class PathData(object):
     def __init__(self):
@@ -31,33 +42,97 @@ class MotionPlanning(object):
         self.robot = robot
         self.up_list = up_list
         self.action_params = action_params
+        self.ns = self.action_params.name_space
 
         self.success = False        # in path planning
         self.pp_complete = False    # in path planning
+        self.plan_flag = True       # need pp?
+        self.is_reached = True      # in motion planning
+
+        self.wpt_ac_name = self.ns + '/wp_track'
+
+        # start node
+        ps = Path()
+        ps.x = self.robot.xs*self.model.path_unit
+        ps.y = self.robot.ys*self.model.path_unit
+        ps.node = self.robot.start_node
+        ps.theta = self.robot.heading
 
         # path data obj
         self.pd_obj = PathData()
 
-        # waypoint track object
-        wp = WayPointsTrack(self.action_params)
+        # waypoint track action object
+        print(self.ns, "Creating Action Server (" + self.wpt_ac_name + ") ... ")
+        wp = WayPointsTrack(self.action_params, ps)
 
-        while not self.pp_complete and not wp.is_reached and not wp.failure:
-            
-            # path planning: adapted_dstarlite
-            if not self.pp_complete and wp.plan_flag:
+        # WPTrack action client /r#/wp_track
+        self.client = actionlib.SimpleActionClient(
+            self.wpt_ac_name, WPTrackAction)
+        self.client.wait_for_server()
+        goal = WPTrackGoal()
+        self.client.send_goal(goal, feedback_cb=self.feedback_callback)
+        rospy.sleep(4)
+
+        #  #------------------------------- while ----------------------------------------- # #
+        flag = True
+        while flag:
+
+            if self.plan_flag:
                 self.adapted_dstarlite()
 
-                # pass the plan to motion
-                if self.success:
-                    wp.add_path(self.pd_obj.res_path[-1])
-                else: 
-                    sleep(1)
+                while not self.success:
+                    print(self.ns, "adapted_dstarlite was not successful.")
+                    self.adapted_dstarlite()
+                    rospy.sleep(0.1)
 
-                # motion planning
+                print(self.ns, "new path by adapted_dstarlite, sending to wp_track ...")
+                new_path = self.new_path()
+                self.plan_flag = False
+                wp.add_path(new_path)
 
-        self.is_reached = True
+                if self.pp_complete:
+                    flag = False
 
-    # ************************************************************************** #
+            # status in motion planning
+            if wp.failure:
+                self.is_reached = False
+                print(self.ns, "wp.failure !!!")
+                break
+            elif wp.is_reached:
+                print(self.ns, "wp.is_reached !!!")
+                self.is_reached = True
+                break
+            else:
+                print(self.ns, "-")
+                rospy.sleep(0.1)
+
+        print(self.ns, "exiting MotionPlanning ... ")
+
+    # *********************  feedback_callback  &  add_path  **************************************** #
+
+    def feedback_callback(self, feedback):
+        print(self.ns, "feedback")
+
+        if feedback.node != -1:
+            self.gv.GV[feedback.node] = 0
+            to_update = list(
+                set(self.model.predecessors[feedback.node]) | {feedback.node})
+            self.up_list.ulist[self.robot.id] = to_update
+
+        self.plan_flag = feedback.feedback
+
+    def new_path(self):
+        path = []
+        for n, t in zip(self.pd_obj.res_path[-1], self.pd_obj.heading[-1]):
+            p = Path()
+            p.x = self.model.nodes.x[n]*self.model.path_unit
+            p.y = self.model.nodes.y[n]*self.model.path_unit
+            p.theta = t
+            p.node = n
+            path.append(p)
+        return path
+
+    # ***********************  adapted_dstarlite  ************************************* #
 
     def adapted_dstarlite(self):
 
@@ -87,6 +162,7 @@ class MotionPlanning(object):
             self.success = False
             return
 
+        self.success = True
         sn = self.robot.start['node']
         self.pd_obj.add_data()
         nodes = [sn]
@@ -122,14 +198,18 @@ class MotionPlanning(object):
             if len(self.pd_obj.res_path[-1]) < self.model.res_len:
                 self.pd_obj.res_path[-1].append(sn)
                 self.pd_obj.heading[-1].append([self.robot.heading])
+                sl = sn
+
+                if sn == self.robot.goal_node:
+                    self.pd_obj.last = True
+                    self.pp_complete = True
 
             #
             if sn == self.robot.goal_node:
-                self.pp_complete = True
                 break
 
         # update km and s_last and start
-        self.robot.start['node'] = sn
+        self.robot.start['node'] = sl
         slx = self.model.nodes.x[self.robot.s_last]
         sly = self.model.nodes.y[self.robot.s_last]
         x = self.model.nodes.x[self.robot.start['node']]
@@ -145,18 +225,27 @@ class MotionPlanning(object):
         # update data
         self.update_data(nodes)
 
-    # ************************************************************************** #
+    # ***************************  update_data  ************************************ #
 
     def update_data(self, nodes):
 
-        # update pred_path
-        for node in self.robot.pred_path:
-            if self.gv.GV[node] == self.robot.id:
-                self.gv.GV[node] = 0
+        if len(self.robot.pred_path) == 1 and self.robot.pred_path[0] == self.robot.start_node:
+            to_free = set()
+            old_pred = set()
+        else:
+            ind = self.robot.pred_path.index(nodes[0])
+            old_pred = set(self.robot.pred_path[ind:])
+            to_free = old_pred.difference(set(nodes))
+
+        to_occ = set(nodes).difference(old_pred)
+
+        # to_free
+        for n in list(to_free):
+            if self.gv.GV[n] == self.robot.id:
+                self.gv.GV[n] = 0
 
         # nodes to update for other robots
-        update1 = list(set(nodes).symmetric_difference(
-            set(self.robot.pred_path)))
+        update1 = list(to_free | to_occ)
 
         # pred path
         self.robot.pred_path = nodes

@@ -1,8 +1,6 @@
 #! /usr/bin/env python
 
 # pyright: reportMissingImports=false
-from math import ceil
-from test import test
 
 import rospy
 import actionlib
@@ -48,10 +46,14 @@ class InitRobotAcion(object):
         self._as = actionlib.SimpleActionServer(
             self.action_name, InitaRobotAction, self.goal_callback, False)
         self._as.start()
+        print("Robot Action Server (" + self.action_name + ") has started.")
 
     # **********************    Main call back    ****************************** #
 
     def goal_callback(self, goal):
+
+        print("Robot Action Server (" + self.action_name + ") is called.")
+
         # goal received
         self.robot.xt = goal.xt
         self.robot.yt = goal.yt
@@ -61,13 +63,14 @@ class InitRobotAcion(object):
             self.get_odom()
 
         # create robot
-        self.create_robot()
+        self.update_robot()
 
-        # initialize
+        # initialize, GV, Open
         self.initialize()
 
         # motion planning   #%%%%%%%%%%%%%%%%%%%%%
-        mp = MotionPlanning(self.model, self.gv, self.open, self.robot, self.ulist, self.action_params)
+        mp = MotionPlanning(self.model, self.gv, self.open,
+                            self.robot, self.ulist, self.action_params)
         success = mp.is_reached
 
         # result
@@ -79,31 +82,8 @@ class InitRobotAcion(object):
         else:
             rospy.loginfo('%s: Failed' % self.action_name)
             self._as.set_aborted(self._result)
-            
 
     # ************************************************************************** #
-
-    def create_robot(self):
-        self.robot.start_node = (self.robot.ys - self.model.map.y_min)*(self.model.map.nx) + \
-            self.robot.xs+abs(self.model.map.x_min)
-        self.robot.goal_node = (self.robot.yt - self.model.map.y_min)*(self.model.map.nx) + \
-            self.robot.xt+abs(self.model.map.x_min)
-
-        self.robot.km = 0
-        self.robot.csp_flag = True
-        self.robot.s_goal = self.robot.goal_node
-        self.robot.s_last = self.robot.start_node
-        self.robot.pred_path = [self.robot.start_node]  # planned path
-        self.robot.G = np.inf*np.ones(self.model.nodes.count)
-        self.robot.RHS = np.inf*np.ones(self.model.nodes.count)
-        self.robot.RHS[self.robot.goal_node] = 0
-        self.robot.start = {
-            'node': self.robot.start_node, 'key': np.inf*np.ones(2)}
-
-    def initialize(self):
-        self.gv.GV[self.robot.start_node] = self.robot.id
-        top_node = TopNode(self.robot, self.model.dist_type2)
-        self.open = Open(top_node)
 
     def get_odom(self):
         topic_msg = None
@@ -126,6 +106,29 @@ class InitRobotAcion(object):
         self.robot.xs = int(np.floor(position.x/self.model.path_unit))
         self.robot.ys = int(np.floor(position.y/self.model.path_unit))
         self.robot.heading = round(orientation, 2)
+
+    def update_robot(self):
+        self.robot.start_node = (self.robot.ys - self.model.map.y_min)*(self.model.map.nx) + \
+            self.robot.xs+abs(self.model.map.x_min)
+        self.robot.goal_node = (self.robot.yt - self.model.map.y_min)*(self.model.map.nx) + \
+            self.robot.xt+abs(self.model.map.x_min)
+
+        self.robot.km = 0
+        self.robot.csp_flag = True
+        self.robot.s_goal = self.robot.goal_node
+        self.robot.s_last = self.robot.start_node
+        self.robot.pred_path = [self.robot.start_node]  # planned path
+        self.robot.G = np.inf*np.ones(self.model.nodes.count)
+        self.robot.RHS = np.inf*np.ones(self.model.nodes.count)
+        self.robot.RHS[self.robot.goal_node] = 0
+        self.robot.start = {
+            'node': self.robot.start_node, 'key': np.inf*np.ones(2)}
+        self.robot.res_path = []
+
+    def initialize(self):
+        self.gv.GV[self.robot.start_node] = self.robot.id
+        top_node = TopNode(self.robot, self.model.dist_type2)
+        self.open = Open(top_node)
 
     def shutdown(self):
         print(self.action_name + ': shutting down, from MoveAction')
