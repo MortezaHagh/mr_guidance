@@ -1,4 +1,4 @@
-#! /usr/bin/bash python3
+#! /usr/bin/bash python
 
 import tf
 import rospy

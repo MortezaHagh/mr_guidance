@@ -1,4 +1,4 @@
-#! /usr/bin/env python3
+#! /usr/bin/env python
 import numpy as np
 from mrpp_dsl.main_time import main  # main_time, main, main_0
 

@@ -1,4 +1,4 @@
-#! /usr/bin/env python3
+#! /usr/bin/env python
 
 # pyright: reportMissingImports=false
 from math import ceil

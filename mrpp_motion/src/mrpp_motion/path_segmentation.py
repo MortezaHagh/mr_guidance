@@ -1,4 +1,4 @@
-#!/bin/env python3
+#!/bin/env python
 
 from collections import namedtuple
 from math import atan2, sin, cos, tan, pi, hypot
