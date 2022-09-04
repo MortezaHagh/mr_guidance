@@ -58,20 +58,22 @@ class MotionPlanning(object):
         ps.y = self.robot.ys*self.model.path_unit
         ps.node = self.robot.start_node
         ps.theta = self.robot.heading
-        print(self.ns, [ps.x, ps.y, ps.node, ps.theta])
+
+        # goal
+        goal = WPTrackGoal()
+        goal.goal = self.robot.goal_node
 
         # path data obj
         self.pd_obj = PathData()
 
         # waypoint track action object
-        print(self.ns, "Creating Action Server (" + self.wpt_ac_name + ") ... ")
+        print(self.ns, ": Creating Action Server (" + self.wpt_ac_name + ") ... ")
         wp = WayPointsTrack(self.action_params, ps)
 
         # WPTrack action client /r#/wp_track
         self.client = actionlib.SimpleActionClient(
             self.wpt_ac_name, WPTrackAction)
         self.client.wait_for_server()
-        goal = WPTrackGoal()
         self.client.send_goal(goal, feedback_cb=self.feedback_callback)
         rospy.sleep(4)
 
@@ -121,13 +123,12 @@ class MotionPlanning(object):
                 feedback.node}
             self.up_list.ulist[self.robot.id] = list(to_update)
 
-            if feedback.node in self.goal_neighbors:
+            if feedback.node in self.goal_neighbors and self.pp_complete:
                 self.gv.GV[self.robot.goal_node] = self.robot.id
                 to_update2 = set(self.goal_neighbors) | {self.robot.goal_node}
                 to_update = to_update | to_update2
                 self.up_list.ulist[self.robot.id] = list(to_update)
                 self.is_reached = True
-
 
     def new_path(self):
         path = []

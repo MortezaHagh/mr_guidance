@@ -46,6 +46,7 @@ rate = rospy.Rate(1)
 print("Initializing Central Service Server ... ")
 rsrv = InitRobotService(model, gv_obj)
 
+
 while not rospy.is_shutdown():
     rate.sleep()
 

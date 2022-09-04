@@ -1,0 +1,4 @@
+int32[] nodes
+int32 id
+---
+bool success

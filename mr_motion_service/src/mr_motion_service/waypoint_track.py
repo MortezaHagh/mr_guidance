@@ -23,6 +23,7 @@ class WayPointsTrack():
         self.plan_flag = True      # triggers planning for remaining path
 
         # parameters
+        self.goal_node = 0
         self.path = [ps]
         self.linear_speed = 1.0  # 1.0
         self.angular_speed = 1.5  # 1.0
@@ -59,7 +60,7 @@ class WayPointsTrack():
         self._as = actionlib.SimpleActionServer(
             self.action_name, WPTrackAction, self.goal_callback, False)
         self._as.start()
-        print("Action Server " + self.action_name +
+        print(self.name_space + ": Action Server " + self.action_name +
               '/wp_track' + " is running. ")
 
     #----------------------------------------------------------------------------#
@@ -86,7 +87,7 @@ class WayPointsTrack():
         self.position = odom.pose.pose.position
 
     def shutdown(self):
-        print(self.action_name+" WayPointsTrack, shutting down.")
+        print(self.name_space + ": " + self.action_name+" WayPointsTrack, shutting down.")
         self.stop()
 
     #-------------------------  goal_callback  ---------------------------------------------------#
@@ -94,6 +95,7 @@ class WayPointsTrack():
     def goal_callback(self, goal):
         i = 0
         motion_flag = True
+        self.goal_node = goal.goal
         while motion_flag:
 
             if self.last:
@@ -274,7 +276,7 @@ class WayPointsTrack():
 
             # linear velocity
             x_speed = self.linear_speed * (distance-self.dis_tresh*0) * \
-                min(1, (self.ang_tresh1/abs(angle_diff))**1)  # **2
+                min(1, (self.ang_tresh1/abs(angle_diff))**2)  # **1
             move_cmd.linear.x = min(x_speed, self.linear_max_speed)
 
             # publish cmd

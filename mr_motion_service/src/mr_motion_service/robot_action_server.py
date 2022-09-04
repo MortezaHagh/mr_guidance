@@ -12,14 +12,12 @@ from motion_planning import MotionPlanning
 from tf.transformations import euler_from_quaternion
 from mr_motion_service.msg import InitaRobotAction, InitaRobotResult, InitaRobotFeedback
 
-# ************************************************************************** #
-
 
 class InitRobotAcion(object):
 
     def __init__(self, model, gv, robot, ulist):
 
-        # setting *****************
+        # setting
         self.use_odom = True
 
         # attributes
@@ -31,28 +29,29 @@ class InitRobotAcion(object):
         self.ulist = ulist
 
         # parameters
-        name_s = '/r' + str(robot.id)
+        self.name_s = '/r' + str(robot.id)
         action_params = Params()
-        action_params.set_name_space(name_s)
+        action_params.set_name_space(self.name_s)
         self.action_params = action_params
 
         # shutdown hook
         rospy.on_shutdown(self.shutdown)
 
-        # action: /r#/motion_action
+        # action: /r#/motion_action ---------------------------------------
         self._result = InitaRobotResult()
         self._feedback = InitaRobotFeedback()
         self.action_name = action_params.action_name
         self._as = actionlib.SimpleActionServer(
             self.action_name, InitaRobotAction, self.goal_callback, False)
         self._as.start()
-        print("Robot Action Server (" + self.action_name + ") has started.")
+        print(self.name_s +
+              ": Robot Action Server (" + self.action_name + ") has started.")
 
     # **********************    Main call back    ****************************** #
 
     def goal_callback(self, goal):
 
-        print("Robot Action Server (" + self.action_name + ") is called.")
+        print(self.name_s + ": Robot Action Server (" + self.action_name + ") is called.")
 
         # goal received
         self.robot.xt = goal.xt
@@ -131,5 +130,5 @@ class InitRobotAcion(object):
         self.open = Open(top_node)
 
     def shutdown(self):
-        print(self.action_name + ': shutting down, from MoveAction')
+        print(self.name_s + ": " + self.action_name + ', shutting down, from MoveAction')
         rospy.sleep(1)
