@@ -103,8 +103,8 @@ class InitRobotAcion(object):
             [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
         orientation = orientation[2]
         position = odom.pose.pose.position
-        self.robot.xs = int(np.floor(position.x/self.model.path_unit))
-        self.robot.ys = int(np.floor(position.y/self.model.path_unit))
+        self.robot.xs = int(np.round(position.x/self.model.path_unit))
+        self.robot.ys = int(np.round(position.y/self.model.path_unit))
         self.robot.heading = round(orientation, 2)
 
     def update_robot(self):

@@ -1,5 +1,7 @@
 #! /usr/bin/env python
 
+# pyright: reportMissingImports=false
+
 import rospy
 import numpy as np
 from robot_action_server import InitRobotAcion

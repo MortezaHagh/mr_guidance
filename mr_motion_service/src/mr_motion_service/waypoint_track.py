@@ -20,9 +20,7 @@ class WayPointsTrack():
         # flags
         self.last = False
         self.failure = False       # failure in motion planning
-        self.new_move = True       #
         self.plan_flag = True      # triggers planning for remaining path
-        self.is_reached = False    # robot reached goal or not
 
         # parameters
         self.path = [ps]
@@ -100,10 +98,10 @@ class WayPointsTrack():
 
             if self.last:
                 motion_flag = False
+                break
 
             if i < len(self.path)-1:
                 self.move_2(self.path[i], self.path[i+1])
-                i += 1
                 if i == len(self.path)-2:
                     self.plan_flag = True
                 else:
@@ -111,6 +109,7 @@ class WayPointsTrack():
                 self._feedback.node = self.path[i].node
                 self._feedback.feedback = self.plan_flag
                 self._as.publish_feedback(self._feedback)
+                i += 1
             else:
                 pass
             self.rate.sleep()

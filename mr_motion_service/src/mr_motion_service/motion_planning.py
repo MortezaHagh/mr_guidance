@@ -43,11 +43,12 @@ class MotionPlanning(object):
         self.up_list = up_list
         self.action_params = action_params
         self.ns = self.action_params.name_space
+        self.goal_neighbors = self.model.predecessors[self.robot.goal_node]
 
         self.success = False        # in path planning
         self.pp_complete = False    # in path planning
         self.plan_flag = True       # need pp?
-        self.is_reached = True      # in motion planning
+        self.is_reached = False      # in motion planning, for robot motion action result
 
         self.wpt_ac_name = self.ns + '/wp_track'
 
@@ -57,6 +58,7 @@ class MotionPlanning(object):
         ps.y = self.robot.ys*self.model.path_unit
         ps.node = self.robot.start_node
         ps.theta = self.robot.heading
+        print(self.ns, [ps.x, ps.y, ps.node, ps.theta])
 
         # path data obj
         self.pd_obj = PathData()
@@ -87,24 +89,23 @@ class MotionPlanning(object):
 
                 print(self.ns, "new path by adapted_dstarlite, sending to wp_track ...")
                 new_path = self.new_path()
+                print(self.ns, [(p.x, p.y) for p in new_path])
                 self.plan_flag = False
                 wp.add_path(new_path)
-
-                if self.pp_complete:
-                    flag = False
 
             # status in motion planning
             if wp.failure:
                 self.is_reached = False
                 print(self.ns, "wp.failure !!!")
                 break
-            elif wp.is_reached:
-                print(self.ns, "wp.is_reached !!!")
-                self.is_reached = True
+            elif self.is_reached:
+                wp.last = True
+                print(self.ns, "wp.last !!!")
                 break
             else:
-                print(self.ns, "-")
-                rospy.sleep(0.1)
+                pass
+                # print(self.ns, "-")
+                # rospy.sleep(0.1)
 
         print(self.ns, "exiting MotionPlanning ... ")
 
@@ -112,14 +113,21 @@ class MotionPlanning(object):
 
     def feedback_callback(self, feedback):
         print(self.ns, "feedback")
+        self.plan_flag = feedback.feedback
 
         if feedback.node != -1:
             self.gv.GV[feedback.node] = 0
-            to_update = list(
-                set(self.model.predecessors[feedback.node]) | {feedback.node})
-            self.up_list.ulist[self.robot.id] = to_update
+            to_update = set(self.model.predecessors[feedback.node]) | {
+                feedback.node}
+            self.up_list.ulist[self.robot.id] = list(to_update)
 
-        self.plan_flag = feedback.feedback
+            if feedback.node in self.goal_neighbors:
+                self.gv.GV[self.robot.goal_node] = self.robot.id
+                to_update2 = set(self.goal_neighbors) | {self.robot.goal_node}
+                to_update = to_update | to_update2
+                self.up_list.ulist[self.robot.id] = list(to_update)
+                self.is_reached = True
+
 
     def new_path(self):
         path = []
@@ -201,7 +209,6 @@ class MotionPlanning(object):
                 sl = sn
 
                 if sn == self.robot.goal_node:
-                    self.pd_obj.last = True
                     self.pp_complete = True
 
             #
