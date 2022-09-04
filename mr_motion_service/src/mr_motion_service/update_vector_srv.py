@@ -30,6 +30,11 @@ class UpdateVectorSrv(object):
         print(self.ns, self.srv_name + " is called.")
 
         nodes = req.nodes
+        res = UpdateVectorResponse()
+
+        if not self.robot.mission:
+            res.success = True
+            return res
 
         for node in nodes:
             if node != self.robot.goal_node:
@@ -49,14 +54,14 @@ class UpdateVectorSrv(object):
                 else:
                     self.robot.RHS[node] = np.inf
 
-            open_nodes = [op.node for op in open.list]
+            open_nodes = [op.node for op in self.robot.open.list]
             if node in open_nodes:
                 ind = open_nodes.index(node)
-                open.list.pop(ind)
-                open.count -= 1
+                self.robot.open.list.pop(ind)
+                self.robot.open.count -= 1
 
             if self.robot.G[node] != self.robot.RHS[node]:
-                open.count += 1
+                self.robot.open.count += 1
                 op = TopNode(self.robot, self.model.dist_type2)
                 op.node = node
                 x = self.model.nodes.x[node]
@@ -66,5 +71,8 @@ class UpdateVectorSrv(object):
                 op.h_cost = distance(sx, sy, x, y, self.model.dist_type2)
                 c = min(self.robot.G[node], self.robot.RHS[node])
                 op.key = [c+self.robot.km+op.h_cost, c]
-                op.ind = open.count
-                open.list.append(op)
+                op.ind = self.robot. open.count
+                self.robot.open.list.append(op)
+
+        res.success = True
+        return res

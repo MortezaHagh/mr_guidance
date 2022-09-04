@@ -14,6 +14,7 @@ class GVUpdateService(object):
         self.ids = []
         self.count = 0
         self.clients = {}
+        self.resp = GVUpdateResponse()
         self.upv_req = UpdateVectorRequest()
         self.service_name = name  # "/update_GV"
         self.up_vector_common = up_vector_common
@@ -27,8 +28,8 @@ class GVUpdateService(object):
         self.count += 1
         self.ids.append(id)
         rospy.wait_for_service(ns+self.up_vector_common)
-        self.clients[id] = rospy.ServiceProxy(ns+self.up_vector_common, UpdateVector)
-        
+        self.clients[id] = rospy.ServiceProxy(
+            ns+self.up_vector_common, UpdateVector)
 
     def service_callback(self, req):
         print(self.service_name + " is called by /r" + str(req.id))
@@ -41,3 +42,6 @@ class GVUpdateService(object):
 
         for r in targets:
             self.clients[r](self.upv_req)
+
+        self.resp.success = True
+        return self.resp

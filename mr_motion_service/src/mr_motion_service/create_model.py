@@ -1,3 +1,7 @@
+
+# pyright: reportMissingImports=false
+# pyright: reportMissingModuleSource=false
+
 import numpy as np
 import matplotlib.pyplot as plt
 from model_inputs import ModelInputs
@@ -77,12 +81,9 @@ class CreateModel(object):
         # Nodes
         self.nodes = Nodes(map)
 
-        # Robot
-        self.robot_count = inputs.robot_count
 
-
-if __name__ == '__main__':
-    from mrpp_dsl.plot_model import plot_model
-    model = CreateModel()
-    plot_model(model)
-    plt.show()
+# if __name__ == '__main__':
+#     from mrpp_dsl.plot_model import plot_model
+#     model = CreateModel()
+#     plot_model(model)
+#     plt.show()

@@ -6,11 +6,13 @@
 import rospy
 import actionlib
 import numpy as np
+from std_msgs.msg import Int32
 from mrpp_dsl.distance import distance
 from update_vertex import update_vertex
 from mrpp_dsl.turn_cost import turn_cost
 from waypoint_track import WayPointsTrack
 from compute_shortest_path import compute_shortest_path
+from mr_motion_service.srv import GVUpdate, GVUpdateRequest
 from mr_motion_service.msg import WPTrackAction, WPTrackGoal
 
 
@@ -33,11 +35,10 @@ class PathData(object):
 
 
 class MotionPlanning(object):
-    def __init__(self, model, gv, open, robot, up_list, action_params):
+    def __init__(self, model, gv, robot, up_list, action_params):
 
         # attributes
         self.gv = gv
-        self.open = open
         self.model = model
         self.robot = robot
         self.up_list = up_list
@@ -65,6 +66,12 @@ class MotionPlanning(object):
 
         # path data obj
         self.pd_obj = PathData()
+
+        # update GV client
+        self.up_gv_req = GVUpdateRequest()
+        self.up_gv_req.id = self.robot.id
+        self.up_gv_client = rospy.ServiceProxy(
+            self.model.gv_srv_name, GVUpdate)
 
         # waypoint track action object
         print(self.ns, ": Creating Action Server (" + self.wpt_ac_name + ") ... ")
@@ -121,13 +128,24 @@ class MotionPlanning(object):
             self.gv.GV[feedback.node] = 0
             to_update = set(self.model.predecessors[feedback.node]) | {
                 feedback.node}
-            self.up_list.ulist[self.robot.id] = list(to_update)
+            to_update = [int(t) for t in to_update]
+            req = GVUpdateRequest()
+            req.id = self.robot.id
+            for a in to_update:
+                req.nodes.append(a)
+            rospy.wait_for_service(self.model.gv_srv_name)
+            self.up_gv_client(req)
 
             if feedback.node in self.goal_neighbors and self.pp_complete:
                 self.gv.GV[self.robot.goal_node] = self.robot.id
                 to_update2 = set(self.goal_neighbors) | {self.robot.goal_node}
-                to_update = to_update | to_update2
-                self.up_list.ulist[self.robot.id] = list(to_update)
+                to_update2 = [int(t) for t in to_update2]
+                req = GVUpdateRequest()
+                req.id = self.robot.id
+                for a in to_update2:
+                    req.nodes.append(a)
+                rospy.wait_for_service(self.model.gv_srv_name)
+                self.up_gv_client(req)
                 self.is_reached = True
 
     def new_path(self):
@@ -145,21 +163,9 @@ class MotionPlanning(object):
 
     def adapted_dstarlite(self):
 
-        # update
-        to_update = []
-        for k, v in self.up_list.ulist.items():
-            if k == self.robot.id:
-                continue
-            to_update = list(set(to_update) | set(v))
-
-        # updateVertex
-        if to_update != []:
-            update_vertex(self.open, self.gv, self.robot,
-                          self.model, to_update)
-
         # compute shortest path
-        if self.open.list != []:
-            compute_shortest_path(self.open, self.gv, self.robot, self.model)
+        if self.robot.open.list != []:
+            compute_shortest_path(self.gv, self.robot, self.model)
 
         # not successful
         if self.robot.csp_flag == False:
@@ -263,4 +269,12 @@ class MotionPlanning(object):
         for i in update1:
             neighbors.extend(self.model.predecessors[i])
         to_update = list(set(update1) | set(neighbors))
-        self.up_list.ulist[self.robot.id] = to_update
+
+        to_update = [int(t) for t in to_update]
+        req = GVUpdateRequest()
+        req.id = self.robot.id
+        for a in to_update:
+            req.nodes.append(a)
+
+        rospy.wait_for_service(self.model.gv_srv_name)
+        self.up_gv_client(req)

@@ -51,7 +51,8 @@ class InitRobotAcion(object):
 
     def goal_callback(self, goal):
 
-        print(self.name_s + ": Robot Action Server (" + self.action_name + ") is called.")
+        print(self.name_s + ": Robot Action Server (" +
+              self.action_name + ") is called.")
 
         # goal received
         self.robot.xt = goal.xt
@@ -66,10 +67,10 @@ class InitRobotAcion(object):
 
         # initialize, GV, Open
         self.initialize()
+        self.robot.mission = True
 
         # motion planning   #%%%%%%%%%%%%%%%%%%%%%
-        mp = MotionPlanning(self.model, self.gv, self.open,
-                            self.robot, self.ulist, self.action_params)
+        mp = MotionPlanning(self.model, self.gv, self.robot, self.ulist, self.action_params)
         success = mp.is_reached
 
         # result
@@ -127,8 +128,9 @@ class InitRobotAcion(object):
     def initialize(self):
         self.gv.GV[self.robot.start_node] = self.robot.id
         top_node = TopNode(self.robot, self.model.dist_type2)
-        self.open = Open(top_node)
+        self.robot.open = Open(top_node)
 
     def shutdown(self):
-        print(self.name_s + ": " + self.action_name + ', shutting down, from MoveAction')
+        print(self.name_s + ": " + self.action_name +
+              ', shutting down, from MoveAction')
         rospy.sleep(1)

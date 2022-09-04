@@ -5,7 +5,7 @@ from mr_utils import TopNode
 from mrpp_dsl.distance import distance
 
 
-def update_vertex(open, gv, robot, model, update_list):
+def update_vertex(gv, robot, model, update_list):
     for node in update_list:
         if node != robot.goal_node:
             if gv.GV[node] in [0, robot.id]:
@@ -24,14 +24,14 @@ def update_vertex(open, gv, robot, model, update_list):
             else:
                 robot.RHS[node] = np.inf
 
-        open_nodes = [op.node for op in open.list]
+        open_nodes = [op.node for op in robot.open.list]
         if node in open_nodes:
             ind = open_nodes.index(node)
-            open.list.pop(ind)
-            open.count -= 1
+            robot.open.list.pop(ind)
+            robot.open.count -= 1
 
         if robot.G[node] != robot.RHS[node]:
-            open.count += 1
+            robot.open.count += 1
             op = TopNode(robot, model.dist_type2)
             op.node = node
             x = model.nodes.x[node]
@@ -41,7 +41,5 @@ def update_vertex(open, gv, robot, model, update_list):
             op.h_cost = distance(sx, sy, x, y, model.dist_type2)
             c = min(robot.G[node], robot.RHS[node])
             op.key = [c+robot.km+op.h_cost, c]
-            op.ind = open.count
-            open.list.append(op)
-
-    return open, robot
+            op.ind = robot.open.count
+            robot.open.list.append(op)

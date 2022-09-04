@@ -45,6 +45,7 @@ class Robot(object):
         self.RHS[self.goal_node] = 0
         self.start = {'node': self.start_node, 'key': np.inf*np.ones(2)}
         self.res_path = []
+        self.mission = False
 
     # -------------------------------- InitRobotService -------------------------- #
 
@@ -69,7 +70,8 @@ class InitRobotService(object):
         # GV update service server
         gv_srv_name = "/update_GV"
         print("Initializing GV Update Service Server ... ")
-        self.gv_update_srv = GVUpdateService(gv_srv_name, self.up_vector_common)
+        self.gv_update_srv = GVUpdateService(
+            gv_srv_name, self.up_vector_common)
 
         # init_robot_srv Service Server
         init_robot_srv_name = "/init_robot_srv"
