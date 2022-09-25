@@ -24,6 +24,8 @@ class GVUpdateService(object):
             self.service_name, GVUpdate, self.service_callback)
         print("GV update Service Server (update_GV) is created. ")
 
+    # ------------------------add_robot-------service_callback-------------------------------- #
+
     def add_robot(self, id, ns):
         self.count += 1
         self.ids.append(id)

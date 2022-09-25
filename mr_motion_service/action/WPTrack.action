@@ -6,5 +6,5 @@ bool last
 bool result
 --- 
 #feedback
-bool feedback
+bool plan_flag
 int32 node

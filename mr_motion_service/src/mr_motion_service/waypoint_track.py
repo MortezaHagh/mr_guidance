@@ -15,7 +15,7 @@ from mr_motion_service.msg import WPTrackAction, WPTrackResult, WPTrackFeedback
 
 class WayPointsTrack():
 
-    def __init__(self, init_params, ps):
+    def __init__(self, init_params, pstart):
 
         # flags
         self.last = False
@@ -24,7 +24,7 @@ class WayPointsTrack():
 
         # parameters
         self.goal_node = 0
-        self.path = [ps]
+        self.path = [pstart]
         self.linear_speed = 1.0  # 1.0
         self.angular_speed = 1.5  # 1.0
         self.topic_type = Odometry
@@ -57,41 +57,11 @@ class WayPointsTrack():
         # action
         self._result = WPTrackResult()
         self._feedback = WPTrackFeedback()
-        self._as = actionlib.SimpleActionServer(
-            self.action_name, WPTrackAction, self.goal_callback, False)
+        self._as = actionlib.SimpleActionServer(self.action_name, WPTrackAction, self.goal_callback, False)
         self._as.start()
-        print(self.name_space + ": Action Server " +
-              self.action_name + " is running. ")
+        print(self.name_space + ": Action Server " + self.action_name + " is running. ")
 
-    #----------------------------------------------------------------------------#
-
-    def check_topic(self):
-        self.topic_msg = None
-        rospy.loginfo(self.action_name + " WayPointsTrack, checking topic ...")
-        while self.topic_msg is None:
-            try:
-                self.topic_msg = rospy.wait_for_message(
-                    self.topic, self.topic_type, timeout=3.0)
-                rospy.logdebug(self.action_name +
-                               " WayPointsTrack, current topic is ready!")
-            except:
-                rospy.loginfo(self.action_name +
-                              " WayPointsTrack, current topic is not ready yet, retrying ...")
-        return self.topic_msg
-
-    def get_odom(self, odom):
-        quaternion = odom.pose.pose.orientation
-        orientation = euler_from_quaternion(
-            [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
-        self.orientation = orientation[2]
-        self.position = odom.pose.pose.position
-
-    def shutdown(self):
-        print(self.name_space + ": " + self.action_name +
-              " WayPointsTrack, shutting down.")
-        self.stop()
-
-    #-------------------------  goal_callback  ---------------------------------------------------#
+        #-------------------------  goal_callback  ---------------------------------------------------#
 
     def goal_callback(self, goal):
         i = 0
@@ -110,7 +80,7 @@ class WayPointsTrack():
                 else:
                     self.plan_flag = False
                 self._feedback.node = self.path[i].node
-                self._feedback.feedback = self.plan_flag
+                self._feedback.plan_flag = self.plan_flag
                 self._as.publish_feedback(self._feedback)
                 i += 1
             else:
@@ -121,15 +91,15 @@ class WayPointsTrack():
         success = True
         if success:
             self._result.result = True
-            rospy.loginfo('%s: Succeeded' % self.action_name)
+            rospy.loginfo('%s: WPT Succeeded' % self.action_name)
             self._as.set_succeeded(self._result)
 
-    #----------------------------------------------------------------------------#
+    #------------------------------- add_path --------------------------------------#
 
     def add_path(self, new_path):
         self.path.extend(new_path)
 
-    #----------------------------------------------------------------------------#
+    #-------------------------------  move_2  ------------------------------------#
 
     def heading(self, theta, ang_tresh):
         move_cmd = Twist()
@@ -292,3 +262,32 @@ class WayPointsTrack():
             self.cmd_vel.publish(Twist())
             self.rate.sleep()
             t += 1
+
+    #----------------------check_topic--get_odom--shutdown--------------------------------------#
+
+    def check_topic(self):
+        self.topic_msg = None
+        rospy.loginfo(self.action_name + " WayPointsTrack, checking topic ...")
+        while self.topic_msg is None:
+            try:
+                self.topic_msg = rospy.wait_for_message(
+                    self.topic, self.topic_type, timeout=3.0)
+                rospy.logdebug(self.action_name +
+                               " WayPointsTrack, current topic is ready!")
+            except:
+                rospy.loginfo(self.action_name +
+                              " WayPointsTrack, current topic is not ready yet, retrying ...")
+        return self.topic_msg
+
+    def get_odom(self, odom):
+        quaternion = odom.pose.pose.orientation
+        orientation = euler_from_quaternion(
+            [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
+        self.orientation = orientation[2]
+        self.position = odom.pose.pose.position
+
+    def shutdown(self):
+        print(self.name_space + ": " + self.action_name +
+              " WayPointsTrack, shutting down.")
+        self.stop()
+

@@ -60,7 +60,7 @@ for rd in range(robots_count):
     id = init_obj.id[rd]
     model_name = name+str(id)
     robot_namespace = '/r'+str(id)
-    rospy.set_param('tf_prefix', '/r'+str(id))
+    # rospy.set_param('tf_prefix', '/r'+str(id))
     spawn_robots_servie(model_name, robot_file, robot_namespace,
                  robots_initial[rd], reference_frame)
     rospy.sleep(0.2)

@@ -27,7 +27,7 @@ class UpdateVectorSrv(object):
 
     # -----------------------------------  service_callback ----------------------------------- #
     def service_callback(self, req):
-        print(self.ns, self.srv_name + " is called.")
+        print(self.srv_name + " is called.")
 
         nodes = req.nodes
         res = UpdateVectorResponse()

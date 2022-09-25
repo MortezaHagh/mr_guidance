@@ -46,19 +46,19 @@ class MotionPlanning(object):
         self.ns = self.action_params.name_space
         self.goal_neighbors = self.model.predecessors[self.robot.goal_node]
 
-        self.success = False        # in path planning
-        self.pp_complete = False    # in path planning
-        self.plan_flag = True       # need pp?
-        self.is_reached = False      # in motion planning, for robot motion action result
+        self.pp_success = False         # in path planning
+        self.pp_complete = False        # in path planning
+        self.plan_flag = True           # need pp?
+        self.is_reached = False         # in motion planning, for robot motion action result
 
         self.wpt_ac_name = self.ns + '/wp_track'
 
         # start node
-        ps = Path()
-        ps.x = self.robot.xs*self.model.path_unit
-        ps.y = self.robot.ys*self.model.path_unit
-        ps.node = self.robot.start_node
-        ps.theta = self.robot.heading
+        pstart = Path()
+        pstart.x = self.robot.xs*self.model.path_unit
+        pstart.y = self.robot.ys*self.model.path_unit
+        pstart.node = self.robot.start_node
+        pstart.theta = self.robot.heading
 
         # goal
         goal = WPTrackGoal()
@@ -75,11 +75,10 @@ class MotionPlanning(object):
 
         # waypoint track action object
         print(self.ns, ": Creating Action Server (" + self.wpt_ac_name + ") ... ")
-        wp = WayPointsTrack(self.action_params, ps)
+        wp = WayPointsTrack(self.action_params, pstart)
 
         # WPTrack action client /r#/wp_track
-        self.client = actionlib.SimpleActionClient(
-            self.wpt_ac_name, WPTrackAction)
+        self.client = actionlib.SimpleActionClient(self.wpt_ac_name, WPTrackAction)
         self.client.wait_for_server()
         self.client.send_goal(goal, feedback_cb=self.feedback_callback)
         rospy.sleep(4)
@@ -91,8 +90,8 @@ class MotionPlanning(object):
             if self.plan_flag:
                 self.adapted_dstarlite()
 
-                while not self.success:
-                    print(self.ns, "adapted_dstarlite was not successful.")
+                while not self.pp_success:
+                    print(self.ns, "adapted_dstarlite was not successful ! ----------------")
                     self.adapted_dstarlite()
                     rospy.sleep(0.1)
 
@@ -122,7 +121,7 @@ class MotionPlanning(object):
 
     def feedback_callback(self, feedback):
         print(self.ns, "feedback")
-        self.plan_flag = feedback.feedback
+        self.plan_flag = feedback.plan_flag
 
         if feedback.node != -1:
             self.gv.GV[feedback.node] = 0
@@ -147,6 +146,7 @@ class MotionPlanning(object):
                 rospy.wait_for_service(self.model.gv_srv_name)
                 self.up_gv_client(req)
                 self.is_reached = True
+
 
     def new_path(self):
         path = []
@@ -174,10 +174,10 @@ class MotionPlanning(object):
             self.update_data(nodes)
 
             # wait
-            self.success = False
+            self.pp_success = False
             return
 
-        self.success = True
+        self.pp_success = True
         sn = self.robot.start['node']
         self.pd_obj.add_data()
         nodes = [sn]

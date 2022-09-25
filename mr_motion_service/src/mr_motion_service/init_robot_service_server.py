@@ -36,7 +36,9 @@ class Robot(object):
             self.xt+abs(model.map.x_min)
 
         self.km = 0
+        self.mission = False
         self.csp_flag = True
+        self.res_path = []
         self.s_goal = self.goal_node
         self.s_last = self.start_node
         self.pred_path = [self.start_node]  # planned path
@@ -44,8 +46,7 @@ class Robot(object):
         self.RHS = np.inf*np.ones(model.nodes.count)
         self.RHS[self.goal_node] = 0
         self.start = {'node': self.start_node, 'key': np.inf*np.ones(2)}
-        self.res_path = []
-        self.mission = False
+        
 
     # -------------------------------- InitRobotService -------------------------- #
 
@@ -62,10 +63,10 @@ class InitRobotService(object):
         # shared data
         self.gv = gv_obj
         self.model = model
-        self.ulist_obj = UpdateList()  # update list
+        self.uplist_obj = UpdateList()  # update list
 
         # update list for environment change
-        self.ulist_obj.add2list(-1)
+        self.uplist_obj.add2list(-1)
 
         # GV update service server
         gv_srv_name = "/update_GV"
@@ -95,7 +96,7 @@ class InitRobotService(object):
         ns = "/r"+str(id)
         heading = np.deg2rad(req.theta)
 
-        self.ulist_obj.add2list(id)  # update list of robot
+        self.uplist_obj.add2list(id)  # update list of robot
         robot = Robot(self.model, xs, ys, id, name,
                       heading, xt, yt)  # robot object
 
@@ -117,7 +118,7 @@ class InitRobotService(object):
         # motion_action action **************** ------------------------
         print(ns + ": Creating Initial Robot Action: " +
               ns + "/motion_action ...")
-        InitRobotAcion(self.model, self.gv, robot, self.ulist_obj)
+        InitRobotAcion(self.model, self.gv, robot, self.uplist_obj)
 
         # service responce
         resp = InitRobotResponse()

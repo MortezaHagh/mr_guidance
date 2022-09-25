@@ -69,7 +69,7 @@ class InitRobotAcion(object):
         self.initialize()
         self.robot.mission = True
 
-        # motion planning   #%%%%%%%%%%%%%%%%%%%%%
+        # motion planning   # --------------------------------------------------------------
         mp = MotionPlanning(self.model, self.gv, self.robot, self.ulist, self.action_params)
         success = mp.is_reached
 
@@ -114,6 +114,7 @@ class InitRobotAcion(object):
             self.robot.xt+abs(self.model.map.x_min)
 
         self.robot.km = 0
+        self.robot.res_path = []
         self.robot.csp_flag = True
         self.robot.s_goal = self.robot.goal_node
         self.robot.s_last = self.robot.start_node
@@ -123,7 +124,6 @@ class InitRobotAcion(object):
         self.robot.RHS[self.robot.goal_node] = 0
         self.robot.start = {
             'node': self.robot.start_node, 'key': np.inf*np.ones(2)}
-        self.robot.res_path = []
 
     def initialize(self):
         self.gv.GV[self.robot.start_node] = self.robot.id
@@ -131,6 +131,5 @@ class InitRobotAcion(object):
         self.robot.open = Open(top_node)
 
     def shutdown(self):
-        print(self.name_s + ": " + self.action_name +
-              ', shutting down, from MoveAction')
+        print(self.action_name + ', shutting down, from MoveAction')
         rospy.sleep(1)
