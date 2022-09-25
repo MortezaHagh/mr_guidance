@@ -15,7 +15,7 @@ from init_robot_service_server import InitRobotService
 # dist_type: manhattan or euclidean
 # expand_method: random or heading
 setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-           'expand_method': 'heading', 'res_len': 3, 'pred_len': 100, 'edge_time': 6,
+           'expand_method': 'heading', 'res_len': 4, 'pred_len': 100, 'edge_time': 6,
            'map_id': 1, 'path_unit': 0.5}
 
 model = CreateDstarLiteModel(setting)
@@ -53,7 +53,7 @@ while not rospy.is_shutdown():
 # # result
 print(rsrv.robots_id)
 print(rsrv.robot_count)
-print(rsrv.robots[0].pred_path)
+# print(rsrv.robots[0].pred_path)
 
 # ---------------------------------------------
 

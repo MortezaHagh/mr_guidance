@@ -65,19 +65,28 @@ class WayPointsTrack():
 
     def goal_callback(self, goal):
         i = 0
-        flag2=False
         motion_flag = True
         goal_node = goal.goal
         while motion_flag:
 
             if i < len(self.path)-1:
-                self.move_2(self.path[i], self.path[i+1])
+                next=-1
+
                 if goal_node==self.path[i+1].node:
                     motion_flag = False
-                if i == len(self.path)-2 and motion_flag:
+
+                if i<len(self.path)-2:
+                    if abs(self.path[i].theta-self.path[i+2].theta)<0.2:
+                        next = 1
+                
+                # move
+                self.move_2(self.path[i], self.path[i+1], next)
+                
+                if i == len(self.path)-3 and motion_flag:
                     self.plan_flag = True
                 else:
                     self.plan_flag = False
+
                 self._feedback.node = self.path[i].node
                 self._feedback.plan_flag = self.plan_flag
                 self._as.publish_feedback(self._feedback)
@@ -85,6 +94,8 @@ class WayPointsTrack():
             else:
                 pass
             self.rate.sleep()
+
+        self.stop()
 
         # result
         success = True
@@ -187,7 +198,12 @@ class WayPointsTrack():
 
         self.stop()
 
-    def move_2(self, current, goal):
+    def move_2(self, current, goal, next):
+        
+        dis_tresh = self.dis_tresh
+        if next!=-1:
+            dis_tresh = dis_tresh*4
+        
         r = 3*self.dis_tresh  # 2
         ahead = self.dis_tresh/2  # 1
 
@@ -207,7 +223,7 @@ class WayPointsTrack():
         distance = sqrt(pow(goal_x - position.x, 2) +
                         pow(goal_y - position.y, 2))
 
-        while distance > self.dis_tresh:
+        while distance > dis_tresh:
 
             # get odom data
             position = self.position
@@ -216,7 +232,7 @@ class WayPointsTrack():
             current_y = position.y
             distance = sqrt(pow((goal_x - current_x), 2) +
                             pow((goal_y - current_y), 2))
-            if distance <= self.dis_tresh:
+            if distance <= dis_tresh:
                 break
 
             #triangle
@@ -253,7 +269,7 @@ class WayPointsTrack():
             self.cmd_vel.publish(move_cmd)
             self.rate.sleep()
 
-        self.stop()
+        # self.stop()
 
     def stop(self):
         t = 0

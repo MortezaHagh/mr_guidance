@@ -87,7 +87,7 @@ class MotionPlanning(object):
         flag = True
         while flag:
 
-            if self.plan_flag:
+            if self.plan_flag and not self.pp_complete:
                 self.adapted_dstarlite()
 
                 while not self.pp_success:
@@ -213,7 +213,7 @@ class MotionPlanning(object):
 
             if len(self.pd_obj.res_path[-1]) < self.model.res_len:
                 self.pd_obj.res_path[-1].append(sn)
-                self.pd_obj.heading[-1].append([self.robot.heading])
+                self.pd_obj.heading[-1].append(self.robot.heading)
                 sl = sn
 
                 if sn == self.robot.goal_node:
