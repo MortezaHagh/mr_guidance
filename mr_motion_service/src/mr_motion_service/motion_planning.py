@@ -4,6 +4,7 @@
 
 # from mrpp_dsl.final_path import Path
 import rospy
+import copy
 import actionlib
 import numpy as np
 from std_msgs.msg import Int32
@@ -14,7 +15,6 @@ from waypoint_track import WayPointsTrack
 from compute_shortest_path import compute_shortest_path
 from mr_motion_service.srv import GVUpdate, GVUpdateRequest
 from mr_motion_service.msg import WPTrackAction, WPTrackGoal
-
 
 class Path(object):
     def __init__(self):
@@ -114,7 +114,8 @@ class MotionPlanning(object):
                 pass
                 # print(self.ns, "-")
                 # rospy.sleep(0.1)
-
+        
+        self.client.wait_for_result()
         print(self.ns, "exiting MotionPlanning ... ")
 
     # *********************  feedback_callback  &  add_path  **************************************** #
@@ -249,9 +250,10 @@ class MotionPlanning(object):
         else:
             ind = self.robot.pred_path.index(nodes[0])
             old_pred = set(self.robot.pred_path[ind:])
-            to_free = old_pred.difference(set(nodes))
+            old_pred2 = copy.copy(old_pred)
+            to_free = old_pred2.difference(set(nodes))
 
-        to_occ = set(nodes).difference(old_pred)
+        to_occ = set(nodes).difference(old_pred)        
 
         # to_free
         for n in list(to_free):

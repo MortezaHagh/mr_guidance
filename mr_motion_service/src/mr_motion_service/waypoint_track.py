@@ -65,17 +65,16 @@ class WayPointsTrack():
 
     def goal_callback(self, goal):
         i = 0
+        flag2=False
         motion_flag = True
-        self.goal_node = goal.goal
+        goal_node = goal.goal
         while motion_flag:
-
-            if self.last:
-                motion_flag = False
-                break
 
             if i < len(self.path)-1:
                 self.move_2(self.path[i], self.path[i+1])
-                if i == len(self.path)-2:
+                if goal_node==self.path[i+1].node:
+                    motion_flag = False
+                if i == len(self.path)-2 and motion_flag:
                     self.plan_flag = True
                 else:
                     self.plan_flag = False

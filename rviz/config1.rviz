@@ -62,10 +62,6 @@ Visualization Manager:
           Value: true
         odom:
           Value: true
-        r0/base_footprint:
-          Value: true
-        r0/odom:
-          Value: true
         r1/base_footprint:
           Value: true
         r1/odom:
@@ -78,6 +74,10 @@ Visualization Manager:
           Value: true
         r3/odom:
           Value: true
+        r4/base_footprint:
+          Value: true
+        r4/odom:
+          Value: true
       Marker Scale: 1
       Name: TF
       Show Arrows: true
@@ -86,9 +86,6 @@ Visualization Manager:
       Tree:
         map:
           odom:
-            r0/odom:
-              r0/base_footprint:
-                {}
             r1/odom:
               r1/base_footprint:
                 {}
@@ -97,6 +94,9 @@ Visualization Manager:
                 {}
             r3/odom:
               r3/base_footprint:
+                {}
+            r4/odom:
+              r4/base_footprint:
                 {}
       Update Interval: 0
       Value: true
@@ -138,25 +138,25 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 10
+      Distance: 8.800000190734863
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: 1.9302184581756592
-        Y: 0.2822418808937073
-        Z: 0.8847293853759766
+        X: 4.0109028816223145
+        Y: 2.5007076263427734
+        Z: 1.9171632528305054
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 1.0497968196868896
+      Pitch: 1.1347967386245728
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz)
-      Yaw: 4.698577880859375
+      Yaw: 4.713580131530762
     Saved: ~
 Window Geometry:
   Displays:
@@ -175,4 +175,4 @@ Window Geometry:
     collapsed: true
   Width: 1699
   X: 60
-  Y: 30
+  Y: 0
