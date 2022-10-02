@@ -41,7 +41,7 @@ def plot_model(model):
 
 
 if __name__ == '__main__':
-    from create_model_1 import CreateModel
+    from create_model import CreateModel
     model = CreateModel()
     plot_model(model)
     plt.show()
