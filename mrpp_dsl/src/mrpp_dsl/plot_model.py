@@ -23,9 +23,8 @@ def plot_model(model):
                 {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
 
     # # Obstacles
-    for i in range(model.obst.count):
-        ax.plot(model.obst.x, model.obst.y, 'o',  markersize=5,
-                markeredgecolor='k', markerfacecolor='k')
+    ax.plot(model.obst.x, model.obst.y, 'o',  markersize=5,
+            markeredgecolor='k', markerfacecolor='k')
 
     # Walls
     ax.plot([model.map.x_min-0.5, model.map.x_min-0.5],
@@ -41,7 +40,7 @@ def plot_model(model):
 
 
 if __name__ == '__main__':
-    from create_model_1 import CreateModel
+    from create_model import CreateModel
     model = CreateModel()
     plot_model(model)
     plt.show()
