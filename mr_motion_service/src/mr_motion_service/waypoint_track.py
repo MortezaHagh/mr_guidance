@@ -31,7 +31,7 @@ class WayPointsTrack():
         self.dis_tresh = init_params.dis_tresh
         self.ang_tresh0 = init_params.ang_tresh0
         self.ang_tresh1 = init_params.ang_tresh1
-        self.ang_tresh2 = init_params.ang_tresh2
+        # self.ang_tresh2 = init_params.ang_tresh2
         self.name_space = init_params.name_space
         self.linear_max_speed = init_params.linear_max_speed
         self.angular_max_speed = init_params.angular_max_speed
@@ -45,8 +45,7 @@ class WayPointsTrack():
         rospy.on_shutdown(self.shutdown)
 
         # /cmd_vel puplisher
-        self.cmd_vel = rospy.Publisher(
-            init_params.cmd_topic, Twist, queue_size=5)
+        self.cmd_vel = rospy.Publisher(init_params.cmd_topic, Twist, queue_size=5)
 
         # listener
         self.topic = init_params.lis_topic
@@ -295,11 +294,11 @@ class WayPointsTrack():
         return self.topic_msg
 
     def get_odom(self, odom):
+        self.position = odom.pose.pose.position
         quaternion = odom.pose.pose.orientation
         orientation = euler_from_quaternion(
             [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
         self.orientation = orientation[2]
-        self.position = odom.pose.pose.position
 
     def shutdown(self):
         print(self.name_space + ": " + self.action_name +
