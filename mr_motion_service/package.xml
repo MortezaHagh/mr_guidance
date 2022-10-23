@@ -22,7 +22,10 @@
   <!-- <url type="website">http://wiki.ros.org/mr_motion_service</url> -->
 
 
-  
+  <build_export_depend>geometry_msgs</build_export_depend>
+  <build_depend>geometry_msgs</build_depend>
+  <exec_depend>geometry_msgs</exec_depend> 
+
   <buildtool_depend>catkin</buildtool_depend>
   <build_depend>rospy</build_depend>
   <build_export_depend>rospy</build_export_depend>

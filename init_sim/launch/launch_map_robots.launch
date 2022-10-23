@@ -6,7 +6,8 @@
   <arg name="warehouse" default="DKN"/>
   <arg name="path_unit" default="0.5"/>
   <arg name="method" default="multi_json"/>
-  
+  <arg name="stype" default=""/>
+
   <include file="$(find init_sim)/launch/empty_world_complete.launch">
     <arg name="world_name" value="$(find init_sim)/worlds/empty_world.world"/> 
     
@@ -20,7 +21,17 @@
   <!-- <node pkg="init_sim" type="spawn_obstacles.py" name="spawn_obstacles" output="screen"/>
   <node pkg="init_sim" type="spawn_multiple_robots.py" name="spawn_multiple_robots" output="screen"/> -->
 
-  <node pkg="init_sim" type="spawn_map.py" name="spawn_map" output="screen" args="=-from_database $(arg from_database) -warehouse $(arg warehouse) -path_unit $(arg path_unit) -method $(arg method)">
+  <node pkg="init_sim" type="spawn_map.py" name="spawn_map" output="screen" args="=-from_database $(arg from_database) -warehouse $(arg warehouse) -path_unit $(arg path_unit) -method $(arg method) -stype $(arg stype)">
   </node>
 
+  <node pkg="tf" type="static_transform_publisher" name="map_broadcaster" args="0 0 0 0 0 0 1 map odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link1_broadcaster" args="0 0 0 0 0 0 1 odom r1/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link2_broadcaster" args="0 0 0 0 0 0 1 odom r2/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link3_broadcaster" args="0 0 0 0 0 0 1 odom r3/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link4_broadcaster" args="0 0 0 0 0 0 1 odom r4/odom 100" />
+
+  <!-- Load RVIZ -->
+  <node pkg="rviz" type="rviz" name="rviz" required="true" args="-d /home/piotr/mori_ws/src/mr_guide/rviz/config1.rviz" />
+
+  
 </launch>

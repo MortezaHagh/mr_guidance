@@ -1,0 +1,10 @@
+#goal 
+int32 goal
+bool last
+--- 
+#result 
+bool result
+--- 
+#feedback
+bool plan_flag
+int32 node

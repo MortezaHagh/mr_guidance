@@ -1,3 +1,5 @@
+# pyright: reportMissingImports=false
+
 import numpy as np
 from create_model import CreateModel
 
@@ -24,6 +26,7 @@ class CreateDstarLiteModel(CreateModel):
             edge_len = np.sqrt(2)
 
         self.robot_count = 0
+        self.gv_srv_name = "/update_GV"
         self.res_len = setting['res_len']
         self.pred_len = setting['pred_len']
         self.adj_type = setting['adj_type']

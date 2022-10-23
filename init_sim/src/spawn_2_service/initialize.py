@@ -1,4 +1,4 @@
-#! /usr/bin/env python3
+#! /usr/bin/env python
 
 import tf
 import json
@@ -40,14 +40,17 @@ class Initialize(object):
         elif method == 'multi_json':
             self.multi_json()
 
+    # -------------------------------------------------------------------------------------------- #
+
     def multi_custome(self):
         robots_count = 3
         self.robots_count = robots_count
         xx = [1, 2, 3]
         yy = [1, 2, 3]
         YY = [0, 0, 0]
-        self.robots_initial = self.robots_initialize(robots_count, xx, yy, YY)
         self.id = [i for i in range(robots_count)]
+        self.robots_initial = self.robots_initialize(robots_count, xx, yy, YY)
+        
 
     def single_sys(self):
         robot_data = self.robots_data[0]
@@ -63,6 +66,7 @@ class Initialize(object):
         robots_initial = self.robots_initialize(1, xx, yy, YY)
         self.robots_initial = robots_initial[0]
 
+
     def multi_sys(self):
         robots_data = self.robots_data
         xx = [r['position']['x']*self.path_unit/100 for r in robots_data]
@@ -74,6 +78,7 @@ class Initialize(object):
 
         self.robots_initial = self.robots_initialize(
             self.robots_count, xx, yy, YY)
+
 
     def system_db(self):
         from roboware_db.initial_system import RosInitial
@@ -111,6 +116,8 @@ class Initialize(object):
         self.robots_data = robots_data
         self.robots_count = robots_count
 
+    # -------------------------------------- multi_json  ------------------------------------- #
+
     def multi_json(self):
         # obstacles
         with open(self.pkg_path+'/src/spawn_2_service/jsonObst.json', 'r') as f:
@@ -128,8 +135,10 @@ class Initialize(object):
         xx = [r['xs']*self.path_unit for r in robots]
         yy = [r['ys']*self.path_unit for r in robots]
         YY = [r['heading'] for r in robots]
+        self.id = [i+1 for i in range(self.robots_count)]
         self.robots_initial = self.robots_initialize(robots_count, xx, yy, YY)
-        self.id = [i for i in range(self.robots_count)]
+
+    # -------------------------------------- robots_initialize  -------------------------------- #
 
     def robots_initialize(self, robots_count, x, y, yaw):
         robots_initial = [Pose() for n in range(robots_count)]
@@ -142,5 +151,5 @@ class Initialize(object):
 
 
 if __name__ == '__main__':
-    obj = Initial('multi_json', '', '')
+    obj = Initialize('multi_json', '', '')
     print(obj.obst)

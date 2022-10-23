@@ -1,4 +1,4 @@
-#! /usr/bin/env python3
+#! /usr/bin/env python
 import sys
 import rospy
 import rospkg
@@ -46,7 +46,7 @@ pkg_path = rospack.get_path('init_sim')
 # spawn_urdf_model service
 print("Waiting for gazebo spawn_urdf_model services for robots...")
 rospy.wait_for_service("gazebo/spawn_urdf_model")
-spawn_robots = rospy.ServiceProxy("gazebo/spawn_urdf_model", SpawnModel)
+spawn_robots_servie = rospy.ServiceProxy("gazebo/spawn_urdf_model", SpawnModel)
 
 # robot file
 with open(pkg_path+'/models/TB3_model.urdf', 'r') as file:
@@ -60,13 +60,12 @@ for rd in range(robots_count):
     id = init_obj.id[rd]
     model_name = name+str(id)
     robot_namespace = '/r'+str(id)
-    rospy.set_param('tf_prefix', '/r'+str(id))
-    spawn_robots(model_name, robot_file, robot_namespace,
+    # rospy.set_param('tf_prefix', '/r'+str(id))
+    spawn_robots_servie(model_name, robot_file, robot_namespace,
                  robots_initial[rd], reference_frame)
     rospy.sleep(0.2)
 
 # spawn obstacles
-
 # spawn_sdf_model sercice
 print("Waiting for gazebo spawn_sdf_model services for obstacles...")
 rospy.wait_for_service("gazebo/spawn_sdf_model")

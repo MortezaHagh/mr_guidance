@@ -1,38 +1,42 @@
-#! /usr/bin/bash python3
+#! /usr/bin/bash python
+
+# pyright: reportMissingImports=false
 
 import tf
 import rospy
+import actionlib
 import numpy as np
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Twist
 from math import sqrt, pow, pi, atan2
 from tf.transformations import euler_from_quaternion
+from mr_motion_service.msg import WPTrackAction, WPTrackResult, WPTrackFeedback
 
 
 class WayPointsTrack():
 
-    def __init__(self, init_params):
+    def __init__(self, init_params, pstart):
 
         # flags
-        self.failure = False
-        self.new_move = True
-        self.move_flag = False
-        self.plan_flag = True
-        self.is_reached = False
-        
+        self.last = False
+        self.failure = False       # failure in motion planning
+        self.plan_flag = True      # triggers planning for remaining path
+
         # parameters
-        self.path = []
+        self.goal_node = 0
+        self.path = [pstart]
         self.linear_speed = 1.0  # 1.0
         self.angular_speed = 1.5  # 1.0
         self.topic_type = Odometry
-        self.name_space = init_params.name_space
         self.dis_tresh = init_params.dis_tresh
         self.ang_tresh0 = init_params.ang_tresh0
         self.ang_tresh1 = init_params.ang_tresh1
-        self.ang_tresh2 = init_params.ang_tresh2
-        self.action_name = init_params.action_name
+        # self.ang_tresh2 = init_params.ang_tresh2
+        self.name_space = init_params.name_space
         self.linear_max_speed = init_params.linear_max_speed
         self.angular_max_speed = init_params.angular_max_speed
+
+        self.action_name = self.name_space+'/wp_track'
 
         # rate
         self.rate = rospy.Rate(10)
@@ -41,8 +45,7 @@ class WayPointsTrack():
         rospy.on_shutdown(self.shutdown)
 
         # /cmd_vel puplisher
-        self.cmd_vel = rospy.Publisher(
-            init_params.cmd_topic, Twist, queue_size=5)
+        self.cmd_vel = rospy.Publisher(init_params.cmd_topic, Twist, queue_size=5)
 
         # listener
         self.topic = init_params.lis_topic
@@ -50,70 +53,62 @@ class WayPointsTrack():
         rospy.Subscriber(self.topic, self.topic_type, self.get_odom)
         rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
 
-        # move one by one to waypoints in the list
-        self.motion_1()
+        # action
+        self._result = WPTrackResult()
+        self._feedback = WPTrackFeedback()
+        self._as = actionlib.SimpleActionServer(self.action_name, WPTrackAction, self.goal_callback, False)
+        self._as.start()
+        print(self.name_space + ": Action Server " + self.action_name + " is running. ")
 
-    #----------------------------------------------------------------------------#
+        #-------------------------  goal_callback  ---------------------------------------------------#
 
-    def check_topic(self):
-        self.topic_msg = None
-        rospy.loginfo(self.action_name + " WayPointsTrack, checking topic ...")
-        while self.topic_msg is None:
-            try:
-                self.topic_msg = rospy.wait_for_message(
-                    self.topic, self.topic_type, timeout=3.0)
-                rospy.logdebug(self.action_name +
-                               " WayPointsTrack, current topic is ready!")
-            except:
-                rospy.loginfo(self.action_name +
-                              " WayPointsTrack, current topic is not ready yet, retrying ...")
-        return self.topic_msg
+    def goal_callback(self, goal):
+        i = 0
+        motion_flag = True
+        goal_node = goal.goal
+        while motion_flag:
 
-    def get_odom(self, odom):
-        quaternion = odom.pose.pose.orientation
-        orientation = euler_from_quaternion(
-            [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
-        self.orientation = orientation[2]
-        self.position = odom.pose.pose.position
+            if i < len(self.path)-1:
+                next=-1
 
-    def shutdown(self):
-        print(self.action_name+" WayPointsTrack, shutting down.")
+                if goal_node==self.path[i+1].node:
+                    motion_flag = False
+
+                if i<len(self.path)-2:
+                    if abs(self.path[i].theta-self.path[i+2].theta)<0.2:
+                        next = 1
+                
+                # move
+                self.move_2(self.path[i], self.path[i+1], next)
+                
+                if i == len(self.path)-3 and motion_flag:
+                    self.plan_flag = True
+                else:
+                    self.plan_flag = False
+
+                self._feedback.node = self.path[i].node
+                self._feedback.plan_flag = self.plan_flag
+                self._as.publish_feedback(self._feedback)
+                i += 1
+            else:
+                pass
+            self.rate.sleep()
+
         self.stop()
 
-    #----------------------------------------------------------------------------#
+        # result
+        success = True
+        if success:
+            self._result.result = True
+            rospy.loginfo('%s: WPT Succeeded' % self.action_name)
+            self._as.set_succeeded(self._result)
 
-    def add_path(self):
+    #------------------------------- add_path --------------------------------------#
 
-    while i < len(self.path) and
+    def add_path(self, new_path):
+        self.path.extend(new_path)
 
-    #----------------------------------------------------------------------------#
-
-    def motion_0(self):
-        waypoints = self.path
-        for i in range(1, len(waypoints)):
-            self.heading(waypoints[i-1].theta, self.ang_tresh2)
-            rospy.loginfo(self.name_space+" turn")
-            self.move_1(waypoints[i-1], waypoints[i])
-            rospy.loginfo(self.name_space+" move_1")
-
-    def motion_1(self):
-        waypoints = self.path
-        t0 = rospy.Time.now().to_sec()
-
-        i = 0
-        while i < len(waypoints):
-
-            # elif self.actions[i] == 'move':
-            self.move_2(waypoints[i-1], waypoints[i])
-            i += 1
-            # elif self.actions[i] == 'turn':
-            #     self.heading(waypoints[i].theta, self.ang_tresh2)
-            #     print(self.name_space+" turn ====== ", ' dt:', dt)
-
-        t_f = rospy.Time.now().to_sec()-t0
-        rospy.loginfo(self.name_space + " time: ", t_f)
-
-    #----------------------------------------------------------------------------#
+    #-------------------------------  move_2  ------------------------------------#
 
     def heading(self, theta, ang_tresh):
         move_cmd = Twist()
@@ -202,7 +197,12 @@ class WayPointsTrack():
 
         self.stop()
 
-    def move_2(self, current, goal):
+    def move_2(self, current, goal, next):
+        
+        dis_tresh = self.dis_tresh
+        if next!=-1:
+            dis_tresh = dis_tresh*4
+        
         r = 3*self.dis_tresh  # 2
         ahead = self.dis_tresh/2  # 1
 
@@ -222,7 +222,7 @@ class WayPointsTrack():
         distance = sqrt(pow(goal_x - position.x, 2) +
                         pow(goal_y - position.y, 2))
 
-        while distance > self.dis_tresh:
+        while distance > dis_tresh:
 
             # get odom data
             position = self.position
@@ -231,7 +231,7 @@ class WayPointsTrack():
             current_y = position.y
             distance = sqrt(pow((goal_x - current_x), 2) +
                             pow((goal_y - current_y), 2))
-            if distance <= self.dis_tresh:
+            if distance <= dis_tresh:
                 break
 
             #triangle
@@ -245,7 +245,6 @@ class WayPointsTrack():
                 tempxy = goal_y - current_y
                 sxy = np.sign(tempxy)
                 theta = np.pi
-
             path_angle = theta - sxy*np.arccos(delxy/r)
 
             # angular velocity
@@ -262,14 +261,14 @@ class WayPointsTrack():
 
             # linear velocity
             x_speed = self.linear_speed * (distance-self.dis_tresh*0) * \
-                min(1, (self.ang_tresh1/abs(angle_diff))**1)  # **2
+                min(1, (self.ang_tresh1/abs(angle_diff))**2)  # **1
             move_cmd.linear.x = min(x_speed, self.linear_max_speed)
 
             # publish cmd
             self.cmd_vel.publish(move_cmd)
             self.rate.sleep()
 
-        self.stop()
+        # self.stop()
 
     def stop(self):
         t = 0
@@ -277,3 +276,32 @@ class WayPointsTrack():
             self.cmd_vel.publish(Twist())
             self.rate.sleep()
             t += 1
+
+    #----------------------check_topic--get_odom--shutdown--------------------------------------#
+
+    def check_topic(self):
+        self.topic_msg = None
+        rospy.loginfo(self.action_name + " WayPointsTrack, checking topic ...")
+        while self.topic_msg is None:
+            try:
+                self.topic_msg = rospy.wait_for_message(
+                    self.topic, self.topic_type, timeout=3.0)
+                rospy.logdebug(self.action_name +
+                               " WayPointsTrack, current topic is ready!")
+            except:
+                rospy.loginfo(self.action_name +
+                              " WayPointsTrack, current topic is not ready yet, retrying ...")
+        return self.topic_msg
+
+    def get_odom(self, odom):
+        self.position = odom.pose.pose.position
+        quaternion = odom.pose.pose.orientation
+        orientation = euler_from_quaternion(
+            [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
+        self.orientation = orientation[2]
+
+    def shutdown(self):
+        print(self.name_space + ": " + self.action_name +
+              " WayPointsTrack, shutting down.")
+        self.stop()
+

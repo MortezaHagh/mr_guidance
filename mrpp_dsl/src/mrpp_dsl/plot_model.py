@@ -24,7 +24,7 @@ def plot_model(model):
 
     # # Obstacles
     ax.plot(model.obst.x, model.obst.y, 'o',  markersize=5,
-                markeredgecolor='k', markerfacecolor='k')
+            markeredgecolor='k', markerfacecolor='k')
 
     # Walls
     ax.plot([model.map.x_min-0.5, model.map.x_min-0.5],

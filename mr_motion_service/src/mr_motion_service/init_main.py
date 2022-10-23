@@ -1,68 +1,66 @@
-#! /usr/bin/env python3
+#! /usr/bin/env python
 
 import rospy
 from copy import copy
+from gv_handle import MyGV
 import matplotlib.pyplot as plt
 from plot_model import plot_model
-from conversion.results_json import dict_to_json, obj_to_json
-from conversion.results_yaml import dict_to_yaml, json_to_yaml
 from create_mrdsl_model import CreateDstarLiteModel
 from init_robot_service_server import InitRobotService
-
-
-class MyGV(object):
-    def __init__(self, gv):
-        self.GV = gv
-        self.lock = False
+# from conversion.results_json import dict_to_json, obj_to_json
+# from conversion.results_yaml import dict_to_yaml, json_to_yaml
 
 
 # # Create Shared Model
 # dist_type: manhattan or euclidean
 # expand_method: random or heading
 setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-           'expand_method': 'heading', 'res_len': 5, 'pred_len': 100, 'edge_time': 6,
+           'expand_method': 'heading', 'res_len': 4, 'pred_len': 100, 'edge_time': 6,
            'map_id': 1, 'path_unit': 0.5}
 
 model = CreateDstarLiteModel(setting)
 model2 = copy(model)
 
-# model for parameter
+# # model for parameter
 GV = model.GV
 delattr(model, 'GV')
-delattr(model2, 'GV')
-delattr(model2, 'map')
-delattr(model2, 'obst')
-delattr(model2, 'nodes')
+# delattr(model2, 'GV')
+# delattr(model2, 'map')
+# delattr(model2, 'obst')
+# delattr(model2, 'nodes')
 
-# GV parameter and class
-rospy.set_param('GV', GV)
-gv_obj = MyGV(GV)
-
-# init ros node
+# # init ros node
 rospy.init_node("init")
-rate = rospy.Rate(1)
+rate = rospy.Rate(5)
 
-# init_robot service server
+# # GV parameter and class
+# rospy.set_param('GV', GV)
+gv_obj = MyGV(GV, model)
+
+
+# # init_robot service server
+print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
 rsrv = InitRobotService(model, gv_obj)
 
+
 while not rospy.is_shutdown():
+    gv_obj.pub_gv()
     rate.sleep()
 
-# # spin
-# rospy.spin()
 
+# ---------------------------------------------
 
+# # result
 print(rsrv.robots_id)
 print(rsrv.robot_count)
-print(rsrv.robots[0].pred_path)
+# print(rsrv.robots[0].pred_path)
 
-# print(gv_obj.lock)
+# ---------------------------------------------
 
-# plot
+# # plot
 # fig, ax = plot_model(model, rsrv.robots)
 # plot_solution(paths, ax)
 # plt.show()
-
 
 # ---------------------------------------------
 
