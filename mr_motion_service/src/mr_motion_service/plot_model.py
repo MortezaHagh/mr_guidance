@@ -9,18 +9,18 @@ def plot_model(model, robots):
     ax.axis([model.map.x_min-1, model.map.x_max+1,
             model.map.y_min-1, model.map.y_max+1])
 
-#     # robots start and target nodes
-#     colors = plt.cm.get_cmap('rainbow', 10)  # model.robot_count
-#     for i, robot in enumerate(robots):
-#         ax.plot(robot.xs, robot.ys, marker='s',
-#                 markeredgecolor=colors(i), markerfacecolor=colors(i))
-#         ax.plot(robot.xt, robot.yt, marker='p',
-#                 markeredgecolor=colors(i), markerfacecolor=colors(i))
-#         # text
-#         ax.text(robot.xs, robot.ys, str(i+1),
-#                 {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
-#         ax.text(robot.xt, robot.yt, str(i+1),
-#                 {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
+    # robots start and target nodes
+    colors = plt.cm.get_cmap('rainbow', len(robots))  # model.robot_count
+    for i, robot in enumerate(robots):
+        ax.plot(robot.xs, robot.ys, marker='s',
+                markeredgecolor=colors(i), markerfacecolor=colors(i))
+        ax.plot(robot.xt, robot.yt, marker='p',
+                markeredgecolor=colors(i), markerfacecolor=colors(i))
+        # text
+        ax.text(robot.xs, robot.ys, str(i+1),
+                {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
+        ax.text(robot.xt, robot.yt, str(i+1),
+                {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
 
     # # Obstacles
     for i in range(model.obst.count):

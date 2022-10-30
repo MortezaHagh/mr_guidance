@@ -56,6 +56,7 @@ class InitRobotService(object):
 
         # all robots
         self.robots = []
+        self.actions = []
         self.robots_id = []
         self.robot_count = 0
         self.up_vector_common = "/update_vector"
@@ -113,7 +114,7 @@ class InitRobotService(object):
 
         # motion_action action **************** ------------------------
         print(ns + ": Creating Initial Robot Action: " + ns + "/motion_action ...")
-        InitRobotAcion(self.model, self.gv, robot, self.uplist_obj)
+        self.actions.append(InitRobotAcion(self.model, self.gv, robot, self.uplist_obj))
 
         # service responce
         resp = InitRobotResponse()

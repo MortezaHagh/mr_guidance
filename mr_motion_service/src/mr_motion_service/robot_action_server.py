@@ -17,6 +17,11 @@ class InitRobotAcion(object):
 
     def __init__(self, model, gv, robot, ulist):
 
+        # preallocation
+        self.x = []
+        self.y = []
+        self.z = []
+
         # setting
         self.use_odom = True
 
@@ -51,6 +56,11 @@ class InitRobotAcion(object):
 
         print(self.name_s + ": Robot Action Server (" + self.action_name + ") is called.")
 
+        # preallocation
+        self.x = []
+        self.y = []
+        self.z = []
+
         # goal received
         self.robot.xt = goal.xt
         self.robot.yt = goal.yt
@@ -69,6 +79,8 @@ class InitRobotAcion(object):
         # motion planning   # --------------------------------------------------------------
         mp = MotionPlanning(self.model, self.gv, self.robot, self.ulist, self.action_params)
         success = mp.is_reached
+        self.x = mp.x
+        self.y = mp.y
 
         # result
         if success:

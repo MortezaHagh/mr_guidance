@@ -17,6 +17,11 @@ class WayPointsTrack():
 
     def __init__(self, init_params, pstart):
 
+        # preallocation
+        self.x = []
+        self.y = []
+        self.z = []
+        
         # flags
         self.last = False
         self.failure = False       # failure in motion planning
@@ -28,6 +33,7 @@ class WayPointsTrack():
         self.linear_speed = 1.0  # 1.0
         self.angular_speed = 1.5  # 1.0
         self.topic_type = Odometry
+        self.path_unit = init_params.path_unit
         self.dis_tresh = init_params.dis_tresh
         self.ang_tresh0 = init_params.ang_tresh0
         self.ang_tresh1 = init_params.ang_tresh1
@@ -111,7 +117,10 @@ class WayPointsTrack():
     #-------------------------------  move_2  ------------------------------------#
 
     def move_2(self, current, goal, next):
-            
+        
+        self.x.append(round(current.x/self.path_unit, 3))
+        self.y.append(round(current.y/self.path_unit, 3))
+        
         dis_tresh = self.dis_tresh
         if next!=-1:
             dis_tresh = dis_tresh*4

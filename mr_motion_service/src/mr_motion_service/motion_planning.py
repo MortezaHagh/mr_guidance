@@ -37,6 +37,11 @@ class PathData(object):
 class MotionPlanning(object):
     def __init__(self, model, gv, robot, up_list, action_params):
 
+        # preallocation
+        self.x = []
+        self.y = []
+        self.z = []
+        
         # attributes
         self.gv = gv
         self.model = model
@@ -115,6 +120,8 @@ class MotionPlanning(object):
                 # rospy.sleep(0.1)
         
         self.client.wait_for_result()
+        self.x = wp.x
+        self.y = wp.y
         print(self.ns, "exiting MotionPlanning ... ")
 
     # *********************  feedback_callback  &  add_path  **************************************** #

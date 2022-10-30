@@ -11,51 +11,50 @@ from init_robot_service_server import InitRobotService
 # from conversion.results_json import dict_to_json, obj_to_json
 # from conversion.results_yaml import dict_to_yaml, json_to_yaml
 
-# # Create Shared Model
-setting = Settings()
+class InitMain(object):
+    def __init__(self):
 
-model = CreateDstarLiteModel(setting)
-model2 = copy(model)
+        # # Create Shared Model
+        setting = Settings()
 
-# # model for parameter
-GV = model.GV
-delattr(model, 'GV')
-# delattr(model2, 'GV')
-# delattr(model2, 'map')
-# delattr(model2, 'obst')
-# delattr(model2, 'nodes')
+        model = CreateDstarLiteModel(setting)
+        model2 = copy(model)
+        self.model = model
 
-# # init ros node
-rospy.init_node("init")
-rate = rospy.Rate(5)
+        # # model for parameter
+        GV = model.GV
+        delattr(model, 'GV')
 
-# # GV parameter and class
-# rospy.set_param('GV', GV)
-gv_obj = GVHandler(GV, model)
+        # ros
+        rate = rospy.Rate(5)
+        rospy.on_shutdown(self.shutdown_hook)
 
+        # # GV parameter and class
+        gv_obj = GVHandler(GV, model)
 
-# # init_robot service server -----------
-print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
-rsrv = InitRobotService(model, gv_obj)
+        # # init_robot service server -----------
+        print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
+        self.rsrv = InitRobotService(model, gv_obj)
 
-while not rospy.is_shutdown():
-    gv_obj.pub_gv()
-    rate.sleep()
+        while not rospy.is_shutdown():
+            gv_obj.pub_gv()
+            rate.sleep()
 
 
-# -------------------- print ---------------------
+    def shutdown_hook(self):
+        
+        # print result
+        print(self.rsrv.robot_count)
 
-# # result
-# print(rsrv.robots_id)
-# print(rsrv.robot_count)
-# print(rsrv.robots[0].pred_path)
+        # plot
+        fig, ax = plot_model(self.model, self.rsrv.robots)
+        colors = plt.cm.get_cmap('rainbow', len(self.rsrv.actions))
+        for i, ac in enumerate(self.rsrv.actions):
+            ax.plot(ac.x, ac.y, color=colors(i))
 
-# --------------------- plot --------------------
+        plt.show()
 
-# # plot
-# fig, ax = plot_model(model, rsrv.robots)
-# plot_solution(paths, ax)
-# plt.show()
+
 
 # --------------------- json --------------------
 
@@ -75,3 +74,10 @@ while not rospy.is_shutdown():
 # # plotting
 # plot_model(model)
 # plt.show()
+
+
+if __name__ == "__main__":
+    
+    # init ros node
+    rospy.init_node("init")
+    init = InitMain()
