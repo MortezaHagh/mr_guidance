@@ -118,9 +118,6 @@ class WayPointsTrack():
 
     def move_2(self, current, goal, next):
         
-        self.x.append(round(current.x/self.path_unit, 3))
-        self.y.append(round(current.y/self.path_unit, 3))
-        
         dis_tresh = self.dis_tresh
         if next!=-1:
             dis_tresh = dis_tresh*4
@@ -145,6 +142,10 @@ class WayPointsTrack():
                         pow(goal_y - position.y, 2))
 
         while distance > dis_tresh:
+            
+            # save data
+            self.x.append(round(current.x/self.path_unit, 3))
+            self.y.append(round(current.y/self.path_unit, 3))
 
             # get odom data
             position = self.position
@@ -296,18 +297,15 @@ class WayPointsTrack():
             try:
                 self.topic_msg = rospy.wait_for_message(
                     self.topic, self.topic_type, timeout=3.0)
-                rospy.logdebug(self.action_name +
-                               " WayPointsTrack, current topic is ready!")
+                rospy.logdebug(self.action_name + " WayPointsTrack, current topic is ready!")
             except:
-                rospy.loginfo(self.action_name +
-                              " WayPointsTrack, current topic is not ready yet, retrying ...")
+                rospy.loginfo(self.action_name + " WayPointsTrack, current topic is not ready yet, retrying ...")
         return self.topic_msg
 
     def get_odom(self, odom):
         self.position = odom.pose.pose.position
         quaternion = odom.pose.pose.orientation
-        orientation = euler_from_quaternion(
-            [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
+        orientation = euler_from_quaternion([quaternion.x, quaternion.y, quaternion.z, quaternion.w])
         self.orientation = orientation[2]
 
     def shutdown(self):
