@@ -5,36 +5,35 @@ from create_model import CreateModel
 
 
 class CreateDstarLiteModel(CreateModel):
-    def __init__(self, setting={'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-                                'expand_method': 'heading', 'res_len': 4, 'pred_len': 1000, 'edge_time': 6, 'map_id': 4}):
-        map_id = setting['map_id']
+    def __init__(self, setting):
+        map_id = setting.map_id
         CreateModel.__init__(self, map_id)
 
         print('Create DstarLite Model from Base Model')
 
-        if setting['adj_type'] == '4adj':
+        if setting.adj_type == '4adj':
             ixy = [[1, 0], [0, 1], [0, -1], [-1, 0]]
             nAdj = 4
-        elif setting['adj_type'] == '8adj':
+        elif setting.adj_type == '8adj':
             ixy = [[1, 0], [0, 1], [0, -1], [-1, 0],
                    [1, 1], [-1, -1], [-1, 1], [1, -1]]
             nAdj = 8
 
-        if setting['dist_type'] == 'manhattan':
+        if setting.dist_type == 'manhattan':
             edge_len = 2
-        elif setting['dist_type'] == 'euclidean':
+        elif setting.dist_type == 'euclidean':
             edge_len = np.sqrt(2)
 
         self.robot_count = 0
         self.gv_srv_name = "/update_GV"
-        self.res_len = setting['res_len']
-        self.pred_len = setting['pred_len']
-        self.adj_type = setting['adj_type']
-        self.path_unit = setting['path_unit']
-        self.edge_time = setting['edge_time']
-        self.dist_type = setting['dist_type']
-        self.dist_type2 = setting['dist_type2']
-        self.expand_method = setting['expand_method']
+        self.res_len = setting.res_len
+        self.pred_len = setting.pred_len
+        self.adj_type = setting.adj_type
+        self.path_unit = setting.path_unit
+        self.edge_time = setting.edge_time
+        self.dist_type = setting.dist_type
+        self.dist_type2 = setting.dist_type2
+        self.expand_method = setting.expand_method
 
         # successors and predecessors, GV
         GV = [0 for i in range(self.nodes.count)]

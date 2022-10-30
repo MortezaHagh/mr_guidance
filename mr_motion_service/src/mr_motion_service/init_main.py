@@ -4,19 +4,15 @@ import rospy
 from copy import copy
 from gv_handle import MyGV
 import matplotlib.pyplot as plt
+from mr_settings import Settings 
 from plot_model import plot_model
 from create_mrdsl_model import CreateDstarLiteModel
 from init_robot_service_server import InitRobotService
 # from conversion.results_json import dict_to_json, obj_to_json
 # from conversion.results_yaml import dict_to_yaml, json_to_yaml
 
-
 # # Create Shared Model
-# dist_type: manhattan or euclidean
-# expand_method: random or heading
-setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-           'expand_method': 'heading', 'res_len': 4, 'pred_len': 100, 'edge_time': 6,
-           'map_id': 1, 'path_unit': 0.5}
+setting = Settings()
 
 model = CreateDstarLiteModel(setting)
 model2 = copy(model)
@@ -38,31 +34,30 @@ rate = rospy.Rate(5)
 gv_obj = MyGV(GV, model)
 
 
-# # init_robot service server
+# # init_robot service server -----------
 print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
 rsrv = InitRobotService(model, gv_obj)
-
 
 while not rospy.is_shutdown():
     gv_obj.pub_gv()
     rate.sleep()
 
 
-# ---------------------------------------------
+# -------------------- print ---------------------
 
 # # result
 print(rsrv.robots_id)
 print(rsrv.robot_count)
 # print(rsrv.robots[0].pred_path)
 
-# ---------------------------------------------
+# --------------------- plot --------------------
 
 # # plot
 # fig, ax = plot_model(model, rsrv.robots)
 # plot_solution(paths, ax)
 # plt.show()
 
-# ---------------------------------------------
+# --------------------- json --------------------
 
 # # to json
 # json_setting_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/json_setting'

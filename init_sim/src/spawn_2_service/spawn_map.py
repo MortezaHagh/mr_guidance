@@ -90,12 +90,12 @@ for i in range(obstacles['count']):
 
 
 # # # # ---------------- mr_motion_service --------------
-# call services
-rospy.wait_for_service("/init_robot_srv")
-initial_robots = rospy.ServiceProxy("/init_robot_srv", InitRobot)
+# # call services
+# rospy.wait_for_service("/init_robot_srv")
+# initial_robots = rospy.ServiceProxy("/init_robot_srv", InitRobot)
 
-for id in init_obj.id:
-    req = InitRobotRequest()
-    req.id = id
-    req.name = str(id)
-    initial_robots(req)
+# for id in init_obj.id:
+#     req = InitRobotRequest()
+#     req.id = id
+#     req.name = str(id)
+#     initial_robots(req)
