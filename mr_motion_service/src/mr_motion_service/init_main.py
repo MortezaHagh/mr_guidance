@@ -2,7 +2,7 @@
 
 import rospy
 from copy import copy
-from gv_handle import MyGV
+from gv_handle import GVHandler
 import matplotlib.pyplot as plt
 from mr_settings import Settings 
 from plot_model import plot_model
@@ -31,7 +31,7 @@ rate = rospy.Rate(5)
 
 # # GV parameter and class
 # rospy.set_param('GV', GV)
-gv_obj = MyGV(GV, model)
+gv_obj = GVHandler(GV, model)
 
 
 # # init_robot service server -----------
@@ -46,8 +46,8 @@ while not rospy.is_shutdown():
 # -------------------- print ---------------------
 
 # # result
-print(rsrv.robots_id)
-print(rsrv.robot_count)
+# print(rsrv.robots_id)
+# print(rsrv.robot_count)
 # print(rsrv.robots[0].pred_path)
 
 # --------------------- plot --------------------

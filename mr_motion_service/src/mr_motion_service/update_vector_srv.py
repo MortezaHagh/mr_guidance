@@ -21,8 +21,7 @@ class UpdateVectorSrv(object):
         self.srv_name = name
 
         # service server
-        self.service = rospy.Service(
-            self.srv_name, UpdateVector, self.service_callback)
+        self.service = rospy.Service(self.srv_name, UpdateVector, self.service_callback)
         print(ns + ": update vector Service Server (" + name + ") is created. ")
 
     # -----------------------------------  service_callback ----------------------------------- #

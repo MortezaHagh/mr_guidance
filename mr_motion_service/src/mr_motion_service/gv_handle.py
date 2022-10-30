@@ -3,7 +3,7 @@ import actionlib
 from geometry_msgs.msg import Point
 from nav_msgs.msg import OccupancyGrid 
 
-class MyGV(object):
+class GVHandler(object):
     def __init__(self, gv, model):
         self.GV = gv
         self.lock = False

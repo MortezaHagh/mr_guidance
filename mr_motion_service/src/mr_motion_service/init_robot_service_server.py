@@ -71,13 +71,11 @@ class InitRobotService(object):
         # GV update service server
         gv_srv_name = "/update_GV"
         print("Initializing GV Update Service Server ... ")
-        self.gv_update_srv = GVUpdateService(
-            gv_srv_name, self.up_vector_common)
+        self.gv_update_srv = GVUpdateService(gv_srv_name, self.up_vector_common)
 
         # init_robot_srv Service Server
         init_robot_srv_name = "/init_robot_srv"
-        self.robot_srv = rospy.Service(
-            init_robot_srv_name, InitRobot, self.robot_srv_callback)
+        self.robot_srv = rospy.Service(init_robot_srv_name, InitRobot, self.robot_srv_callback)
         print("Central Service Server (init_robot_srv) is created. ")
 
     # -------------------------------- robot_srv_callback -------------------------- #
@@ -97,8 +95,7 @@ class InitRobotService(object):
         heading = np.deg2rad(req.theta)
 
         self.uplist_obj.add2list(id)  # update list of robot
-        robot = Robot(self.model, xs, ys, id, name,
-                      heading, xt, yt)  # robot object
+        robot = Robot(self.model, xs, ys, id, name, heading, xt, yt)  # robot object
 
         # update robotic system data
         self.robot_count += 1
@@ -108,16 +105,14 @@ class InitRobotService(object):
 
         # create update_vector service for robot --------------------
         upvector_srv_name = ns + self.up_vector_common
-        print(ns + ": Initializing update vector service: (" +
-              upvector_srv_name + ") ... ")
+        print(ns + ": Initializing update vector service: (" + upvector_srv_name + ") ... ")
         UpdateVectorSrv(id, ns, upvector_srv_name, self.model, self.gv, robot)
 
         # add robot to GV update service
         self.gv_update_srv.add_robot(id, ns)
 
         # motion_action action **************** ------------------------
-        print(ns + ": Creating Initial Robot Action: " +
-              ns + "/motion_action ...")
+        print(ns + ": Creating Initial Robot Action: " + ns + "/motion_action ...")
         InitRobotAcion(self.model, self.gv, robot, self.uplist_obj)
 
         # service responce

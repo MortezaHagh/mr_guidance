@@ -41,18 +41,15 @@ class InitRobotAcion(object):
         self._result = InitaRobotResult()
         self._feedback = InitaRobotFeedback()
         self.action_name = action_params.action_name
-        self._as = actionlib.SimpleActionServer(
-            self.action_name, InitaRobotAction, self.goal_callback, False)
+        self._as = actionlib.SimpleActionServer(self.action_name, InitaRobotAction, self.goal_callback, False)
         self._as.start()
-        print(self.name_s +
-              ": Robot Action Server (" + self.action_name + ") has started.")
+        print(self.name_s + ": Robot Action Server (" + self.action_name + ") has started.")
 
     # **********************    Main call back    ****************************** #
 
     def goal_callback(self, goal):
 
-        print(self.name_s + ": Robot Action Server (" +
-              self.action_name + ") is called.")
+        print(self.name_s + ": Robot Action Server (" + self.action_name + ") is called.")
 
         # goal received
         self.robot.xt = goal.xt
@@ -90,17 +87,13 @@ class InitRobotAcion(object):
         rospy.loginfo(self.action_name + ", getting topic ...")
         while topic_msg is None:
             try:
-                topic_msg = rospy.wait_for_message(
-                    self.action_params.lis_topic, Odometry, timeout=3.0)
-                rospy.logdebug(self.action_name +
-                               ", current topic is ready.")
+                topic_msg = rospy.wait_for_message(self.action_params.lis_topic, Odometry, timeout=3.0)
+                rospy.logdebug(self.action_name + ", current topic is ready.")
             except:
-                rospy.loginfo(self.action_name +
-                              ", current topic is not ready yet, retrying ...")
+                rospy.loginfo(self.action_name + ", current topic is not ready yet, retrying ...")
         odom = topic_msg
         quaternion = odom.pose.pose.orientation
-        orientation = euler_from_quaternion(
-            [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
+        orientation = euler_from_quaternion([quaternion.x, quaternion.y, quaternion.z, quaternion.w])
         orientation = orientation[2]
         position = odom.pose.pose.position
         self.robot.xs = int(np.round(position.x/self.model.path_unit))
@@ -122,8 +115,7 @@ class InitRobotAcion(object):
         self.robot.G = np.inf*np.ones(self.model.nodes.count)
         self.robot.RHS = np.inf*np.ones(self.model.nodes.count)
         self.robot.RHS[self.robot.goal_node] = 0
-        self.robot.start = {
-            'node': self.robot.start_node, 'key': np.inf*np.ones(2)}
+        self.robot.start = {'node': self.robot.start_node, 'key': np.inf*np.ones(2)}
 
     def initialize(self):
         self.gv.GV[self.robot.start_node] = self.robot.id

@@ -6,18 +6,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 from model_inputs import ModelInputs
 
-
-class Map(object):
-    def __init__(self, inputs):
-        self.lim = inputs.lim
-        self.x_min = inputs.x_min
-        self.y_min = inputs.y_min
-        self.x_max = inputs.x_max
-        self.y_max = inputs.y_max
-        self.nx = self.x_max - self.x_min + 1
-        self.ny = self.y_max - self.y_min + 1
-
-
 class Robot(object):
     def __init__(self, map, xs, ys, xt, yt, heading, id, nodes_count):
 
@@ -48,6 +36,17 @@ class Robot(object):
         self.res_path = [self.start_node]  # reserved path for traverse
 
 
+class Map(object):
+    def __init__(self, inputs):
+        self.lim = inputs.lim
+        self.x_min = inputs.x_min
+        self.y_min = inputs.y_min
+        self.x_max = inputs.x_max
+        self.y_max = inputs.y_max
+        self.nx = self.x_max - self.x_min + 1
+        self.ny = self.y_max - self.y_min + 1
+
+        
 class Obstacles(object):
     def __init__(self, map, inputs):
         self.r = 0.25
@@ -81,9 +80,3 @@ class CreateModel(object):
         # Nodes
         self.nodes = Nodes(map)
 
-
-# if __name__ == '__main__':
-#     from mrpp_dsl.plot_model import plot_model
-#     model = CreateModel()
-#     plot_model(model)
-#     plt.show()

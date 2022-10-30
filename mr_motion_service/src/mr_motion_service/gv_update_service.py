@@ -20,8 +20,7 @@ class GVUpdateService(object):
         self.up_vector_common = up_vector_common
 
         # service server /update_GV
-        self.service = rospy.Service(
-            self.service_name, GVUpdate, self.service_callback)
+        self.service = rospy.Service(self.service_name, GVUpdate, self.service_callback)
         print("GV update Service Server (update_GV) is created. ")
 
     # ------------------------add_robot-------service_callback-------------------------------- #
@@ -30,8 +29,7 @@ class GVUpdateService(object):
         self.count += 1
         self.ids.append(id)
         rospy.wait_for_service(ns+self.up_vector_common)
-        self.clients[id] = rospy.ServiceProxy(
-            ns+self.up_vector_common, UpdateVector)
+        self.clients[id] = rospy.ServiceProxy(ns+self.up_vector_common, UpdateVector)
 
     def service_callback(self, req):
         print(self.service_name + " is called by /r" + str(req.id))

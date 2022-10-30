@@ -41,7 +41,7 @@ class MotionPlanning(object):
         self.gv = gv
         self.model = model
         self.robot = robot
-        self.up_list = up_list
+        self.up_list = up_list # to remove todo
         self.action_params = action_params
         self.ns = self.action_params.name_space
         self.goal_neighbors = self.model.predecessors[self.robot.goal_node]
@@ -70,8 +70,7 @@ class MotionPlanning(object):
         # update GV client
         self.up_gv_req = GVUpdateRequest()
         self.up_gv_req.id = self.robot.id
-        self.up_gv_client = rospy.ServiceProxy(
-            self.model.gv_srv_name, GVUpdate)
+        self.up_gv_client = rospy.ServiceProxy(self.model.gv_srv_name, GVUpdate)
 
         # waypoint track action object
         print(self.ns, ": Creating Action Server (" + self.wpt_ac_name + ") ... ")
@@ -126,8 +125,7 @@ class MotionPlanning(object):
 
         if feedback.node != -1:
             self.gv.GV[feedback.node] = 0
-            to_update = set(self.model.predecessors[feedback.node]) | {
-                feedback.node}
+            to_update = set(self.model.predecessors[feedback.node]) | {feedback.node}
             to_update = [int(t) for t in to_update]
             req = GVUpdateRequest()
             req.id = self.robot.id

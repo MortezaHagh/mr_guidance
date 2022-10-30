@@ -83,3 +83,13 @@ class CreateDstarLiteModel(CreateModel):
         self.predecessors = predecessors
         self.pred_cost = pred_cost
         self.GV = GV
+
+
+# if __name__ == '__main__':
+#     import matplotlib.pyplot as plt
+#     from plot_model import plot_model
+#     from mr_settings import Settings
+#     setting = Settings()
+#     model = CreateDstarLiteModel(setting)
+#     plot_model(model, [])
+#     plt.show()
