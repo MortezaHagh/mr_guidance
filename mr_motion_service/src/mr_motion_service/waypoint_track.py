@@ -144,8 +144,8 @@ class WayPointsTrack():
         while distance > dis_tresh:
             
             # save data
-            self.x.append(round(current.x/self.path_unit, 3))
-            self.y.append(round(current.y/self.path_unit, 3))
+            self.x.append(round(position.x/self.path_unit, 3))
+            self.y.append(round(position.y/self.path_unit, 3))
 
             # get odom data
             position = self.position
