@@ -1,5 +1,6 @@
 #! /usr/bin/env python
 
+import json
 import rospy
 from copy import copy
 from gv_handle import GVHandler
@@ -16,6 +17,7 @@ class InitMain(object):
 
         # # Create Shared Model
         setting = Settings()
+        self.paths = {}
 
         model = CreateDstarLiteModel(setting)
         model2 = copy(model)
@@ -32,13 +34,25 @@ class InitMain(object):
         # # GV parameter and class
         gv_obj = GVHandler(GV, model)
 
-        # # init_robot service server -----------
+        # # init_robot service server ---------------------------------
         print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
         self.rsrv = InitRobotService(model, gv_obj)
 
         while not rospy.is_shutdown():
             gv_obj.pub_gv()
             rate.sleep()
+    # ------------------------------------------------------------------
+
+    def data(self):
+        with open("/home/piotr/mori_ws/mdsl_paths.json", "w") as outfile:
+            json.dump(self.paths, outfile)
+
+    def plotting(self):
+        fig, ax = plot_model(self.model, self.rsrv.robots)
+        colors = plt.cm.get_cmap('rainbow', len(self.paths))
+        for k, v in self.paths.items():
+            ax.plot(v[0], v[1], color=colors(k))
+        plt.show()
 
 
     def shutdown_hook(self):
@@ -46,13 +60,17 @@ class InitMain(object):
         # print result
         print(self.rsrv.robot_count)
 
-        # plot
-        fig, ax = plot_model(self.model, self.rsrv.robots)
-        colors = plt.cm.get_cmap('rainbow', len(self.rsrv.actions))
+        # paths
         for i, ac in enumerate(self.rsrv.actions):
-            ax.plot(ac.x, ac.y, color=colors(i))
+            self.paths[i] = [ac.x, ac.y]
+        
+        self.data()
+        self.plotting()
 
-        plt.show()
+        print("------------------------------------")
+        print(" ----- shutting down from main -----")
+
+        
 
 
 
