@@ -37,13 +37,11 @@ class CreateDstarLiteModel(CreateModel):
 
         # successors and predecessors, GV
         GV = [0 for i in range(self.nodes.count)]
-        successors = [np.array([], dtype='int')
-                      for i in range(self.nodes.count)]
+        GVcolor = [0 for i in range(self.nodes.count)]
+        successors = [np.array([], dtype='int') for i in range(self.nodes.count)]
         succ_cost = [np.array([]) for i in range(self.nodes.count)]
-        predecessors = [np.array([], dtype='int')
-                        for i in range(self.nodes.count)]
-        pred_cost = [np.array([])
-                     for i in range(self.nodes.count)]
+        predecessors = [np.array([], dtype='int') for i in range(self.nodes.count)]
+        pred_cost = [np.array([]) for i in range(self.nodes.count)]
 
         for inode in range(self.nodes.count):
             if not inode in self.obst.nodes:
@@ -83,6 +81,7 @@ class CreateDstarLiteModel(CreateModel):
         self.predecessors = predecessors
         self.pred_cost = pred_cost
         self.GV = GV
+        self.GVcolor = GVcolor
 
 
 # if __name__ == '__main__':

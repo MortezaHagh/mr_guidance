@@ -234,13 +234,15 @@ class MotionPlanning(object):
         sly = self.model.nodes.y[self.robot.s_last]
         x = self.model.nodes.x[self.robot.start['node']]
         y = self.model.nodes.y[self.robot.start['node']]
-        self.robot.km = self.robot.km + \
-            distance(x, y, slx, sly, self.model.dist_type)
+        self.robot.km = self.robot.km + distance(x, y, slx, sly, self.model.dist_type)
         self.robot.s_last = self.robot.start['node']
 
         # update GV of new path
-        for node in nodes:
+        for ii, node in enumerate(nodes):
             self.gv.GV[node] = self.robot.id
+            self.model.GVcolor[node] = self.robot.id
+            if ii <self.model.res_len:
+                self.model.GVcolor[node] = self.robot.id + 0.5
 
         # update data
         self.update_data(nodes)
@@ -264,6 +266,7 @@ class MotionPlanning(object):
         for n in list(to_free):
             if self.gv.GV[n] == self.robot.id:
                 self.gv.GV[n] = 0
+                self.model.GVcolor[n] = 0
 
         # nodes to update for other robots
         update1 = list(to_free | to_occ)
