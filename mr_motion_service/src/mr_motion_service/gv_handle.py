@@ -34,6 +34,6 @@ class GVHandler(object):
             elif m==0:
                 self.map.data[i]=1
             else:
-                self.map.data[i] = (self.model.GVcolor[i]+1)*step
+                self.map.data[i] = int(round((self.model.GVcolor[i]+1)*step))
                 
         self.map_pub.publish(self.map)

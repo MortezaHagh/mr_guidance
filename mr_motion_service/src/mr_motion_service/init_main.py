@@ -44,7 +44,9 @@ class InitMain(object):
     # ------------------------------------------------------------------
 
     def data(self):
-        with open("/home/piotr/mori_ws/mdsl_paths.json", "w") as outfile:
+        dirp = "/home/morteza/catkin_ws/src/apf/results/mdsl_paths.json"
+        # dirp = "/home/piotr/mori_ws/mdsl_paths.json"
+        with open(dirp, "w") as outfile:
             json.dump(self.paths, outfile)
 
     def plotting(self):
