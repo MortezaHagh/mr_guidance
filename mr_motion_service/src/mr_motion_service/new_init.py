@@ -18,9 +18,6 @@ from call_init_services import call_init_service
 class InitMain(object):
     def __init__(self):
 
-        # # input
-        ids = [i for i in list(range(1,5))]
-
         # # result
         self.test = "T1"
         # self.pred = "/home/morteza/catkin_ws/src/apf/results/"
@@ -56,12 +53,12 @@ class InitMain(object):
         # --------------------------------------------------------------------------------
         # # tf
         # broadcasters
-        for i in ids:
+        for i in self.model.robots_i.ids:
             BroadCast(i)
         rate.sleep()
         
         # calling services
-        call_init_service(ids)
+        call_init_service(self.model.robots_i.ids)
         rate.sleep()
 
         # send goals

@@ -65,11 +65,11 @@ for rd in range(robots_count):
                  robots_initial[rd], reference_frame)
     rospy.sleep(0.2)
 
-# spawn obstacles
-# spawn_sdf_model sercice
-print("Waiting for gazebo spawn_sdf_model services for obstacles...")
-rospy.wait_for_service("gazebo/spawn_sdf_model")
-spawn_obst = rospy.ServiceProxy("gazebo/spawn_sdf_model", SpawnModel)
+# # spawn obstacles
+# # spawn_sdf_model sercice
+# print("Waiting for gazebo spawn_sdf_model services for obstacles...")
+# rospy.wait_for_service("gazebo/spawn_sdf_model")
+# spawn_obst = rospy.ServiceProxy("gazebo/spawn_sdf_model", SpawnModel)
 
 # # model file
 # with open(pkg_path+'/models/cylinder1/model2.sdf', 'r') as file2:
