@@ -17,9 +17,11 @@ class InitMain(object):
 
         # # result
         self.test = "T1"
-        self.dir_p = "/home/morteza/catkin_ws/src/apf/results/" + self.test + "/mdsl_paths.json"
-        self.dir_t = "/home/morteza/catkin_ws/src/apf/results/" + self.test + "/mdsl_times.json"
-        self.dir_f = "/home/morteza/catkin_ws/src/apf/results/" + self.test + "/mdsl_paths"
+        # self.pred = "/home/morteza/catkin_ws/src/apf/results/"
+        self.pred = "/home/piotr/mori_ws/src/mr_apf/results/"
+        self.dir_p = self.pred + self.test + "/mdsl_paths.json"
+        self.dir_t = self.pred + self.test + "/mdsl_times.json"
+        self.dir_f = self.pred + self.test + "/mdsl_paths"
 
         # # Create Shared Model
         setting = Settings()

@@ -78,7 +78,7 @@ class InitRobotAcion(object):
         self.robot.mission = True
 
         # start timer
-        self.time[0] = rospy.Time.now().to_sec()
+        self.time[0] = rospy.get_time()
 
         # motion planning   # --------------------------------------------------------------
         mp = MotionPlanning(self.model, self.gv, self.robot, self.ulist, self.action_params)
@@ -87,8 +87,8 @@ class InitRobotAcion(object):
         self.y = mp.y
 
         # time
-        self.time[1] = rospy.Time.now().to_sec()
-        self.time[2] = self.time[1] - self.time[0]
+        self.time[1] = rospy.get_time()
+        self.time[2] = round(self.time[1] - self.time[0], 2)
 
         # result
         if success:
