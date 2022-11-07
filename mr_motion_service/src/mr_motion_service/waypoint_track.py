@@ -77,6 +77,10 @@ class WayPointsTrack():
             if i < len(self.path)-1:
                 next=-1
 
+                self._feedback.node = self.path[i].node
+                self._feedback.plan_flag = False
+                self._as.publish_feedback(self._feedback)
+
                 if goal_node==self.path[i+1].node:
                     motion_flag = False
 
@@ -92,13 +96,14 @@ class WayPointsTrack():
                 else:
                     self.plan_flag = False
 
-                self._feedback.node = self.path[i].node
+                self._feedback.node = -1
                 self._feedback.plan_flag = self.plan_flag
                 self._as.publish_feedback(self._feedback)
                 i += 1
             else:
-                pass
+                self.stop()
             self.rate.sleep()
+            
 
         self.stop()
 
@@ -112,6 +117,20 @@ class WayPointsTrack():
     #------------------------------- add_path --------------------------------------#
 
     def add_path(self, new_path):
+        flag = False
+        sn = 0
+        for n in new_path[-1::-1]:
+            if n in self.path:
+                flag = True
+                sn = n
+                si = new_path.index(n)
+                break
+        
+        if flag:
+            ind = self.path.index(sn)
+            self.path = self.path[:ind]
+            new_path = new_path[si:]
+        
         self.path.extend(new_path)
 
     #-------------------------------  move_2  ------------------------------------#

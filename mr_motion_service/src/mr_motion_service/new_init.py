@@ -14,12 +14,13 @@ from init_robot_service_server import InitRobotService
 from send_goals import send_goal
 from broadcaster import BroadCast
 from call_init_services import call_init_service
+from spawn_map import Spawning
 
 class InitMain(object):
     def __init__(self):
 
         # # result
-        self.test = "T1"
+        self.test = "T1_2"
         # self.pred = "/home/morteza/catkin_ws/src/apf/results/"
         self.pred = "/home/piotr/mori_ws/src/mr_apf/results/"
         self.dir_p = self.pred + self.test + "/mdsl_paths.json"
@@ -34,6 +35,9 @@ class InitMain(object):
         model = CreateDstarLiteModel(setting)
         model2 = copy(model)
         self.model = model
+
+        # spawn
+        Spawning(model)
 
         # # model for parameter
         GV = model.GV

@@ -1,0 +1,54 @@
+#! /usr/bin/env python
+
+import tf
+import json
+import rospkg
+from geometry_msgs.msg import Pose, Point, Quaternion
+
+
+class Initialize(object):
+
+    def __init__(self, model, path_unit=0.5):
+
+        self.model = model
+
+        rospack = rospkg.RosPack()
+        self.pkg_path = rospack.get_path('init_sim')
+
+        self.obsts = {'x': [], 'y': '', 'count': 0}
+        self.path_unit = path_unit
+        self.robots_data = []
+        self.robots_count = 1
+        self.id = []
+        
+        # robots_initial
+        self.multi_json()
+
+    # -------------------------------------- multi_json  ------------------------------------- #
+
+    def multi_json(self):
+        # obstacles
+        x = [ox*self.path_unit for ox in self.model.obst.x]
+        y = [oy*self.path_unit for oy in self.model.obst.y]
+        self.obsts = {'x': x, 'y': y, 'count': self.model.obst.count}
+
+        # robots
+        robots_count = self.model.robots_i.robot_count
+        self.robots_count = robots_count
+        xx = [x*self.path_unit for x in self.model.robots_i.xs]
+        yy = [y*self.path_unit for y in self.model.robots_i.ys]
+        YY = [0 for t in self.model.robots_i.xs]
+        self.id = self.model.robots_i.ids
+        self.robots_initial = self.robots_initialize(robots_count, xx, yy, YY)
+
+    # -------------------------------------- robots_initialize  -------------------------------- #
+
+    def robots_initialize(self, robots_count, x, y, yaw):
+        robots_initial = [Pose() for n in range(robots_count)]
+        for rd in range(robots_count):
+            theta = tf.transformations.quaternion_from_euler(0, 0, yaw[rd])
+            robots_initial[rd].position = Point(x[rd], y[rd], 0)
+            orient = Quaternion(*theta)
+            robots_initial[rd].orientation = orient
+        return robots_initial
+
