@@ -49,7 +49,7 @@ rospy.wait_for_service("gazebo/spawn_urdf_model")
 spawn_robots_servie = rospy.ServiceProxy("gazebo/spawn_urdf_model", SpawnModel)
 
 # robot file
-with open(pkg_path+'/models/TB3_model.urdf', 'r') as file:
+with open(pkg_path+'/models/TB3_model_simple.urdf', 'r') as file:
     robot_file = file.read()
 
 # spawn robots

@@ -15,10 +15,17 @@ from init_robot_service_server import InitRobotService
 class InitMain(object):
     def __init__(self):
 
+        # # result
+        self.test = "T1"
+        self.dir_p = "/home/morteza/catkin_ws/src/apf/results/" + self.test + "/mdsl_paths.json"
+        self.dir_t = "/home/morteza/catkin_ws/src/apf/results/" + self.test + "/mdsl_times.json"
+        self.dir_f = "/home/morteza/catkin_ws/src/apf/results/" + self.test + "/mdsl_paths"
+
         # # Create Shared Model
         setting = Settings()
         self.paths = {}
-
+        self.times = {}
+        
         model = CreateDstarLiteModel(setting)
         model2 = copy(model)
         self.model = model
@@ -44,16 +51,17 @@ class InitMain(object):
     # ------------------------------------------------------------------
 
     def data(self):
-        dirp = "/home/morteza/catkin_ws/src/apf/results/mdsl_paths.json"
-        # dirp = "/home/piotr/mori_ws/mdsl_paths.json"
-        with open(dirp, "w") as outfile:
+        with open(self.dir_p, "w") as outfile:
             json.dump(self.paths, outfile)
+        with open(self.dir_t, "w") as outfile:
+            json.dump(self.times, outfile)
 
     def plotting(self):
         fig, ax = plot_model(self.model, self.rsrv.robots)
         colors = plt.cm.get_cmap('rainbow', len(self.paths))
         for k, v in self.paths.items():
             ax.plot(v[0], v[1], color=colors(k))
+        plt.savefig(self.dir_f, format="png")
         plt.show()
 
 
@@ -62,9 +70,10 @@ class InitMain(object):
         # print result
         print(self.rsrv.robot_count)
 
-        # paths
+        # paths and times
         for i, ac in enumerate(self.rsrv.actions):
             self.paths[i] = [ac.x, ac.y]
+            self.times[i] = ac.time
         
         self.data()
         self.plotting()

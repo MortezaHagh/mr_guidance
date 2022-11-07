@@ -21,6 +21,7 @@ class InitRobotAcion(object):
         self.x = []
         self.y = []
         self.z = []
+        self.time = [0, 0, 0]
 
         # setting
         self.use_odom = True
@@ -76,11 +77,18 @@ class InitRobotAcion(object):
         self.initialize()
         self.robot.mission = True
 
+        # start timer
+        self.time[0] = rospy.Time.now().to_sec()
+
         # motion planning   # --------------------------------------------------------------
         mp = MotionPlanning(self.model, self.gv, self.robot, self.ulist, self.action_params)
         success = mp.is_reached
         self.x = mp.x
         self.y = mp.y
+
+        # time
+        self.time[1] = rospy.Time.now().to_sec()
+        self.time[2] = self.time[1] - self.time[0]
 
         # result
         if success:
