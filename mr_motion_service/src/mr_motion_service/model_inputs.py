@@ -29,3 +29,11 @@ class ModelInputs():
 
         # robots
         self.robot_count = 0
+
+        # robots
+        self.ids = list(range(1,5))
+        self.heading = [0.0, 0.0, 0.0, 0.0]
+        self.xs = [1, 12, 10, 4]
+        self.ys = [3, 10, 1, 12]
+        self.xt = [10, 4, 4, 10]
+        self.yt = [10, 4, 10, 4]

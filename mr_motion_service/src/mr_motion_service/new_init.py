@@ -11,11 +11,15 @@ from create_mrdsl_model import CreateDstarLiteModel
 from init_robot_service_server import InitRobotService
 # from conversion.results_json import dict_to_json, obj_to_json
 # from conversion.results_yaml import dict_to_yaml, json_to_yaml
-
+from send_goals import send_goal
 from broadcaster import BroadCast
+from call_init_services import call_init_service
 
 class InitMain(object):
     def __init__(self):
+
+        # # input
+        ids = [i for i in list(range(1,5))]
 
         # # result
         self.test = "T1"
@@ -48,6 +52,20 @@ class InitMain(object):
         # # init_robot service server ---------------------------------
         print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
         self.rsrv = InitRobotService(model, gv_obj)
+        
+        # --------------------------------------------------------------------------------
+        # # tf
+        # broadcasters
+        for i in ids:
+            BroadCast(i)
+        rate.sleep()
+        
+        # calling services
+        call_init_service(ids)
+        rate.sleep()
+
+        # send goals
+        send_goal(self.model.robots_i)
 
         while not rospy.is_shutdown():
             gv_obj.pub_gv()
@@ -113,12 +131,5 @@ if __name__ == "__main__":
     
     # init ros node
     rospy.init_node("init")
-
-    # ids
-    ids = [1,2,3,4]
-
-    for i in ids:
-        BroadCast(i)
-    rospy.spin()
 
     init = InitMain()
