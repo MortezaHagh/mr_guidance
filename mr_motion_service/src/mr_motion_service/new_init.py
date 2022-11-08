@@ -32,6 +32,7 @@ class InitMain(object):
 
         # # Create Shared Model
         setting = Settings()
+        setting.map_id = 1
         setting.res_len = 4
         setting.pred_len = 100
         self.paths = {}
