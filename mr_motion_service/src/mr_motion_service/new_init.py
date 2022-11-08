@@ -2,6 +2,7 @@
 
 import json
 import rospy
+import rospkg
 from copy import copy
 from gv_handle import GVHandler
 import matplotlib.pyplot as plt
@@ -11,18 +12,20 @@ from create_mrdsl_model import CreateDstarLiteModel
 from init_robot_service_server import InitRobotService
 # from conversion.results_json import dict_to_json, obj_to_json
 # from conversion.results_yaml import dict_to_yaml, json_to_yaml
+from spawn_map import Spawning
 from send_goals import send_goal
 from broadcaster import BroadCast
 from call_init_services import call_init_service
-from spawn_map import Spawning
+
 
 class InitMain(object):
     def __init__(self):
 
         # # result
         self.test = "T1_2"
-        # self.pred = "/home/morteza/catkin_ws/src/apf/results/"
-        self.pred = "/home/piotr/mori_ws/src/mr_apf/results/"
+        rospack = rospkg.RosPack()
+        pkg_path = rospack.get_path('apf')
+        self.pred = pkg_path + "/results/"
         self.dir_p = self.pred + self.test + "/mdsl_paths.json"
         self.dir_t = self.pred + self.test + "/mdsl_times.json"
         self.dir_f = self.pred + self.test + "/mdsl_paths"
