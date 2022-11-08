@@ -61,10 +61,10 @@ class InitMain(object):
         
         # --------------------------------------------------------------------------------
         
-        # tf broadcasters
-        for i in self.model.robots_i.ids:
-            BroadCast(i)
-        rate.sleep()
+        # # tf broadcasters
+        # for i in self.model.robots_i.ids:
+        #     BroadCast(i)
+        # rate.sleep()
         
         # calling services
         call_init_service(self.model.robots_i.ids)
