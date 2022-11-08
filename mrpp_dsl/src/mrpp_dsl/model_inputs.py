@@ -12,6 +12,8 @@ class ModelInputs():
             self.map3()
         elif map_id == 4:
             self.map4()
+        elif map_id == 5:
+            self.map5()
 
     def map1(self):
 
@@ -113,6 +115,34 @@ class ModelInputs():
         self.yt = [6]
 
     def map4(self):
+
+        # area
+        lim = 13
+        self.lim = lim
+        self.x_min = 0
+        self.y_min = 0
+        self.x_max = lim
+        self.y_max = lim
+
+        # obstacles
+        xc1 = [3, 3, 5, 5, 7, 7, 9, 9, 11, 11]
+        yc1 = [3, 5, 3, 5, 3, 5, 3, 5, 3, 5]
+
+        xc2 = xc1*2
+        yc2 = yc1 + [y+6 for y in yc1]
+
+        self.x_obst = xc2
+        self.y_obst = yc2
+
+        # robots
+        self.robot_count = 4
+        self.heading = [0.0, 0.0, 0.0, 0.0]
+        self.xs = [1, 12, 10, 4]
+        self.ys = [3, 10, 1, 12]
+        self.xt = [10, 4, 4, 10]
+        self.yt = [10, 4, 10, 4]
+
+    def map5(self):
 
         # area
         lim = 13
