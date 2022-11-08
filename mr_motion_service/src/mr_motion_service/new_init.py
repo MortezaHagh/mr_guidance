@@ -32,6 +32,8 @@ class InitMain(object):
 
         # # Create Shared Model
         setting = Settings()
+        setting.res_len = 4
+        setting.pred_len = 100
         self.paths = {}
         self.times = {}
         
@@ -58,8 +60,8 @@ class InitMain(object):
         self.rsrv = InitRobotService(model, gv_obj)
         
         # --------------------------------------------------------------------------------
-        # # tf
-        # broadcasters
+        
+        # tf broadcasters
         for i in self.model.robots_i.ids:
             BroadCast(i)
         rate.sleep()

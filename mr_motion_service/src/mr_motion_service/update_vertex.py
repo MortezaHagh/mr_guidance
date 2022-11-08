@@ -22,8 +22,8 @@ def update_vertex(gv, robot, model, update_list):
                     robot.RHS[node] = np.inf
             else:
                 robot.RHS[node] = np.inf
-        else:
-            gv.GV[node] = 0
+        # else:
+        #     gv.GV[node] = 0
 
 
         open_nodes = [op.node for op in robot.open.list]

@@ -28,10 +28,13 @@ class PathData(object):
     def __init__(self):
         self.heading = []
         self.res_path = []
+        self.path = []
 
     def add_data(self):
         self.heading.append([])
         self.res_path.append([])
+        # if len(self.res_path)>1:
+        #     self.path = list(set(self.path)|set(self.res_path[-2]))
 
 
 class MotionPlanning(object):
@@ -181,8 +184,6 @@ class MotionPlanning(object):
             self.gv.GV[self.robot.start['node']] = self.robot.id
             self.model.GVcolor[self.robot.start['node']] = self.robot.id + 0.5
             self.update_data(nodes)
-
-            # wait
             self.pp_success = False
             return
 
@@ -195,6 +196,14 @@ class MotionPlanning(object):
             # candids for new start node
             succ = self.model.successors[sn]
             succ_ind = [i for i, n in enumerate(succ) if self.gv.GV[n] in [0, self.robot.id]]
+            # succ_ind = [i for i, n in enumerate(succ) if (self.gv.GV[n] in [0, self.robot.id] and n not in self.pd_obj.path)]
+            # if len(succ_ind)==0:
+            #     nodes = [self.robot.start['node']]
+            #     self.gv.GV[self.robot.start['node']] = self.robot.id
+            #     self.model.GVcolor[self.robot.start['node']] = self.robot.id + 0.5
+            #     self.update_data(nodes)
+            #     self.pp_success = False
+            #     return
             candids = succ[succ_ind]
 
             # next node
