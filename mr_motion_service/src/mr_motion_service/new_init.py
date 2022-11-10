@@ -12,9 +12,9 @@ from create_mrdsl_model import CreateDstarLiteModel
 from init_robot_service_server import InitRobotService
 # from conversion.results_json import dict_to_json, obj_to_json
 # from conversion.results_yaml import dict_to_yaml, json_to_yaml
+from results import Results
 from spawn_map import Spawning
 from  send_goals import SendGoal
-# from send_goals import send_goal /#todo
 from broadcaster import BroadCast
 from call_init_services import call_init_service
 
@@ -38,6 +38,7 @@ class InitMain(object):
         setting.pred_len = 100
         self.paths = {}
         self.times = {}
+        self.angles = {}
         
         model = CreateDstarLiteModel(setting)
         model2 = copy(model)
@@ -88,14 +89,13 @@ class InitMain(object):
         print(" -----------------------")
 
         # --------------------------------- results ---------------------
-        # print result
-        print(self.rsrv.robot_count)
-
         # paths and times
         for i, ac in enumerate(self.rsrv.actions):
             self.paths[i] = [ac.x, ac.y]
             self.times[i] = ac.time
+            self.angles[i] = ac.z
         
+        Results(self.paths, self.times, self.angles)
         self.data()
         self.plotting()
     # ------------------------------------------------------------------

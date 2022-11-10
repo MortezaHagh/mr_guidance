@@ -43,7 +43,7 @@ class MotionPlanning(object):
         # preallocation
         self.x = []
         self.y = []
-        self.z = []
+        self.z = 0
         
         # attributes
         self.gv = gv
@@ -125,6 +125,7 @@ class MotionPlanning(object):
         self.client.wait_for_result()
         self.x = wp.x
         self.y = wp.y
+        self.z = wp.z
         print(self.ns, "exiting MotionPlanning ... ")
 
     # *********************  feedback_callback  &  add_path  **************************************** #

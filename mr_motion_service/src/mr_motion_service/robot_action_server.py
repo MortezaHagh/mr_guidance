@@ -60,7 +60,7 @@ class InitRobotAcion(object):
         # preallocation
         self.x = []
         self.y = []
-        self.z = []
+        self.z = 0
 
         # goal received
         self.robot.xt = goal.xt
@@ -85,6 +85,7 @@ class InitRobotAcion(object):
         success = mp.is_reached
         self.x = mp.x
         self.y = mp.y
+        self.z = mp.z
 
         # time
         self.time[1] = rospy.get_time()
@@ -144,4 +145,4 @@ class InitRobotAcion(object):
 
     def shutdown(self):
         print(self.action_name + ', shutting down, from MoveAction')
-        rospy.sleep(1)
+        # rospy.sleep(1)

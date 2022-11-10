@@ -20,7 +20,7 @@ class WayPointsTrack():
         # preallocation
         self.x = []
         self.y = []
-        self.z = []
+        self.z = 0
         
         # flags
         self.last = False
@@ -85,8 +85,11 @@ class WayPointsTrack():
                     motion_flag = False
 
                 if i<len(self.path)-2:
-                    if abs(self.path[i].theta-self.path[i+2].theta)<0.2:
+                    dtheta = abs(self.path[i].theta-self.path[i+2].theta)
+                    if dtheta<0.2:
                         next = 1
+                    else:
+                        self.z = self.z + round(dtheta, 5)
                 
                 # move
                 self.move_2(self.path[i], self.path[i+1], next)
@@ -117,19 +120,21 @@ class WayPointsTrack():
     #------------------------------- add_path --------------------------------------#
 
     def add_path(self, new_path):
-        flag = False
-        sn = 0
-        for n in new_path[-1::-1]:
-            if n in self.path:
-                flag = True
-                sn = n
-                si = new_path.index(n)
-                break
+        # path_nodes = [n.node for n in self.path]
+        # new_path_nodes = [n.node for n in new_path]
+        # flag = False
+        # sn = 0
+        # for n in new_path_nodes[-1::-1]:
+        #     if n in path_nodes:
+        #         flag = True
+        #         sn = n
+        #         si = new_path_nodes.index(n)
+        #         break
         
-        if flag:
-            ind = self.path.index(sn)
-            self.path = self.path[:ind]
-            new_path = new_path[si:]
+        # if flag:
+        #     ind = path_nodes.index(sn)
+        #     self.path = self.path[:ind]
+        #     new_path = new_path[si:]
         
         self.path.extend(new_path)
 
@@ -328,7 +333,6 @@ class WayPointsTrack():
         self.orientation = orientation[2]
 
     def shutdown(self):
-        print(self.name_space + ": " + self.action_name +
-              " WayPointsTrack, shutting down.")
+        print(self.name_space + ": " + self.action_name + " WayPointsTrack, shutting down.")
         self.stop()
 

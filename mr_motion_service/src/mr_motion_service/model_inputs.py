@@ -1,4 +1,5 @@
-
+import rospkg
+from results_json import dict_to_json, obj_to_json
 
 class ModelInputs():
     def __init__(self, map_id=1):
@@ -37,3 +38,14 @@ class ModelInputs():
         self.ys = [3, 10, 1, 12]
         self.xt = [10, 4, 4, 10]
         self.yt = [10, 4, 10, 4]
+
+
+if __name__ == "__main__":
+    model = ModelInputs(1)
+    
+    rospack = rospkg.RosPack()
+    pkg_path = rospack.get_path('mr_motion_service')
+
+    # to json
+    json_model_name = pkg_path+ '/config/model_inputs'
+    json_model = obj_to_json(model, json_model_name)
