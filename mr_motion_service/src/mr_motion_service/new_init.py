@@ -13,7 +13,8 @@ from init_robot_service_server import InitRobotService
 # from conversion.results_json import dict_to_json, obj_to_json
 # from conversion.results_yaml import dict_to_yaml, json_to_yaml
 from spawn_map import Spawning
-from send_goals import send_goal
+from  send_goals import SendGoal
+# from send_goals import send_goal /#todo
 from broadcaster import BroadCast
 from call_init_services import call_init_service
 
@@ -56,11 +57,11 @@ class InitMain(object):
         # # GV parameter and class
         gv_obj = GVHandler(GV, model)
 
-        # # init_robot service server ---------------------------------
+        # # init_robot service server ------------------------------------------------------
         print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
         self.rsrv = InitRobotService(model, gv_obj)
         
-        # --------------------------------------------------------------------------------
+        # ------------------------- call_init_service - SendGoal - status---------
         
         # # tf broadcasters
         # for i in self.model.robots_i.ids:
@@ -72,11 +73,31 @@ class InitMain(object):
         rate.sleep()
 
         # send goals
-        send_goal(self.model.robots_i)
-
-        while not rospy.is_shutdown():
+        clients = SendGoal(self.model.robots_i)
+        
+        # status checking
+        status = [c.get_state() for c in clients.clients]
+        s_flags = [s<2 for s in status]
+        while (not rospy.is_shutdown()) and (any(s_flags)):
             gv_obj.pub_gv()
             rate.sleep()
+            status = [c.get_state() for c in clients.clients]
+            s_flags = [s<2 for s in status]
+        print(" -----------------------")
+        print("Mission Accomplished.")
+        print(" -----------------------")
+
+        # --------------------------------- results ---------------------
+        # print result
+        print(self.rsrv.robot_count)
+
+        # paths and times
+        for i, ac in enumerate(self.rsrv.actions):
+            self.paths[i] = [ac.x, ac.y]
+            self.times[i] = ac.time
+        
+        self.data()
+        self.plotting()
     # ------------------------------------------------------------------
 
     def data(self):
@@ -99,16 +120,16 @@ class InitMain(object):
         # print result
         print(self.rsrv.robot_count)
 
-        # paths and times
-        for i, ac in enumerate(self.rsrv.actions):
-            self.paths[i] = [ac.x, ac.y]
-            self.times[i] = ac.time
+        # # paths and times
+        # for i, ac in enumerate(self.rsrv.actions):
+        #     self.paths[i] = [ac.x, ac.y]
+        #     self.times[i] = ac.time
         
-        self.data()
-        self.plotting()
+        # self.data()
+        # self.plotting()
 
-        print("------------------------------------")
-        print(" ----- shutting down from main -----")
+        # print("------------------------------------")
+        # print(" ----- shutting down from main -----")
 
         
 
