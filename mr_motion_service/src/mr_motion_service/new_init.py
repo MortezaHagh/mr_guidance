@@ -23,8 +23,8 @@ class InitMain(object):
     def __init__(self):
 
         # # result
-        self.test_id = 1
-        self.test = "T" + str(self.test_id)+"_2"
+        self.test_id = 0
+        self.test = "T" + str(self.test_id) #+"_2"
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('apf')
         self.pred = pkg_path + "/results/"
@@ -34,7 +34,7 @@ class InitMain(object):
 
         # # Create Shared Model
         setting = Settings()
-        setting.map_id = 1
+        setting.map_id = -1
         setting.res_len = 4
         setting.pred_len = 100
         self.paths = {}

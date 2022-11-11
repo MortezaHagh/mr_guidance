@@ -120,21 +120,21 @@ class WayPointsTrack():
     #------------------------------- add_path --------------------------------------#
 
     def add_path(self, new_path):
-        # path_nodes = [n.node for n in self.path]
-        # new_path_nodes = [n.node for n in new_path]
-        # flag = False
-        # sn = 0
-        # for n in new_path_nodes[-1::-1]:
-        #     if n in path_nodes:
-        #         flag = True
-        #         sn = n
-        #         si = new_path_nodes.index(n)
-        #         break
+        path_nodes = [n.node for n in self.path]
+        new_path_nodes = [n.node for n in new_path]
+        flag = False
+        sn = 0
+        for n in new_path_nodes[-1::-1]:
+            if n in path_nodes:
+                flag = True
+                sn = n
+                si = new_path_nodes.index(n)
+                break
         
-        # if flag:
-        #     ind = path_nodes.index(sn)
-        #     self.path = self.path[:ind]
-        #     new_path = new_path[si:]
+        if flag:
+            ind = path_nodes.index(sn)
+            self.path = self.path[:ind]
+            new_path = new_path[si:]
         
         self.path.extend(new_path)
 
