@@ -23,7 +23,8 @@ class InitMain(object):
     def __init__(self):
 
         # # result
-        self.test = "T1_2"
+        self.test_id = 1
+        self.test = "T" + str(self.test_id)+"_2"
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('apf')
         self.pred = pkg_path + "/results/"
@@ -95,7 +96,7 @@ class InitMain(object):
             self.times[i] = ac.time
             self.angles[i] = ac.z
         
-        Results(self.paths, self.times, self.angles)
+        Results(self.paths, self.times, self.angles, setting.path_unit, self.test_id)
         self.data()
         self.plotting()
     # ------------------------------------------------------------------
