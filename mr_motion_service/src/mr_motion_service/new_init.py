@@ -112,7 +112,7 @@ class InitMain(object):
         colors = plt.cm.get_cmap('rainbow', len(self.paths))
         for k, v in self.paths.items():
             ax.plot(v[0], v[1], color=colors(k))
-        plt.savefig(self.dir_f+"png", format="png")
+        plt.savefig(self.dir_f+".png", format="png")
         plt.show()
 
 
