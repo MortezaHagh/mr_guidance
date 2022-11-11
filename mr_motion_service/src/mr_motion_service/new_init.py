@@ -23,7 +23,7 @@ class InitMain(object):
     def __init__(self):
 
         # # result
-        self.test_id = 7
+        self.test_id = 8
         self.test = "T" + str(self.test_id) #+"_2"
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('apf')
