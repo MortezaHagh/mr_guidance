@@ -133,9 +133,6 @@ class InitMain(object):
         # print(" ----- shutting down from main -----")
 
         
-
-
-
 # --------------------- json --------------------
 
 # # to json

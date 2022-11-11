@@ -98,13 +98,13 @@ class MotionPlanning(object):
                 self.adapted_dstarlite()
 
                 while not self.pp_success:
-                    print(self.ns, "adapted_dstarlite was not successful ! ----------------")
+                    # print(self.ns, "adapted_dstarlite was not successful ! ----------------")
                     self.adapted_dstarlite()
                     rospy.sleep(0.1)
 
-                print(self.ns, "new path by adapted_dstarlite, sending to wp_track ...")
+                # print(self.ns, "new path by adapted_dstarlite, sending to wp_track ...")
                 new_path = self.new_path()
-                print(self.ns, [(p.x, p.y) for p in new_path])
+                # print(self.ns, [(p.x, p.y) for p in new_path])
                 self.plan_flag = False
                 wp.add_path(new_path)
 
@@ -131,7 +131,7 @@ class MotionPlanning(object):
     # *********************  feedback_callback  &  add_path  **************************************** #
 
     def feedback_callback(self, feedback):
-        print(self.ns, "feedback")
+        # print(self.ns, "feedback")
         self.plan_flag = feedback.plan_flag
 
         if feedback.node != -1:

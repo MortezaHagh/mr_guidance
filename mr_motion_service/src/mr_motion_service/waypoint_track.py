@@ -17,6 +17,8 @@ class WayPointsTrack():
 
     def __init__(self, init_params, pstart):
 
+        self.ri = 0
+
         # preallocation
         self.x = []
         self.y = []
@@ -39,6 +41,7 @@ class WayPointsTrack():
         self.ang_tresh1 = init_params.ang_tresh1
         # self.ang_tresh2 = init_params.ang_tresh2
         self.name_space = init_params.name_space
+        self.linear_min_speed = 0
         self.linear_max_speed = init_params.linear_max_speed
         self.angular_max_speed = init_params.angular_max_speed
 
@@ -70,6 +73,7 @@ class WayPointsTrack():
 
     def goal_callback(self, goal):
         i = 0
+        self.ri = 0
         motion_flag = True
         goal_node = goal.goal
         while motion_flag:
@@ -103,6 +107,7 @@ class WayPointsTrack():
                 self._feedback.plan_flag = self.plan_flag
                 self._as.publish_feedback(self._feedback)
                 i += 1
+                self.ri +=1
             else:
                 self.stop()
             self.rate.sleep()
@@ -122,19 +127,29 @@ class WayPointsTrack():
     def add_path(self, new_path):
         path_nodes = [n.node for n in self.path]
         new_path_nodes = [n.node for n in new_path]
-        flag = False
-        sn = 0
-        for n in new_path_nodes[-1::-1]:
-            if n in path_nodes:
-                flag = True
-                sn = n
-                si = new_path_nodes.index(n)
-                break
         
-        if flag:
-            ind = path_nodes.index(sn)
-            self.path = self.path[:ind]
-            new_path = new_path[si:]
+        if len(path_nodes)>self.ri+2:
+            flag = False
+            sn = 0
+            for n in new_path_nodes[-1::-1]:
+                for p in path_nodes[self.ri+1:]:
+                    if n==p:
+                        print("*************", path_nodes)
+                        print(new_path_nodes)
+                        flag = True
+                        si = new_path_nodes.index(n)
+                        sp = path_nodes.index(n)
+                        break
+            
+            if flag:
+                temp = self.path[sp+1:]
+                self.path = self.path[:sp+1]
+                new_path = new_path[si+1:]
+
+                for n in temp:
+                    self._feedback.node = n.node
+                    self._feedback.plan_flag = False
+                    self._as.publish_feedback(self._feedback)
         
         self.path.extend(new_path)
 
@@ -200,16 +215,14 @@ class WayPointsTrack():
 
             angular_speed = self.angular_speed * angle_diff
             if angular_speed >= 0:
-                move_cmd.angular.z = min(
-                    angular_speed, self.angular_max_speed)
+                move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
             else:
-                move_cmd.angular.z = max(
-                    angular_speed, -self.angular_max_speed)
+                move_cmd.angular.z = max(angular_speed, -self.angular_max_speed)
 
             # linear velocity
-            x_speed = self.linear_speed * (distance-self.dis_tresh*0) * \
-                min(1, (self.ang_tresh1/abs(angle_diff))**2)  # **1
+            x_speed = self.linear_speed * (distance-self.dis_tresh*0) * min(1, (self.ang_tresh1/abs(angle_diff))**2)  # **1
             move_cmd.linear.x = min(x_speed, self.linear_max_speed)
+            # move_cmd.linear.x = max(x_speed, self.linear_min_speed)
 
             # publish cmd
             self.cmd_vel.publish(move_cmd)

@@ -32,7 +32,7 @@ class GVUpdateService(object):
         self.clients[id] = rospy.ServiceProxy(ns+self.up_vector_common, UpdateVector)
 
     def service_callback(self, req):
-        print(self.service_name + " is called by /r" + str(req.id))
+        # print(self.service_name + " is called by /r" + str(req.id))
 
         id = req.id
         nodes = req.nodes
