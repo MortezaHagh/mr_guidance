@@ -117,40 +117,7 @@ class InitMain(object):
 
 
     def shutdown_hook(self):
-        
-        # print result
         print(self.rsrv.robot_count)
-
-        # # paths and times
-        # for i, ac in enumerate(self.rsrv.actions):
-        #     self.paths[i] = [ac.x, ac.y]
-        #     self.times[i] = ac.time
-        
-        # self.data()
-        # self.plotting()
-
-        # print("------------------------------------")
-        # print(" ----- shutting down from main -----")
-
-        
-# --------------------- json --------------------
-
-# # to json
-# json_setting_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/json_setting'
-# json_setting = dict_to_json(setting, json_setting_name)
-# json_model_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/json_model'
-# json_model = obj_to_json(model2, json_model_name)
-
-# # to yaml
-# yaml_setting_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/yaml_setting'
-# yaml_setting = dict_to_yaml(setting, yaml_setting_name)
-# json_model_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/json_model.json'
-# yaml_model_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/yaml_model'
-# yaml_model = json_to_yaml(json_model_name, yaml_model_name)
-
-# # plotting
-# plot_model(model)
-# plt.show()
 
 
 if __name__ == "__main__":

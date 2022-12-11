@@ -1,6 +1,0 @@
-update_list
-
-when goal is changed:
-- algorithm g rhs ...
-- actions
-
