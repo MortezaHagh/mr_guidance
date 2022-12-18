@@ -1,0 +1,30 @@
+{
+  "total_time": 30.72, 
+  "total_len": 4.48, 
+  "total_angle": [
+    1.57, 
+    89.95
+  ], 
+  "times": [
+    30.72
+  ], 
+  "lens": [
+    4.48
+  ], 
+  "angles": [
+    1.57
+  ], 
+  "operation_time": 30.72
+}
+{
+  "total_heading": [
+    37.98, 
+    2176.09
+  ], 
+  "headings": [
+    37.98
+  ]
+}
+{
+  "robot_count": 1
+}
