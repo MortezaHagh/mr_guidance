@@ -1,28 +1,28 @@
 {
-  "total_time": 30.72, 
-  "total_len": 4.48, 
+  "total_time": 30.62, 
+  "total_len": 4.44, 
   "total_angle": [
     1.57, 
     89.95
   ], 
   "times": [
-    30.72
+    30.62
   ], 
   "lens": [
-    4.48
+    4.44
   ], 
   "angles": [
     1.57
   ], 
-  "operation_time": 30.72
+  "operation_time": 30.62
 }
 {
   "total_heading": [
-    37.98, 
-    2176.09
+    35.79, 
+    2050.62
   ], 
   "headings": [
-    37.98
+    35.79
   ]
 }
 {
