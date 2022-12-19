@@ -9,7 +9,8 @@
   <arg name="stype" default=""/> -->
 
   <include file="$(find init_sim)/launch/empty_world_complete.launch">
-    <arg name="world_name" value="$(find init_sim)/worlds/warehouse2.world"/> 
+    <arg name="world_name" value="$(find init_sim)/worlds/warehouse7.world"/> 
+    <!-- warehouse5 -->
     
     <arg name="paused" value="false"/>
     <arg name="use_sim_time" value="true"/>
