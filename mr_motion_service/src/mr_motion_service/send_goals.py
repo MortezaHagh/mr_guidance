@@ -21,6 +21,8 @@ class SendGoal:
             client.send_goal(goal)
             self.clients.append(client)
         rospy.sleep(0.4)
+    
+    def send
 
 
 if __name__ == "__main__":
