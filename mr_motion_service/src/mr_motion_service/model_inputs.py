@@ -382,7 +382,7 @@ class ModelInputs():
         self.xt = [10, 4, 4, 10]
         self.yt = [10, 4, 10, 4]
 
-    def map_now(self):
+    def warehouse_1(self):
         # area
         lim = 13
         self.lim = lim
@@ -416,6 +416,41 @@ class ModelInputs():
         self.ys = [1]
         self.xt = [1]
         self.yt = [10]
+
+    def map_now(self):
+        # area
+        lim = 13
+        self.lim = lim
+        self.x_min = 0
+        self.y_min = 0
+        self.x_max = 42
+        self.y_max = 18
+
+        # obstacles
+        xc1 = [3, 4, 5, 6, 7, 8]
+        yc1 = [2 for i in xc1] + [3 for i in xc1]
+        xc1 = xc1*2
+
+        xc2 = xc1 + [x+8 for x in xc1] + [x+16 for x in xc1] + [x+24 for x in xc1] + [x+32 for x in xc1]
+        yc2 = yc1*5
+
+        xc3 = xc2*3
+        yc3 =  [y+4 for y in yc2] + [y+8 for y in yc2] + [y+12 for y in yc2]
+
+        self.x_obst = xc2 + xc3
+        self.y_obst = yc2 + yc3
+
+        # robots
+        self.robot_count = 0
+
+        # robots
+        robot_count = 4
+        self.ids = list(range(1,robot_count+1))
+        self.heading = [0.0]
+        self.xs = []
+        self.ys = []
+        self.xt = []
+        self.yt = []
 
 
 
