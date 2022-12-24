@@ -134,8 +134,6 @@ class WayPointsTrack():
             for n in new_path_nodes[-1::-1]:
                 for p in path_nodes[self.ri+1:]:
                     if n==p:
-                        print("*************", path_nodes)
-                        print(new_path_nodes)
                         flag = True
                         si = new_path_nodes.index(n)
                         sp = path_nodes.index(n)

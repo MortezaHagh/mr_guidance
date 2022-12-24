@@ -22,6 +22,9 @@ class InitRobotAcion(object):
         self.y = []
         self.z = []
         self.time = [0, 0, 0]
+        self.time1 = []
+        self.time2 = []
+        self.task_count = 0
 
         # setting
         self.use_odom = True
@@ -55,11 +58,7 @@ class InitRobotAcion(object):
     def goal_callback(self, goal):
 
         print(self.name_s + ": Robot Action Server (" + self.action_name + ") is called.")
-
-        # preallocation
-        self.x = []
-        self.y = []
-        self.z = 0
+        self.task_count +=1
 
         # goal received
         self.robot.xt = goal.xt
@@ -78,17 +77,21 @@ class InitRobotAcion(object):
 
         # start timer
         self.time[0] = rospy.get_time()
+        self.time1.append(rospy.get_time())
 
         # motion planning   # --------------------------------------------------------------
         mp = MotionPlanning(self.model, self.gv, self.robot, self.action_params)
         success = mp.is_reached
-        self.x = mp.x
-        self.y = mp.y
-        self.z = mp.z
+        self.x.append(mp.x) 
+        self.y.append(mp.y) 
+        self.z.append([mp.z]) 
+
+        del mp
 
         # time
         self.time[1] = rospy.get_time()
         self.time[2] = round(self.time[1] - self.time[0], 2)
+        self.time2.append(rospy.get_time())
 
         # result
         if success:

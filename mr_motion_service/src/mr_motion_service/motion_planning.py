@@ -87,8 +87,7 @@ class MotionPlanning(object):
         self.client = actionlib.SimpleActionClient(self.wpt_ac_name, WPTrackAction)
         self.client.wait_for_server()
         self.client.send_goal(goal, feedback_cb=self.feedback_callback)
-        rospy.sleep(4)
-
+        rospy.sleep(2)
         #  #------------------------------- while ----------------------------------------- # #
         flag = True
         while flag:
@@ -110,7 +109,7 @@ class MotionPlanning(object):
             # status in motion planning
             if wp.failure:
                 self.is_reached = False
-                print(self.ns, "wp.failure !!!")
+                # print(self.ns, "wp.failure !!!")
                 break
             elif self.is_reached:
                 wp.last = True

@@ -11,6 +11,7 @@ class SendGoal:
     def __init__(self, robots):
         ids = robots.ids
         self.clients = []
+        self.ids = []
         for id in ids:
             goal = InitaRobotGoal()
             goal.xt = robots.xt[id-1]
@@ -20,10 +21,15 @@ class SendGoal:
             client.wait_for_server()
             client.send_goal(goal)
             self.clients.append(client)
+            self.ids.append(id)
         rospy.sleep(0.4)
     
-    def send_new_goal(self):
-        pass
+    def send_new_goal(self, i, x, y):
+        goal = InitaRobotGoal()
+        goal.xt = x
+        goal.yt = y
+        self.clients[i].wait_for_server()
+        self.clients[i].send_goal(goal)
 
 
 if __name__ == "__main__":
