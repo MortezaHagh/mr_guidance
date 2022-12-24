@@ -38,7 +38,7 @@ class PathData(object):
 
 
 class MotionPlanning(object):
-    def __init__(self, model, gv, robot, up_list, action_params):
+    def __init__(self, model, gv, robot, action_params):
 
         # preallocation
         self.x = []
@@ -49,7 +49,6 @@ class MotionPlanning(object):
         self.gv = gv
         self.model = model
         self.robot = robot
-        self.up_list = up_list # to remove todo
         self.action_params = action_params
         self.ns = self.action_params.name_space
         self.goal_neighbors = self.model.predecessors[self.robot.goal_node]

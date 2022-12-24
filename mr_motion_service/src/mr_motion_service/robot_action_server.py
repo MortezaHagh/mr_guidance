@@ -15,7 +15,7 @@ from mr_motion_service.msg import InitaRobotAction, InitaRobotResult, InitaRobot
 
 class InitRobotAcion(object):
 
-    def __init__(self, model, gv, robot, ulist):
+    def __init__(self, model, gv, robot):
 
         # preallocation
         self.x = []
@@ -32,7 +32,6 @@ class InitRobotAcion(object):
         # shared data
         self.gv = gv
         self.model = model
-        self.ulist = ulist
 
         # parameters
         self.name_s = '/r' + str(robot.id)
@@ -81,7 +80,7 @@ class InitRobotAcion(object):
         self.time[0] = rospy.get_time()
 
         # motion planning   # --------------------------------------------------------------
-        mp = MotionPlanning(self.model, self.gv, self.robot, self.ulist, self.action_params)
+        mp = MotionPlanning(self.model, self.gv, self.robot, self.action_params)
         success = mp.is_reached
         self.x = mp.x
         self.y = mp.y

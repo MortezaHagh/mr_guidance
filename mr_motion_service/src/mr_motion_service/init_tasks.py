@@ -36,7 +36,7 @@ class InitMain(object):
         setting = Settings()
         setting.map_id = -1
         setting.res_len = 4
-        setting.pred_len = 100
+        setting.pred_len = 10
         self.paths = {}
         self.times = {}
         self.angles = {}
@@ -68,11 +68,6 @@ class InitMain(object):
         
         # ------------------------- call_init_service - SendGoal - status---------
         
-        # # # tf broadcasters
-        # # for i in self.model.robots_i.ids:
-        # #     BroadCast(i)
-        # # rate.sleep()
-        
         # calling services
         call_init_service(self.model.robots_i.ids)
         rate.sleep()
@@ -80,28 +75,28 @@ class InitMain(object):
         # send goals
         clients = SendGoal(self.model.robots_i)
         
-        # # status checking
-        # status = [c.get_state() for c in clients.clients]
-        # s_flags = [s<2 for s in status]
-        # while (not rospy.is_shutdown()) and (any(s_flags)):
-        #     gv_obj.pub_gv()
-        #     rate.sleep()
-        #     status = [c.get_state() for c in clients.clients]
-        #     s_flags = [s<2 for s in status]
-        # print(" -----------------------")
-        # print("Mission Accomplished.")
-        # print(" -----------------------")
+        # status checking
+        status = [c.get_state() for c in clients.clients]
+        s_flags = [s<2 for s in status]
+        while (not rospy.is_shutdown()) and (any(s_flags)):
+            gv_obj.pub_gv()
+            rate.sleep()
+            status = [c.get_state() for c in clients.clients]
+            s_flags = [s<2 for s in status]
+        print(" -----------------------")
+        print("Mission Accomplished.")
+        print(" -----------------------")
 
-        # # --------------------------------- results ---------------------
-        # # paths and times
-        # for i, ac in enumerate(self.rsrv.actions):
-        #     self.paths[i] = [ac.x, ac.y]
-        #     self.times[i] = ac.time
-        #     self.angles[i] = ac.z
+        # --------------------------------- results ---------------------
+        # paths and times
+        for i, ac in enumerate(self.rsrv.actions):
+            self.paths[i] = [ac.x, ac.y]
+            self.times[i] = ac.time
+            self.angles[i] = ac.z
         
-        # Results(self.paths, self.times, self.angles, setting.path_unit, self.test_id)
-        # self.data()
-        # self.plotting()
+        Results(self.paths, self.times, self.angles, setting.path_unit, self.test_id)
+        self.data()
+        self.plotting()
     # ------------------------------------------------------------------
 
     def load_tasks(self):

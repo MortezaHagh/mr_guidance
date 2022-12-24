@@ -69,10 +69,8 @@ class CreateDstarLiteModel(CreateModel):
                             else:
                                 cost = 1
 
-                            succ_cost[inode] = np.append(
-                                succ_cost[inode], cost)
-                            pred_cost[new_node] = np.append(
-                                pred_cost[new_node], cost)
+                            succ_cost[inode] = np.append(succ_cost[inode], cost)
+                            pred_cost[new_node] = np.append(pred_cost[new_node], cost)
             else:
                 GV[inode] = -1
 

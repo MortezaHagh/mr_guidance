@@ -10,14 +10,6 @@ from robot_action_server import InitRobotAcion
 from mr_motion_service.srv import InitRobot, InitRobotResponse
 
 
-class UpdateList(object):
-    def __init__(self):
-        self.ulist = {}
-
-    def add2list(self, id):
-        self.ulist[id] = []
-
-
 class Robot(object):
     def __init__(self, model, xs=0, ys=0, id=0, name="r", heading=0, xt=0, yt=0, goal_node=0, start_node=0):
         self.id = id
@@ -64,10 +56,6 @@ class InitRobotService(object):
         # shared data
         self.gv = gv_obj
         self.model = model
-        self.uplist_obj = UpdateList()  # update list
-
-        # update list for environment change
-        self.uplist_obj.add2list(-1)
 
         # GV update service server
         gv_srv_name = "/update_GV"
@@ -95,7 +83,6 @@ class InitRobotService(object):
         ns = "/r"+str(id)
         heading = np.deg2rad(req.theta)
 
-        self.uplist_obj.add2list(id)  # update list of robot
         robot = Robot(self.model, xs, ys, id, name, heading, xt, yt)  # robot object
 
         # update robotic system data
@@ -114,7 +101,7 @@ class InitRobotService(object):
 
         # motion_action action **************** ------------------------
         print(ns + ": Creating Initial Robot Action: " + ns + "/motion_action ...")
-        self.actions.append(InitRobotAcion(self.model, self.gv, robot, self.uplist_obj))
+        self.actions.append(InitRobotAcion(self.model, self.gv, robot))
 
         # service responce
         resp = InitRobotResponse()
