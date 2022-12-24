@@ -65,8 +65,9 @@ class InitRobotAcion(object):
         self.robot.yt = goal.yt
 
         # get robots initial odom - start state
-        if self.use_odom:
-            self.get_odom()
+        # if self.use_odom:
+        self.get_odom()
+        print("get odom", self.robot.xs, self.robot.ys, "---------------")
 
         # create robot
         self.update_robot()
@@ -122,6 +123,7 @@ class InitRobotAcion(object):
         self.robot.xs = int(np.round(position.x/self.model.path_unit))
         self.robot.ys = int(np.round(position.y/self.model.path_unit))
         self.robot.heading = round(orientation, 2)
+        del topic_msg
 
     def update_robot(self):
         self.robot.start_node = (self.robot.ys - self.model.map.y_min)*(self.model.map.nx) + \

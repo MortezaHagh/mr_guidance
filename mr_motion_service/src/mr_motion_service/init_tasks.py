@@ -86,6 +86,8 @@ class InitMain(object):
                     print("i ",i)
                     xx = self.tasks['x'][self.task_it]
                     yy = self.tasks['y'][self.task_it]
+                    c.cancel_all_goals()
+                    rospy.sleep(1)
                     clients.send_new_goal(i, xx, yy)
                     self.task_it +=1
             gv_obj.pub_gv()

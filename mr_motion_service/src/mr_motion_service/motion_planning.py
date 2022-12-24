@@ -90,26 +90,34 @@ class MotionPlanning(object):
         rospy.sleep(2)
         #  #------------------------------- while ----------------------------------------- # #
         flag = True
+        self.plan_flag = True
+        # start node
+        self.robot = robot
+        pstart = Path()
+        pstart.x = self.robot.xs*self.model.path_unit
+        pstart.y = self.robot.ys*self.model.path_unit
+        pstart.node = self.robot.start_node
+        pstart.theta = self.robot.heading
         while flag:
 
             if self.plan_flag and not self.pp_complete:
                 self.adapted_dstarlite()
 
                 while not self.pp_success:
-                    # print(self.ns, "adapted_dstarlite was not successful ! ----------------")
+                    print(self.ns, "adapted_dstarlite was not successful ! ----------------")
                     self.adapted_dstarlite()
                     rospy.sleep(0.1)
 
-                # print(self.ns, "new path by adapted_dstarlite, sending to wp_track ...")
+                print(self.ns, "new path by adapted_dstarlite, sending to wp_track ...")
                 new_path = self.new_path()
-                # print(self.ns, [(p.x, p.y) for p in new_path])
+                print(self.ns, [(p.x, p.y) for p in new_path])
                 self.plan_flag = False
                 wp.add_path(new_path)
 
             # status in motion planning
             if wp.failure:
                 self.is_reached = False
-                # print(self.ns, "wp.failure !!!")
+                print(self.ns, "wp.failure !!!")
                 break
             elif self.is_reached:
                 wp.last = True
@@ -125,11 +133,12 @@ class MotionPlanning(object):
         self.y = wp.y
         self.z = wp.z
         print(self.ns, "exiting MotionPlanning ... ")
+        self.client.cancel_all_goals()
+        del wp
 
     # *********************  feedback_callback  &  add_path  **************************************** #
 
     def feedback_callback(self, feedback):
-        # print(self.ns, "feedback")
         self.plan_flag = feedback.plan_flag
 
         if feedback.node != -1:
