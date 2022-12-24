@@ -96,7 +96,14 @@ class WayPointsTrack():
                         self.z = self.z + round(dtheta, 5)
                 
                 # move
-                self.move_2(self.path[i], self.path[i+1], next)
+                move_res = self.move_2(self.path[i], self.path[i+1], next)
+                if move_res==-1:
+                    continue
+                    # self._as.set_aborted()
+                    # return
+                # while move_res==-1:
+                #     move_res = self.move_2(self.path[i], self.path[i+1], next)
+                #     print("repetition ----------")
                 
                 if i == len(self.path)-3 and motion_flag:
                     self.plan_flag = True
@@ -164,7 +171,7 @@ class WayPointsTrack():
 
         goal_x0, goal_y0 = goal.x, goal.y
         goal_x, goal_y = goal_x0, goal_y0
-        dx = round(goal.x - current.x, 1)
+        dx = round(goal.x - current.x,1)
         dy = round(goal.y - current.y, 1)
         if dy == 0:
             goal_x = goal_x0+ahead*np.sign(dx)
@@ -207,6 +214,13 @@ class WayPointsTrack():
                 theta = np.pi
             path_angle = theta - sxy*np.arccos(delxy/r)
 
+            if np.isnan(path_angle):
+                print(self.name_space, "%%%%%%%%%%%%%%%%%%%%", self.ri)
+                print("x", goal.x, current.x, current_x)
+                print("y", goal.y, current.y, current_y)
+                self.stop()
+                return -1
+
             # angular velocity
             angle_diff = path_angle-orientation
             angle_diff = np.arctan2(np.sin(angle_diff), np.cos(angle_diff))
@@ -225,7 +239,7 @@ class WayPointsTrack():
             # publish cmd
             self.cmd_vel.publish(move_cmd)
             self.rate.sleep()
-
+        return 0
         # self.stop()
             
     def heading(self, theta, ang_tresh):
@@ -326,16 +340,15 @@ class WayPointsTrack():
     #----------------------check_topic--get_odom--shutdown--------------------------------------#
 
     def check_topic(self):
-        self.topic_msg = None
+        topic_msg = None
         rospy.loginfo(self.action_name + " WayPointsTrack, checking topic ...")
-        while self.topic_msg is None:
+        while topic_msg is None:
             try:
-                self.topic_msg = rospy.wait_for_message(
-                    self.topic, self.topic_type, timeout=3.0)
+                topic_msg = rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
                 rospy.logdebug(self.action_name + " WayPointsTrack, current topic is ready!")
             except:
                 rospy.loginfo(self.action_name + " WayPointsTrack, current topic is not ready yet, retrying ...")
-        return self.topic_msg
+        topic_msg = None
 
     def get_odom(self, odom):
         self.position = odom.pose.pose.position
