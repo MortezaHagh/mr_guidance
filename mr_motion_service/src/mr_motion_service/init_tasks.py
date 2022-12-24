@@ -39,7 +39,10 @@ class InitMain(object):
         setting.pred_len = 10
         self.paths = {}
         self.times = {}
+        self.times1 = {}
+        self.times2 = {}
         self.angles = {}
+        self.task_counts = []
         
         model = CreateDstarLiteModel(setting)
         model2 = copy(model)
@@ -75,6 +78,19 @@ class InitMain(object):
         # send goals
         clients = SendGoal(self.model.robots_i)
         
+        # status checking and assign new goal
+        while (not rospy.is_shutdown() and self.task_it<10):
+            for i, c in enumerate(clients.clients):
+                if c.get_state()>=2:
+                    print("==================================")
+                    print("i ",i)
+                    xx = self.tasks['x'][self.task_it]
+                    yy = self.tasks['y'][self.task_it]
+                    clients.send_new_goal(i, xx, yy)
+                    self.task_it +=1
+            gv_obj.pub_gv()
+            rate.sleep()
+
         # status checking
         status = [c.get_state() for c in clients.clients]
         s_flags = [s<2 for s in status]
@@ -90,11 +106,22 @@ class InitMain(object):
         # --------------------------------- results ---------------------
         # paths and times
         for i, ac in enumerate(self.rsrv.actions):
-            self.paths[i] = [ac.x, ac.y]
+            self.task_counts.append(ac.task_count)
+            print("----------", ac.task_count)
+            xr = [item for sublist in ac.x for item in sublist]
+            yr = [item for sublist in ac.y for item in sublist]
+            zr = [item for sublist in ac.z for item in sublist]
+            self.paths[i] = [xr, yr]
             self.times[i] = ac.time
-            self.angles[i] = ac.z
+            self.times1[i] = ac.time1
+            self.times2[i] = ac.time2
+            self.angles[i] = zr
+            print("zr", zr)
         
-        Results(self.paths, self.times, self.angles, setting.path_unit, self.test_id)
+        try:
+            Results(self.paths, self.times, self.times1, self.times2, self.angles, setting.path_unit, self.test_id)
+        except:
+            print("exception")
         self.data()
         self.plotting()
     # ------------------------------------------------------------------
@@ -130,7 +157,8 @@ class InitMain(object):
 
 
     def shutdown_hook(self):
-        print(self.rsrv.robot_count)
+        # print(self.rsrv.robot_count)
+        pass
 
 
 if __name__ == "__main__":
