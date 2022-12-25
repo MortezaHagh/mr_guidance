@@ -102,9 +102,9 @@ class WayPointsTrack():
                 j=1
                 next=-1
 
-                self._feedback.node = self.path[i].node
-                self._feedback.plan_flag = False
-                self._as.publish_feedback(self._feedback)
+                # self._feedback.node = self.path[i].node
+                # self._feedback.plan_flag = False
+                # self._as.publish_feedback(self._feedback)
 
                 if goal_node==self.path[i+1].node:
                     j=2
@@ -123,6 +123,10 @@ class WayPointsTrack():
                 # if move_res==-1:
                 #     self._as.set_aborted()
                 #     return
+
+                self._feedback.node = self.path[i].node
+                self._feedback.plan_flag = False
+                self._as.publish_feedback(self._feedback)
                 
                 if i == len(self.path)-3 and motion_flag:
                     j=4

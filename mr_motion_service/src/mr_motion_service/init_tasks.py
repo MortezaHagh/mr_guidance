@@ -138,7 +138,7 @@ class InitMain(object):
     def load_tasks(self):
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('mr_motion_service')
-        save_path = pkg_path + '/config/' + 'tasks.json'
+        save_path = pkg_path + '/config/' + 'tasks2.json'
         with open(save_path, "r") as outfile:
             self.tasks = json.load(outfile)
         
