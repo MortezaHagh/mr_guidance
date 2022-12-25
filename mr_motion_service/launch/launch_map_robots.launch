@@ -14,7 +14,7 @@
     
     <arg name="paused" value="false"/>
     <arg name="use_sim_time" value="true"/>
-    <arg name="gui" value="true"/>
+    <arg name="gui" value="false"/>
     <arg name="recording" value="false"/>
     <arg name="debug" value="false"/>
   </include>
@@ -40,6 +40,12 @@
   <node pkg="tf" type="static_transform_publisher" name="link12_broadcaster" args="0 0 0 0 0 0 1 odom r12/odom 100" />
   <node pkg="tf" type="static_transform_publisher" name="link13_broadcaster" args="0 0 0 0 0 0 1 odom r13/odom 100" />
   <node pkg="tf" type="static_transform_publisher" name="link14_broadcaster" args="0 0 0 0 0 0 1 odom r14/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link15_broadcaster" args="0 0 0 0 0 0 1 odom r15/odom 100" />
+  <!-- <node pkg="tf" type="static_transform_publisher" name="link16_broadcaster" args="0 0 0 0 0 0 1 odom r16/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link17_broadcaster" args="0 0 0 0 0 0 1 odom r17/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link18_broadcaster" args="0 0 0 0 0 0 1 odom r18/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link19_broadcaster" args="0 0 0 0 0 0 1 odom r19/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link20_broadcaster" args="0 0 0 0 0 0 1 odom r20/odom 100" /> -->
 
   <!-- Load RVIZ -->
   <!-- /home/morteza/catkin_ws/src/roboware_1/rviz/config1.rviz -->

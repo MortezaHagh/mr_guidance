@@ -105,13 +105,13 @@ class MotionPlanning(object):
                 self.adapted_dstarlite()
 
                 while not self.pp_success:
-                    print(self.ns, "adapted_dstarlite was not successful ! ----------------")
+                    # print(self.ns, "adapted_dstarlite was not successful ! ----------------")
                     self.adapted_dstarlite()
                     rospy.sleep(0.1)
 
-                print(self.ns, "new path by adapted_dstarlite, sending to wp_track ...")
+                # print(self.ns, "new path by adapted_dstarlite, sending to wp_track ...")
                 new_path = self.new_path()
-                print(self.ns, [(p.x, p.y) for p in new_path])
+                # print(self.ns, [(p.x, p.y) for p in new_path])
                 self.plan_flag = False
                 wp.add_path(new_path)
 
@@ -136,7 +136,7 @@ class MotionPlanning(object):
         print(self.ns, "exiting MotionPlanning ... ")
         self.client.cancel_all_goals()
         try:
-            wp._as.__del__()
+            del wp._as
             del wp
         except:
             print("33333333333")

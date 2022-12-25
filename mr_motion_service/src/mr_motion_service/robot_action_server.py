@@ -87,7 +87,7 @@ class InitRobotAcion(object):
         self.y.append(mp.y) 
         self.z.append([mp.z]) 
 
-        # del mp
+        del mp
 
         # time
         self.time[1] = rospy.get_time()

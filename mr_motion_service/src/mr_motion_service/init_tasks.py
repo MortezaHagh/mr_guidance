@@ -78,7 +78,7 @@ class InitMain(object):
         clients = SendGoal(self.model.robots_i)
         
         # status checking and assign new goal
-        while (not rospy.is_shutdown() and self.task_it<100):
+        while (not rospy.is_shutdown() and self.task_it<30):
             for i, c in enumerate(clients.clients):
                 if c.get_state()>=2:
                     print("==================================")
