@@ -11,13 +11,15 @@ from geometry_msgs.msg import Twist
 from math import sqrt, pow, pi, atan2
 from tf.transformations import euler_from_quaternion
 from mr_motion_service.msg import WPTrackAction, WPTrackResult, WPTrackFeedback
-
+from mr_motion_service.msg import ppath
+from geometry_msgs.msg import Point
 
 class WayPointsTrack():
 
-    def __init__(self, init_params, pstart):
+    def __init__(self, init_params):
 
         self.ri = 0
+        self.ids = []
 
         # preallocation
         self.x = []
@@ -31,7 +33,7 @@ class WayPointsTrack():
 
         # parameters
         self.goal_node = 0
-        self.path = [pstart]
+        self.path = []
         self.linear_speed = 1.0  # 1.0
         self.angular_speed = 1.5  # 1.0
         self.topic_type = Odometry
@@ -55,12 +57,15 @@ class WayPointsTrack():
 
         # /cmd_vel puplisher
         self.cmd_vel = rospy.Publisher(init_params.cmd_topic, Twist, queue_size=5)
+        self.pxyz = rospy.Publisher(self.name_space+"/xyz", Point, queue_size=5)
 
         # listener
         self.topic = init_params.lis_topic
         self.check_topic()
         rospy.Subscriber(self.topic, self.topic_type, self.get_odom)
         rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
+        rospy.Subscriber(self.name_space+"/data", ppath, self.callback)
+
 
         # action
         self._result = WPTrackResult()
@@ -69,12 +74,22 @@ class WayPointsTrack():
         self._as.start()
         print(self.name_space + ": Action Server " + self.action_name + " is running. ")
 
+    def set_start(self, pstart, counter):
+        self.path = [pstart]
+        self.ids = []
         #-------------------------  goal_callback  ---------------------------------------------------#
 
     def goal_callback(self, goal):
         self.x = []
         self.y = []
         self.z = 0
+        # flags
+        self.last = False
+        self.failure = False       # failure in motion planning
+        self.plan_flag = True      # triggers planning for remaining path
+        
+        rospy.wait_for_message(self.name_space+"data", ppath)
+
         i = 0
         self.ri = 0
         motion_flag = True
@@ -101,15 +116,8 @@ class WayPointsTrack():
                 # move
                 move_res = self.move_2(self.path[i], self.path[i+1], next)
                 if move_res==-1:
-                    # continue
-                    try:
-                        self._as.set_aborted()
-                    except:
-                        print("2222222222")
+                    self._as.set_aborted()
                     return
-                # while move_res==-1:
-                #     move_res = self.move_2(self.path[i], self.path[i+1], next)
-                #     print("repetition ----------")
                 
                 if i == len(self.path)-3 and motion_flag:
                     self.plan_flag = True
@@ -134,10 +142,7 @@ class WayPointsTrack():
         if success:
             self._result.result = True
             rospy.loginfo('%s: WPT Succeeded' % self.action_name)
-            try:
-                self._as.set_succeeded(self._result)
-            except:
-                print("111111111")
+            self._as.set_succeeded(self._result)
 
     #------------------------------- add_path --------------------------------------#
 
@@ -198,8 +203,15 @@ class WayPointsTrack():
         while distance > dis_tresh:
             
             # save data
-            self.x.append(round(position.x/self.path_unit, 3))
-            self.y.append(round(position.y/self.path_unit, 3))
+            tempx = round(position.x/self.path_unit, 3)
+            tempy = round(position.y/self.path_unit, 3)
+            self.x.append(tempx)
+            self.y.append(tempy)
+            tempP = Point()
+            tempP.x = tempx
+            tempP.y = tempy
+            tempP.z = self.z
+            self.publish_once(tempP)
 
             # get odom data
             position = self.position
@@ -367,3 +379,21 @@ class WayPointsTrack():
         print(self.name_space + ": " + self.action_name + " WayPointsTrack, shutting down.")
         self.stop()
 
+
+    def callback(self, msg):
+        new_path = msg.path
+        if msg.id in self.ids:
+            pass
+        else:
+            self.add_path(new_path)
+            self.ids.append(msg.id)
+
+    def publish_once(self, data): 
+
+        while True: 
+            connections = self.pxyz.get_num_connections() 
+            if connections > 0: 
+                self.pxyz.publish(data) 
+                break 
+            else: 
+                self.rate.sleep() 

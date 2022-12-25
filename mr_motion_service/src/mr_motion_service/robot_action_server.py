@@ -11,11 +11,14 @@ from mr_utils import TopNode, Open
 from motion_planning import MotionPlanning
 from tf.transformations import euler_from_quaternion
 from mr_motion_service.msg import InitaRobotAction, InitaRobotResult, InitaRobotFeedback
-
+from waypoint_track import WayPointsTrack
+from mr_motion_service.msg import ppath, ppoint
 
 class InitRobotAcion(object):
 
     def __init__(self, model, gv, robot):
+
+        self.counter = 0
 
         # preallocation
         self.x = []
@@ -42,6 +45,11 @@ class InitRobotAcion(object):
         action_params.set_name_space(self.name_s)
         self.action_params = action_params
 
+        # waypoint track action object
+        self.wpt_ac_name = self.name_s + '/wp_track'
+        print(self.name_s, ": Creating Action Server (" + self.wpt_ac_name + ") ... ")
+        self.wp = WayPointsTrack(self.action_params)
+
         # shutdown hook
         rospy.on_shutdown(self.shutdown)
 
@@ -67,7 +75,6 @@ class InitRobotAcion(object):
         # get robots initial odom - start state
         # if self.use_odom:
         self.get_odom()
-        print("get odom", self.robot.xs, self.robot.ys, "---------------")
 
         # create robot
         self.update_robot()
@@ -79,6 +86,15 @@ class InitRobotAcion(object):
         # start timer
         self.time[0] = rospy.get_time()
         self.time1.append(rospy.get_time())
+
+        p1 = ppoint()
+        p1.x = self.robot.xs*self.model.path_unit
+        p1.y = self.robot.ys*self.model.path_unit
+        p1.theta = self.robot.heading
+        p1.node = self.robot.start_node
+        self.wp.set_start(p1, self.counter)
+        self.counter +=1
+    
 
         # motion planning   # --------------------------------------------------------------
         mp = MotionPlanning(self.model, self.gv, self.robot, self.action_params)
