@@ -159,23 +159,24 @@ class InitMain(object):
 
 
     def shutdown_hook(self):
+        pass
         # paths and times
-        for i, ac in enumerate(self.rsrv.actions):
-            self.task_counts.append(ac.task_count)
-            print("----------", ac.task_count)
-            # xr = [item for sublist in ac.x for item in sublist]
-            # yr = [item for sublist in ac.y for item in sublist]
-            # zr = [item for sublist in ac.z for item in sublist]
-            self.paths[i] = [ac.x, ac.y]
-            self.times[i] = ac.time
-            self.times1[i] = ac.time1
-            self.times2[i] = ac.time2
-            self.angles[i] = ac.z
-            # print("zr", zr)
-        self.time0 = {"time": ac.time,"time1": ac.time1, "time2": ac.time2}
+        # for i, ac in enumerate(self.rsrv.actions):
+        #     self.task_counts.append(ac.task_count)
+        #     print("----------", ac.task_count)
+        #     # xr = [item for sublist in ac.x for item in sublist]
+        #     # yr = [item for sublist in ac.y for item in sublist]
+        #     # zr = [item for sublist in ac.z for item in sublist]
+        #     self.paths[i] = [ac.x, ac.y]
+        #     self.times[i] = ac.time
+        #     self.times1[i] = ac.time1
+        #     self.times2[i] = ac.time2
+        #     self.angles[i] = ac.z
+        #     # print("zr", zr)
+        # self.time0 = {"time": ac.time,"time1": ac.time1, "time2": ac.time2}
         
-        self.data()
-        self.plotting()
+        # self.data()
+        # self.plotting()
 
 
 if __name__ == "__main__":

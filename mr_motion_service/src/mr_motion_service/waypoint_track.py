@@ -382,11 +382,11 @@ class WayPointsTrack():
 
     def callback(self, msg):
         new_path = msg.path
-        if msg.id in self.ids:
-            pass
-        else:
-            self.add_path(new_path)
-            self.ids.append(msg.id)
+        # if msg.id in self.ids:
+        #     pass
+        # else:
+        self.add_path(new_path)
+        self.ids.append(msg.id)
 
     def publish_once(self, data): 
 
