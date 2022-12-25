@@ -51,7 +51,7 @@ class WayPointsTrack():
         self.rate = rospy.Rate(10)
 
         # shutdown hook
-        rospy.on_shutdown(self.shutdown)
+        # rospy.on_shutdown(self.shutdown)
 
         # /cmd_vel puplisher
         self.cmd_vel = rospy.Publisher(init_params.cmd_topic, Twist, queue_size=5)
@@ -72,6 +72,9 @@ class WayPointsTrack():
         #-------------------------  goal_callback  ---------------------------------------------------#
 
     def goal_callback(self, goal):
+        self.x = []
+        self.y = []
+        self.z = 0
         i = 0
         self.ri = 0
         motion_flag = True
@@ -98,9 +101,12 @@ class WayPointsTrack():
                 # move
                 move_res = self.move_2(self.path[i], self.path[i+1], next)
                 if move_res==-1:
-                    continue
-                    # self._as.set_aborted()
-                    # return
+                    # continue
+                    try:
+                        self._as.set_aborted()
+                    except:
+                        print("2222222222")
+                    return
                 # while move_res==-1:
                 #     move_res = self.move_2(self.path[i], self.path[i+1], next)
                 #     print("repetition ----------")
@@ -121,13 +127,17 @@ class WayPointsTrack():
             
 
         self.stop()
+        self.path=[]
 
         # result
         success = True
         if success:
             self._result.result = True
             rospy.loginfo('%s: WPT Succeeded' % self.action_name)
-            self._as.set_succeeded(self._result)
+            try:
+                self._as.set_succeeded(self._result)
+            except:
+                print("111111111")
 
     #------------------------------- add_path --------------------------------------#
 
@@ -216,9 +226,6 @@ class WayPointsTrack():
 
             if np.isnan(path_angle):
                 print(self.name_space, "%%%%%%%%%%%%%%%%%%%%", self.ri)
-                print("x", goal.x, current.x, current_x)
-                print("y", goal.y, current.y, current_y)
-                self.stop()
                 return -1
 
             # angular velocity

@@ -18,7 +18,6 @@ from  send_goals import SendGoal
 from broadcaster import BroadCast
 from call_init_services import call_init_service
 
-
 class InitMain(object):
     def __init__(self):
 
@@ -79,14 +78,14 @@ class InitMain(object):
         clients = SendGoal(self.model.robots_i)
         
         # status checking and assign new goal
-        while (not rospy.is_shutdown() and self.task_it<10):
+        while (not rospy.is_shutdown() and self.task_it<100):
             for i, c in enumerate(clients.clients):
                 if c.get_state()>=2:
                     print("==================================")
                     print("i ",i)
                     xx = self.tasks['x'][self.task_it]
                     yy = self.tasks['y'][self.task_it]
-                    c.cancel_all_goals()
+                    # c.cancel_all_goals()
                     rospy.sleep(1)
                     clients.send_new_goal(i, xx, yy)
                     self.task_it +=1
@@ -118,7 +117,8 @@ class InitMain(object):
             self.times1[i] = ac.time1
             self.times2[i] = ac.time2
             self.angles[i] = zr
-            print("zr", zr)
+            # print("zr", zr)
+        self.time0 = {"time": ac.time,"time1": ac.time1, "time2": ac.time2}
         
         try:
             Results(self.paths, self.times, self.times1, self.times2, self.angles, setting.path_unit, self.test_id)
@@ -147,7 +147,7 @@ class InitMain(object):
         with open(self.dir_p, "w") as outfile:
             json.dump(self.paths, outfile)
         with open(self.dir_t, "w") as outfile:
-            json.dump(self.times, outfile)
+            json.dump(self.time0, outfile)
 
     def plotting(self):
         fig, ax = plot_model(self.model, self.rsrv.robots)

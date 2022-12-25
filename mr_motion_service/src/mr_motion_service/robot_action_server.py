@@ -87,22 +87,25 @@ class InitRobotAcion(object):
         self.y.append(mp.y) 
         self.z.append([mp.z]) 
 
-        del mp
+        # del mp
 
         # time
         self.time[1] = rospy.get_time()
         self.time[2] = round(self.time[1] - self.time[0], 2)
         self.time2.append(rospy.get_time())
 
-        # result
-        if success:
-            self._result.goal_node = self.robot.goal_node
-            self._result.start_node = self.robot.start_node
-            rospy.loginfo('%s: Succeeded' % self.action_name)
-            self._as.set_succeeded(self._result)
-        else:
-            rospy.loginfo('%s: Failed' % self.action_name)
-            self._as.set_aborted(self._result)
+        try:
+            # result
+            if success:
+                self._result.goal_node = self.robot.goal_node
+                self._result.start_node = self.robot.start_node
+                rospy.loginfo('%s: Succeeded' % self.action_name)
+                self._as.set_succeeded(self._result)
+            else:
+                rospy.loginfo('%s: Failed' % self.action_name)
+                self._as.set_aborted(self._result)
+        except:
+            print("4444444444")
 
     # ************************************************************************** #
 

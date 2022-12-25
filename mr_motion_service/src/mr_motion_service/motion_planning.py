@@ -98,6 +98,7 @@ class MotionPlanning(object):
         pstart.y = self.robot.ys*self.model.path_unit
         pstart.node = self.robot.start_node
         pstart.theta = self.robot.heading
+        wp.path = [pstart]
         while flag:
 
             if self.plan_flag and not self.pp_complete:
@@ -126,7 +127,7 @@ class MotionPlanning(object):
             else:
                 pass
                 # print(self.ns, "-")
-                # rospy.sleep(0.1)
+            rospy.sleep(0.1)
         
         self.client.wait_for_result()
         self.x = wp.x
@@ -134,7 +135,11 @@ class MotionPlanning(object):
         self.z = wp.z
         print(self.ns, "exiting MotionPlanning ... ")
         self.client.cancel_all_goals()
-        del wp
+        try:
+            wp._as.__del__()
+            del wp
+        except:
+            print("33333333333")
 
     # *********************  feedback_callback  &  add_path  **************************************** #
 
