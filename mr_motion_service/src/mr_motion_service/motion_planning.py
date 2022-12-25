@@ -15,6 +15,7 @@ from mr_motion_service.srv import GVUpdate, GVUpdateRequest
 from mr_motion_service.msg import WPTrackAction, WPTrackGoal
 from mr_motion_service.msg import ppath, ppoint
 from geometry_msgs.msg import Point
+import random
 
 class Path(object):
     def __init__(self):
@@ -43,7 +44,7 @@ class MotionPlanning(object):
         self.rate = rospy.Rate(10)
 
         # preallocation
-        self.id = 1
+        self.id = random.randint(1, 100)
         self.x = []
         self.y = []
         self.z = 0
@@ -95,7 +96,7 @@ class MotionPlanning(object):
         rospy.sleep(2)
 
         self.ppub = rospy.Publisher(self.ns+"/data", ppath, queue_size=2)
-        rospy.Subscriber(self.ns+"/xyz", Point, self.xyz_callback)
+        # rospy.Subscriber(self.ns+"/xyz", Point, self.xyz_callback)
 
         #  #------------------------------- while ----------------------------------------- # #
         flag = True
@@ -328,7 +329,7 @@ class MotionPlanning(object):
             connections = self.ppub.get_num_connections() 
             if connections > 0: 
                 self.ppub.publish(data) 
-                rospy.loginfo("Published") 
+                # rospy.loginfo("Published") 
                 break 
             else: 
                 self.rate.sleep()  

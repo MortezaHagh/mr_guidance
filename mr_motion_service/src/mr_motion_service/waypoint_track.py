@@ -88,7 +88,7 @@ class WayPointsTrack():
         self.failure = False       # failure in motion planning
         self.plan_flag = True      # triggers planning for remaining path
         
-        rospy.wait_for_message(self.name_space+"data", ppath)
+        rospy.wait_for_message(self.name_space+"/data", ppath)
 
         i = 0
         self.ri = 0
@@ -238,7 +238,7 @@ class WayPointsTrack():
 
             if np.isnan(path_angle):
                 print(self.name_space, "%%%%%%%%%%%%%%%%%%%%", self.ri)
-                return -1
+                # return -1
 
             # angular velocity
             angle_diff = path_angle-orientation

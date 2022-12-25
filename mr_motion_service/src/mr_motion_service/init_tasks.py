@@ -22,7 +22,7 @@ class InitMain(object):
     def __init__(self):
 
         # # result
-        self.test_id = 21 #r14
+        self.test_id = 22 #r14
         self.test = "T" + str(self.test_id) #+"_2"
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('apf')
@@ -78,11 +78,11 @@ class InitMain(object):
         clients = SendGoal(self.model.robots_i)
         
         # status checking and assign new goal
-        while (not rospy.is_shutdown() and self.task_it<3):
+        while (not rospy.is_shutdown() and self.task_it<20):
             for i, c in enumerate(clients.clients):
                 if c.get_state()>=2:
                     print("==================================")
-                    print("i ",i)
+                    print("i ",i, self.task_it)
                     xx = self.tasks['x'][self.task_it]
                     yy = self.tasks['y'][self.task_it]
                     # c.cancel_all_goals()
@@ -109,14 +109,14 @@ class InitMain(object):
         for i, ac in enumerate(self.rsrv.actions):
             self.task_counts.append(ac.task_count)
             print("----------", ac.task_count)
-            xr = [item for sublist in ac.x for item in sublist]
-            yr = [item for sublist in ac.y for item in sublist]
-            zr = [item for sublist in ac.z for item in sublist]
-            self.paths[i] = [xr, yr]
+            # xr = [item for sublist in ac.x for item in sublist]
+            # yr = [item for sublist in ac.y for item in sublist]
+            # zr = [item for sublist in ac.z for item in sublist]
+            self.paths[i] = [ac.x, ac.y]
             self.times[i] = ac.time
             self.times1[i] = ac.time1
             self.times2[i] = ac.time2
-            self.angles[i] = zr
+            self.angles[i] = ac.z
             # print("zr", zr)
         self.time0 = {"time": ac.time,"time1": ac.time1, "time2": ac.time2}
         
@@ -159,8 +159,23 @@ class InitMain(object):
 
 
     def shutdown_hook(self):
-        # print(self.rsrv.robot_count)
-        pass
+        # paths and times
+        for i, ac in enumerate(self.rsrv.actions):
+            self.task_counts.append(ac.task_count)
+            print("----------", ac.task_count)
+            # xr = [item for sublist in ac.x for item in sublist]
+            # yr = [item for sublist in ac.y for item in sublist]
+            # zr = [item for sublist in ac.z for item in sublist]
+            self.paths[i] = [ac.x, ac.y]
+            self.times[i] = ac.time
+            self.times1[i] = ac.time1
+            self.times2[i] = ac.time2
+            self.angles[i] = ac.z
+            # print("zr", zr)
+        self.time0 = {"time": ac.time,"time1": ac.time1, "time2": ac.time2}
+        
+        self.data()
+        self.plotting()
 
 
 if __name__ == "__main__":

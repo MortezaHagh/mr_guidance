@@ -444,7 +444,7 @@ class ModelInputs():
         self.robot_count = 0
 
         # robots
-        robot_count = 1
+        robot_count = 5
         self.ids = list(range(1,robot_count+1))
         self.heading = [0.0]
         self.xs = []

@@ -13,6 +13,7 @@ from tf.transformations import euler_from_quaternion
 from mr_motion_service.msg import InitaRobotAction, InitaRobotResult, InitaRobotFeedback
 from waypoint_track import WayPointsTrack
 from mr_motion_service.msg import ppath, ppoint
+from geometry_msgs.msg import Point
 
 class InitRobotAcion(object):
 
@@ -49,6 +50,8 @@ class InitRobotAcion(object):
         self.wpt_ac_name = self.name_s + '/wp_track'
         print(self.name_s, ": Creating Action Server (" + self.wpt_ac_name + ") ... ")
         self.wp = WayPointsTrack(self.action_params)
+
+        rospy.Subscriber(self.name_s+"/xyz", Point, self.xyz_callback)
 
         # shutdown hook
         rospy.on_shutdown(self.shutdown)
@@ -99,9 +102,9 @@ class InitRobotAcion(object):
         # motion planning   # --------------------------------------------------------------
         mp = MotionPlanning(self.model, self.gv, self.robot, self.action_params)
         success = mp.is_reached
-        self.x.append(mp.x) 
-        self.y.append(mp.y) 
-        self.z.append([mp.z]) 
+        # self.x.append(mp.x) 
+        # self.y.append(mp.y) 
+        # self.z.append([mp.z]) 
 
         del mp
 
@@ -169,3 +172,8 @@ class InitRobotAcion(object):
     def shutdown(self):
         print(self.action_name + ', shutting down, from MoveAction')
         # rospy.sleep(1)
+
+    def xyz_callback(self, msg):
+        self.x.append(msg.x)
+        self.y.append(msg.y)
+        self.z.append(msg.z)
