@@ -28,9 +28,11 @@ class SendGoal:
         goal = InitaRobotGoal()
         goal.xt = x
         goal.yt = y
-        self.clients[i].wait_for_server()
-        self.clients[i].send_goal(goal)
-
+        try:
+            # self.clients[i].wait_for_server()
+            self.clients[i].send_goal(goal)
+        except:
+            print("5555555555")
 
 if __name__ == "__main__":
     rospy.init_node("send_goals")

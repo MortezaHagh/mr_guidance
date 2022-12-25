@@ -14,7 +14,7 @@ class Tasks:
 
         n_free_nodes = len(free_nodes)
 
-        N = 100
+        N = 200
         NN = N + 1
         rand_nodes = random.sample(free_nodes, NN)
         rand_x = [model.nodes.x[i] for i in rand_nodes]
@@ -29,7 +29,7 @@ class Tasks:
         #
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('mr_motion_service')
-        save_path = pkg_path + '/config/' + 'tasks.json'
+        save_path = pkg_path + '/config/' + 'tasks4.json'
         with open(save_path, "w") as outfile:
             json.dump(final_data, outfile, indent=2)
             outfile.write("\n")
