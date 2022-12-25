@@ -20,6 +20,7 @@ class WayPointsTrack():
 
         self.ri = 0
         self.ids = []
+        self.newPath = []
 
         # preallocation
         self.x = []
@@ -83,13 +84,14 @@ class WayPointsTrack():
         self.x = []
         self.y = []
         self.z = 0
+        self.newPath = []
         # flags
         self.last = False
         self.failure = False       # failure in motion planning
         self.plan_flag = True      # triggers planning for remaining path
         
-        rospy.wait_for_message(self.name_space+"/data", ppath)
-
+        # rospy.wait_for_message(self.name_space+"/data", ppath)
+        j = 1
         i = 0
         self.ri = 0
         motion_flag = True
@@ -97,6 +99,7 @@ class WayPointsTrack():
         while motion_flag:
 
             if i < len(self.path)-1:
+                j=1
                 next=-1
 
                 self._feedback.node = self.path[i].node
@@ -104,9 +107,11 @@ class WayPointsTrack():
                 self._as.publish_feedback(self._feedback)
 
                 if goal_node==self.path[i+1].node:
+                    j=2
                     motion_flag = False
 
                 if i<len(self.path)-2:
+                    j=3
                     dtheta = abs(self.path[i].theta-self.path[i+2].theta)
                     if dtheta<0.2:
                         next = 1
@@ -115,13 +120,15 @@ class WayPointsTrack():
                 
                 # move
                 move_res = self.move_2(self.path[i], self.path[i+1], next)
-                if move_res==-1:
-                    self._as.set_aborted()
-                    return
+                # if move_res==-1:
+                #     self._as.set_aborted()
+                #     return
                 
                 if i == len(self.path)-3 and motion_flag:
+                    j=4
                     self.plan_flag = True
                 else:
+                    j=5
                     self.plan_flag = False
 
                 self._feedback.node = -1
@@ -130,7 +137,16 @@ class WayPointsTrack():
                 i += 1
                 self.ri +=1
             else:
+                j=6
                 self.stop()
+                if self.newPath!=[]:
+                        l1 = self.newPath[-1]
+                        l2 = self.path[-1]
+                        if l1.node==l2.node:
+                            pass
+                        else:
+                            self.path.extend(self.newPath)
+            print(self.name_space+"///////", j)
             self.rate.sleep()
             
 
@@ -147,29 +163,29 @@ class WayPointsTrack():
     #------------------------------- add_path --------------------------------------#
 
     def add_path(self, new_path):
-        path_nodes = [n.node for n in self.path]
-        new_path_nodes = [n.node for n in new_path]
+        # path_nodes = [n.node for n in self.path]
+        # new_path_nodes = [n.node for n in new_path]
         
-        if len(path_nodes)>self.ri+2:
-            flag = False
-            sn = 0
-            for n in new_path_nodes[-1::-1]:
-                for p in path_nodes[self.ri+1:]:
-                    if n==p:
-                        flag = True
-                        si = new_path_nodes.index(n)
-                        sp = path_nodes.index(n)
-                        break
+        # if len(path_nodes)>self.ri+2:
+        #     flag = False
+        #     sn = 0
+        #     for n in new_path_nodes[-1::-1]:
+        #         for p in path_nodes[self.ri+1:]:
+        #             if n==p:
+        #                 flag = True
+        #                 si = new_path_nodes.index(n)
+        #                 sp = path_nodes.index(n)
+        #                 break
             
-            if flag:
-                temp = self.path[sp+1:]
-                self.path = self.path[:sp+1]
-                new_path = new_path[si+1:]
+        #     if flag:
+        #         temp = self.path[sp+1:]
+        #         self.path = self.path[:sp+1]
+        #         new_path = new_path[si+1:]
 
-                for n in temp:
-                    self._feedback.node = n.node
-                    self._feedback.plan_flag = False
-                    self._as.publish_feedback(self._feedback)
+        #         for n in temp:
+        #             self._feedback.node = n.node
+        #             self._feedback.plan_flag = False
+        #             self._as.publish_feedback(self._feedback)
         
         self.path.extend(new_path)
 
@@ -382,11 +398,18 @@ class WayPointsTrack():
 
     def callback(self, msg):
         new_path = msg.path
+        self.newPath = new_path
         # if msg.id in self.ids:
         #     pass
         # else:
+        print(self.name_space, "got msg======")
+        print(self.path[-1])
+        print(self.name_space, "----")
         self.add_path(new_path)
         self.ids.append(msg.id)
+        print(new_path)
+        print(self.name_space, "-------------------------------------------")
+        
 
     def publish_once(self, data): 
 

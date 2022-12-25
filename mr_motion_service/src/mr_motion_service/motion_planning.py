@@ -93,7 +93,7 @@ class MotionPlanning(object):
         self.client = actionlib.SimpleActionClient(self.wpt_ac_name, WPTrackAction)
         self.client.wait_for_server()
         self.client.send_goal(goal, feedback_cb=self.feedback_callback)
-        rospy.sleep(2)
+        rospy.sleep(0.2)
 
         self.ppub = rospy.Publisher(self.ns+"/data", ppath, queue_size=2)
         # rospy.Subscriber(self.ns+"/xyz", Point, self.xyz_callback)
@@ -329,7 +329,7 @@ class MotionPlanning(object):
             connections = self.ppub.get_num_connections() 
             if connections > 0: 
                 self.ppub.publish(data) 
-                # rospy.loginfo("Published") 
+                print(self.ns, "Published------") 
                 break 
             else: 
                 self.rate.sleep()  

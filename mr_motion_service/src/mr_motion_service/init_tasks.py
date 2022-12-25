@@ -22,7 +22,7 @@ class InitMain(object):
     def __init__(self):
 
         # # result
-        self.test_id = 22 #r14
+        self.test_id = 25 #r14
         self.test = "T" + str(self.test_id) #+"_2"
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('apf')
@@ -40,7 +40,9 @@ class InitMain(object):
         self.times = {}
         self.times1 = {}
         self.times2 = {}
+        self.times3 = {}
         self.angles = {}
+        self.r_tasks = {}
         self.task_counts = []
         
         model = CreateDstarLiteModel(setting)
@@ -78,7 +80,7 @@ class InitMain(object):
         clients = SendGoal(self.model.robots_i)
         
         # status checking and assign new goal
-        while (not rospy.is_shutdown() and self.task_it<20):
+        while (not rospy.is_shutdown() and self.task_it<100):
             for i, c in enumerate(clients.clients):
                 if c.get_state()>=2:
                     print("==================================")
@@ -116,14 +118,19 @@ class InitMain(object):
             self.times[i] = ac.time
             self.times1[i] = ac.time1
             self.times2[i] = ac.time2
+            self.times3[i] = ac.time2
             self.angles[i] = ac.z
+            self.r_tasks[i] = ac.task_count
             # print("zr", zr)
-        self.time0 = {"time": ac.time,"time1": ac.time1, "time2": ac.time2}
         
         try:
-            Results(self.paths, self.times, self.times1, self.times2, self.angles, setting.path_unit, self.test_id)
+            for i, ac in enumerate(self.rsrv.actions):
+                self.times3[i][0:0] =  [ac.time1[0]]
         except:
-            print("exception")
+            pass
+
+        self.time0 = {"tasks": self.r_tasks,"time": self.times,"time1": self.times1, "time2": self.times2, "time3": self.times3}
+        
         self.data()
         self.plotting()
     # ------------------------------------------------------------------
