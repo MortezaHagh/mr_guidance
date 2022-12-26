@@ -22,7 +22,7 @@ class InitMain(object):
     def __init__(self):
 
         # # result
-        self.test_id = 27 #r14
+        self.test_id = 29 #r14
         self.test = "T" + str(self.test_id) #+"_2"
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('apf')
@@ -138,7 +138,7 @@ class InitMain(object):
     def load_tasks(self):
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('mr_motion_service')
-        save_path = pkg_path + '/config/' + 'tasks3.json'
+        save_path = pkg_path + '/config/' + 'tasks4.json'
         with open(save_path, "r") as outfile:
             self.tasks = json.load(outfile)
         

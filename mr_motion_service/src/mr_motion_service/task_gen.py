@@ -29,7 +29,7 @@ class Tasks:
         #
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('mr_motion_service')
-        save_path = pkg_path + '/config/' + 'tasks3.json'
+        save_path = pkg_path + '/config/' + 'tasks4.json'
         with open(save_path, "w") as outfile:
             json.dump(final_data, outfile, indent=2)
             outfile.write("\n")
