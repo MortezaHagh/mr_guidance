@@ -167,29 +167,29 @@ class WayPointsTrack():
     #------------------------------- add_path --------------------------------------#
 
     def add_path(self, new_path):
-        # path_nodes = [n.node for n in self.path]
-        # new_path_nodes = [n.node for n in new_path]
+        path_nodes = [n.node for n in self.path]
+        new_path_nodes = [n.node for n in new_path]
         
-        # if len(path_nodes)>self.ri+2:
-        #     flag = False
-        #     sn = 0
-        #     for n in new_path_nodes[-1::-1]:
-        #         for p in path_nodes[self.ri+1:]:
-        #             if n==p:
-        #                 flag = True
-        #                 si = new_path_nodes.index(n)
-        #                 sp = path_nodes.index(n)
-        #                 break
+        if len(path_nodes)>self.ri+2:
+            flag = False
+            sn = 0
+            for n in new_path_nodes[-1::-1]:
+                for p in path_nodes[self.ri+1:]:
+                    if n==p:
+                        flag = True
+                        si = new_path_nodes.index(n)
+                        sp = path_nodes.index(n)
+                        break
             
-        #     if flag:
-        #         temp = self.path[sp+1:]
-        #         self.path = self.path[:sp+1]
-        #         new_path = new_path[si+1:]
+            if flag:
+                temp = self.path[sp+1:]
+                self.path = self.path[:sp+1]
+                new_path = new_path[si+1:]
 
-        #         for n in temp:
-        #             self._feedback.node = n.node
-        #             self._feedback.plan_flag = False
-        #             self._as.publish_feedback(self._feedback)
+                for n in temp:
+                    self._feedback.node = n.node
+                    self._feedback.plan_flag = False
+                    self._as.publish_feedback(self._feedback)
         
         self.path.extend(new_path)
 
