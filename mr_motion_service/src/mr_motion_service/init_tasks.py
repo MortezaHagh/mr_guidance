@@ -22,7 +22,7 @@ class InitMain(object):
     def __init__(self):
 
         # # result
-        self.test_id = 29 #r14
+        self.test_id = 30 #r14
         self.test = "T" + str(self.test_id) #+"_2"
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('apf')
@@ -35,7 +35,7 @@ class InitMain(object):
         setting = Settings()
         setting.map_id = -1
         setting.res_len = 4
-        setting.pred_len = 10
+        setting.pred_len = 5
         self.paths = {}
         self.times = {}
         self.times1 = {}
