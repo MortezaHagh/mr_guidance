@@ -329,7 +329,7 @@ class MotionPlanning(object):
             connections = self.ppub.get_num_connections() 
             if connections > 0: 
                 self.ppub.publish(data) 
-                print(self.ns, "Published------") 
+                # print(self.ns, " publish_once ") 
                 break 
             else: 
                 self.rate.sleep()  

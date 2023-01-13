@@ -150,7 +150,7 @@ class WayPointsTrack():
                             pass
                         else:
                             self.path.extend(self.newPath)
-            print(self.name_space+" rate ", j)
+            # print(self.name_space+" rate ", j)
             self.rate.sleep()
             
 
