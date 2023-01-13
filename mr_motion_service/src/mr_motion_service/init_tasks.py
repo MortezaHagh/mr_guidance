@@ -18,11 +18,16 @@ from  send_goals import SendGoal
 from broadcaster import BroadCast
 from call_init_services import call_init_service
 
+
 class InitMain(object):
     def __init__(self):
 
+        #  # ros
+        rate = rospy.Rate(5)
+        rospy.on_shutdown(self.shutdown_hook)
+        
         # # result
-        self.test_id = 30 #r14
+        self.test_id = 300                               # check 1 !!!!!!!!!!
         self.test = "T" + str(self.test_id) #+"_2"
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('apf')
@@ -35,7 +40,13 @@ class InitMain(object):
         setting = Settings()
         setting.map_id = -1
         setting.res_len = 4
-        setting.pred_len = 5
+        setting.pred_len = 5                            # check 2 !!!!!!!!!!
+        
+        model = CreateDstarLiteModel(setting)
+        model2 = copy(model)
+        self.model = model
+
+        # # preallocation
         self.paths = {}
         self.times = {}
         self.times1 = {}
@@ -44,33 +55,26 @@ class InitMain(object):
         self.angles = {}
         self.r_tasks = {}
         self.task_counts = []
-        
-        model = CreateDstarLiteModel(setting)
-        model2 = copy(model)
-        self.model = model
 
-        # tasks
+        # # tasks
         self.load_tasks()
 
-        # spawn
+        # # spawn
         Spawning(model)
 
-        # # model for parameter
+        # # GV and model for parameter
         GV = model.GV
         delattr(model, 'GV')
-
-        # ros
-        rate = rospy.Rate(5)
-        rospy.on_shutdown(self.shutdown_hook)
 
         # # GV parameter and class
         gv_obj = GVHandler(GV, model)
 
-        # # init_robot service server ------------------------------------------------------
+        # ---------------------------------------------------------------------------------
+        # # init_robot service server 
         print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
         self.rsrv = InitRobotService(model, gv_obj)
         
-        # ------------------------- call_init_service - SendGoal - status---------
+        # ------------------------- call_init_service - SendGoal - status-------------------
         
         # calling services
         call_init_service(self.model.robots_i.ids)
@@ -80,11 +84,11 @@ class InitMain(object):
         clients = SendGoal(self.model.robots_i)
         
         # status checking and assign new goal
-        while (not rospy.is_shutdown() and self.task_it<100):
+        while (not rospy.is_shutdown() and self.task_it<self.task_n):       # check 3 !!!!!!!!!!
             for i, c in enumerate(clients.clients):
                 if c.get_state()>=2:
-                    print("==================================")
-                    print("i ",i, self.task_it)
+                    print("======== new task")
+                    print("robot ",i, self.task_it)
                     xx = self.tasks['x'][self.task_it]
                     yy = self.tasks['y'][self.task_it]
                     # c.cancel_all_goals()
@@ -102,18 +106,15 @@ class InitMain(object):
             rate.sleep()
             status = [c.get_state() for c in clients.clients]
             s_flags = [s<2 for s in status]
+        
         print(" -----------------------")
         print("Mission Accomplished.")
         print(" -----------------------")
 
-        # --------------------------------- results ---------------------
-        # paths and times
+        # --------------------------------- results ------------------------------------
+        # paths - times - tasks
         for i, ac in enumerate(self.rsrv.actions):
             self.task_counts.append(ac.task_count)
-            print("----------", ac.task_count)
-            # xr = [item for sublist in ac.x for item in sublist]
-            # yr = [item for sublist in ac.y for item in sublist]
-            # zr = [item for sublist in ac.z for item in sublist]
             self.paths[i] = [ac.x, ac.y]
             self.times[i] = ac.time
             self.times1[i] = ac.time1
@@ -121,16 +122,17 @@ class InitMain(object):
             self.times3[i] = ac.time2
             self.angles[i] = ac.z
             self.r_tasks[i] = ac.task_count
-            # print("zr", zr)
         
+        # set time from starting operation
         try:
             for i, ac in enumerate(self.rsrv.actions):
                 self.times3[i][0:0] =  [ac.time1[0]]
         except:
             pass
 
-        self.time0 = {"tasks": self.r_tasks,"time": self.times,"time1": self.times1, "time2": self.times2, "time3": self.times3}
+        self.times_dict = {"tasks": self.r_tasks,"time": self.times,"time1": self.times1, "time2": self.times2, "time3": self.times3}
         
+        # save data and plotting
         self.data()
         self.plotting()
     # ------------------------------------------------------------------
@@ -138,7 +140,7 @@ class InitMain(object):
     def load_tasks(self):
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('mr_motion_service')
-        save_path = pkg_path + '/config/' + 'tasks4.json'
+        save_path = pkg_path + '/config/' + 'tasks5_22.json'        # check 4 - final !!!!!!!!!!
         with open(save_path, "r") as outfile:
             self.tasks = json.load(outfile)
         
@@ -148,13 +150,14 @@ class InitMain(object):
             self.model.robots_i.xt.append(self.tasks['x'][i+self.model.robots_i.robot_count])
             self.model.robots_i.yt.append(self.tasks['y'][i+self.model.robots_i.robot_count]) 
         self.task_it = self.model.robots_i.robot_count*2
+        self.task_n = len(self.tasks['x'])
             
 
     def data(self):
         with open(self.dir_p, "w") as outfile:
             json.dump(self.paths, outfile)
         with open(self.dir_t, "w") as outfile:
-            json.dump(self.time0, outfile)
+            json.dump(self.times_dict, outfile)
 
     def plotting(self):
         fig, ax = plot_model(self.model, self.rsrv.robots)
@@ -167,23 +170,6 @@ class InitMain(object):
 
     def shutdown_hook(self):
         pass
-        # paths and times
-        # for i, ac in enumerate(self.rsrv.actions):
-        #     self.task_counts.append(ac.task_count)
-        #     print("----------", ac.task_count)
-        #     # xr = [item for sublist in ac.x for item in sublist]
-        #     # yr = [item for sublist in ac.y for item in sublist]
-        #     # zr = [item for sublist in ac.z for item in sublist]
-        #     self.paths[i] = [ac.x, ac.y]
-        #     self.times[i] = ac.time
-        #     self.times1[i] = ac.time1
-        #     self.times2[i] = ac.time2
-        #     self.angles[i] = ac.z
-        #     # print("zr", zr)
-        # self.time0 = {"time": ac.time,"time1": ac.time1, "time2": ac.time2}
-        
-        # self.data()
-        # self.plotting()
 
 
 if __name__ == "__main__":

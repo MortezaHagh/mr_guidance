@@ -32,7 +32,7 @@ class SendGoal:
             # self.clients[i].wait_for_server()
             self.clients[i].send_goal(goal)
         except:
-            print("5555555555")
+            print("failed in sending goal")
 
 if __name__ == "__main__":
     rospy.init_node("send_goals")
