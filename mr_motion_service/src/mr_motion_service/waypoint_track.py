@@ -28,8 +28,6 @@ class WayPointsTrack():
         self.z = 0
         
         # flags
-        self.last = False
-        self.failure = False       # failure in motion planning
         self.plan_flag = True      # triggers planning for remaining path
 
         # parameters
@@ -85,12 +83,12 @@ class WayPointsTrack():
         self.y = []
         self.z = 0
         self.newPath = []
+        
         # flags
-        self.last = False
-        self.failure = False       # failure in motion planning
         self.plan_flag = True      # triggers planning for remaining path
         
         # rospy.wait_for_message(self.name_space+"/data", ppath)
+        
         j = 1
         i = 0
         self.ri = 0
@@ -150,7 +148,7 @@ class WayPointsTrack():
                             pass
                         else:
                             self.path.extend(self.newPath)
-            print(self.name_space+"///////", j)
+            # print(self.name_space+" rate ", j)
             self.rate.sleep()
             
 
@@ -257,7 +255,7 @@ class WayPointsTrack():
             path_angle = theta - sxy*np.arccos(delxy/r)
 
             if np.isnan(path_angle):
-                print(self.name_space, "%%%%%%%%%%%%%%%%%%%%", self.ri)
+                print(self.name_space, " isnan(path_angle) ", self.ri)
                 # return -1
 
             # angular velocity
@@ -406,13 +404,8 @@ class WayPointsTrack():
         # if msg.id in self.ids:
         #     pass
         # else:
-        print(self.name_space, "got msg======")
-        print(self.path[-1])
-        print(self.name_space, "----")
         self.add_path(new_path)
         self.ids.append(msg.id)
-        print(new_path)
-        print(self.name_space, "-------------------------------------------")
         
 
     def publish_once(self, data): 

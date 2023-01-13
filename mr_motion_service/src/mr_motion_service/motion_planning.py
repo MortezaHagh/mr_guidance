@@ -108,31 +108,21 @@ class MotionPlanning(object):
                 self.adapted_dstarlite()
 
                 while not self.pp_success:
-                    # print(self.ns, "adapted_dstarlite was not successful ! ----------------")
                     self.adapted_dstarlite()
                     rospy.sleep(0.1)
 
-                # print(self.ns, "new path by adapted_dstarlite, sending to wp_track ...")
                 new_path, pppath = self.new_path()
-                # print(self.ns, [(p.x, p.y) for p in new_path])
                 self.plan_flag = False
                 pppath.id = self.id
                 self.publish_once(pppath)
-                # print("publish", self.ns+"data", pppath.path)
                 self.id +=1
 
             # status in motion planning
-            if False:
-                self.is_reached = False
-                print(self.ns, "wp.failure !!!")
-                break
-            elif self.is_reached:
-                # wp.last = True
-                print(self.ns, "wp.last !!!")
+            if self.is_reached:
+                print(self.ns, "is_reached !!!")
                 break
             else:
                 pass
-                # print(self.ns, "-")
             rospy.sleep(0.1)
         
         self.client.wait_for_result()
@@ -329,7 +319,7 @@ class MotionPlanning(object):
             connections = self.ppub.get_num_connections() 
             if connections > 0: 
                 self.ppub.publish(data) 
-                print(self.ns, "Published------") 
+                # print(self.ns, " publish_once ") 
                 break 
             else: 
                 self.rate.sleep()  
