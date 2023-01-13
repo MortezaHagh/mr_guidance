@@ -28,8 +28,6 @@ class WayPointsTrack():
         self.z = 0
         
         # flags
-        self.last = False
-        self.failure = False       # failure in motion planning
         self.plan_flag = True      # triggers planning for remaining path
 
         # parameters
@@ -85,12 +83,12 @@ class WayPointsTrack():
         self.y = []
         self.z = 0
         self.newPath = []
+        
         # flags
-        self.last = False
-        self.failure = False       # failure in motion planning
         self.plan_flag = True      # triggers planning for remaining path
         
         # rospy.wait_for_message(self.name_space+"/data", ppath)
+        
         j = 1
         i = 0
         self.ri = 0
