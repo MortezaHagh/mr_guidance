@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <launch>
-  
+
   <!-- my args
   <arg name="from_database" default="False"/>
   <arg name="warehouse" default="DKN"/>
@@ -9,18 +9,19 @@
   <arg name="stype" default=""/> -->
 
   <include file="$(find init_sim)/launch/empty_world_complete.launch">
-    <arg name="world_name" value="$(find init_sim)/worlds/walls2.world"/> 
-    
-    <arg name="paused" value="false"/>
-    <arg name="use_sim_time" value="true"/>
-    <arg name="gui" value="true"/>
-    <arg name="recording" value="false"/>
-    <arg name="debug" value="false"/>
+    <arg name="world_name" value="$(find init_sim)/worlds/walls2.world" />
+
+    <arg name="paused" value="false" />
+    <arg name="use_sim_time" value="true" />
+    <arg name="gui" value="true" />
+    <arg name="recording" value="false" />
+    <arg name="debug" value="false" />
   </include>
 
   <!-- <node pkg="init_sim" type="spawn_obstacles.py" name="spawn_obstacles" output="screen"/> -->
   <!-- <node pkg="init_sim" type="spawn_multiple_robots.py" name="spawn_multiple_robots" output="screen"/> -->
-  <!-- <node pkg="init_sim" type="spawn_map.py" name="spawn_map" output="screen" args="=-from_database $(arg from_database) -warehouse $(arg warehouse) -path_unit $(arg path_unit) -method $(arg method) -stype $(arg stype)">
+  <!-- <node pkg="init_sim" type="spawn_map.py" name="spawn_map" output="screen" args="=-from_database $(arg
+  from_database) -warehouse $(arg warehouse) -path_unit $(arg path_unit) -method $(arg method) -stype $(arg stype)">
   </node> -->
 
   <node pkg="tf" type="static_transform_publisher" name="map_broadcaster" args="0 0 0 0 0 0 1 map odom 100" />
