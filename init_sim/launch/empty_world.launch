@@ -9,4 +9,8 @@
     <arg name="recording" value="false" />
     <arg name="debug" value="false" />
   </include>
+
+  <node pkg="rviz" type="rviz" name="rviz" required="true"
+    args="-d $(find init_sim)/rviz/config-i1.rviz" />
+
 </launch>
