@@ -3,10 +3,11 @@ import actionlib
 from geometry_msgs.msg import Point
 from nav_msgs.msg import OccupancyGrid 
 
-class MyGV(object):
+class GVHandler(object):
     def __init__(self, gv, model):
         self.GV = gv
         self.lock = False
+        self.model = model
 
         # gv publisher
         map = OccupancyGrid()
@@ -25,12 +26,14 @@ class MyGV(object):
         
 
     def pub_gv(self):
+        count = self.model.robot_count
+        step = 100/(count+2)
         for i, m in enumerate(self.GV):
             if m==-1:
                 self.map.data[i]=100
             elif m==0:
-                self.map.data[i]=0
+                self.map.data[i]=1
             else:
-                self.map.data[i] = (m+1)*10
-
+                self.map.data[i] = int(round((self.model.GVcolor[i]+1)*step))
+                
         self.map_pub.publish(self.map)

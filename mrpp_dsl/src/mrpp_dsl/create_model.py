@@ -93,6 +93,6 @@ class CreateModel(object):
 
 if __name__ == '__main__':
     from plot_model import plot_model
-    model = CreateModel()
+    model = CreateModel(10)
     plot_model(model)
     plt.show()

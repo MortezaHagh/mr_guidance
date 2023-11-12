@@ -15,7 +15,13 @@ from mr_motion_service.msg import InitaRobotAction, InitaRobotResult, InitaRobot
 
 class InitRobotAcion(object):
 
-    def __init__(self, model, gv, robot, ulist):
+    def __init__(self, model, gv, robot):
+
+        # preallocation
+        self.x = []
+        self.y = []
+        self.z = []
+        self.time = [0, 0, 0]
 
         # setting
         self.use_odom = True
@@ -26,7 +32,6 @@ class InitRobotAcion(object):
         # shared data
         self.gv = gv
         self.model = model
-        self.ulist = ulist
 
         # parameters
         self.name_s = '/r' + str(robot.id)
@@ -41,18 +46,20 @@ class InitRobotAcion(object):
         self._result = InitaRobotResult()
         self._feedback = InitaRobotFeedback()
         self.action_name = action_params.action_name
-        self._as = actionlib.SimpleActionServer(
-            self.action_name, InitaRobotAction, self.goal_callback, False)
+        self._as = actionlib.SimpleActionServer(self.action_name, InitaRobotAction, self.goal_callback, False)
         self._as.start()
-        print(self.name_s +
-              ": Robot Action Server (" + self.action_name + ") has started.")
+        print(self.name_s + ": Robot Action Server (" + self.action_name + ") has started.")
 
     # **********************    Main call back    ****************************** #
 
     def goal_callback(self, goal):
 
-        print(self.name_s + ": Robot Action Server (" +
-              self.action_name + ") is called.")
+        print(self.name_s + ": Robot Action Server (" + self.action_name + ") is called.")
+
+        # preallocation
+        self.x = []
+        self.y = []
+        self.z = 0
 
         # goal received
         self.robot.xt = goal.xt
@@ -69,9 +76,19 @@ class InitRobotAcion(object):
         self.initialize()
         self.robot.mission = True
 
+        # start timer
+        self.time[0] = rospy.get_time()
+
         # motion planning   # --------------------------------------------------------------
-        mp = MotionPlanning(self.model, self.gv, self.robot, self.ulist, self.action_params)
+        mp = MotionPlanning(self.model, self.gv, self.robot, self.action_params)
         success = mp.is_reached
+        self.x = mp.x
+        self.y = mp.y
+        self.z = mp.z
+
+        # time
+        self.time[1] = rospy.get_time()
+        self.time[2] = round(self.time[1] - self.time[0], 2)
 
         # result
         if success:
@@ -90,17 +107,13 @@ class InitRobotAcion(object):
         rospy.loginfo(self.action_name + ", getting topic ...")
         while topic_msg is None:
             try:
-                topic_msg = rospy.wait_for_message(
-                    self.action_params.lis_topic, Odometry, timeout=3.0)
-                rospy.logdebug(self.action_name +
-                               ", current topic is ready.")
+                topic_msg = rospy.wait_for_message(self.action_params.lis_topic, Odometry, timeout=3.0)
+                rospy.logdebug(self.action_name + ", current topic is ready.")
             except:
-                rospy.loginfo(self.action_name +
-                              ", current topic is not ready yet, retrying ...")
+                rospy.loginfo(self.action_name + ", current topic is not ready yet, retrying ...")
         odom = topic_msg
         quaternion = odom.pose.pose.orientation
-        orientation = euler_from_quaternion(
-            [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
+        orientation = euler_from_quaternion([quaternion.x, quaternion.y, quaternion.z, quaternion.w])
         orientation = orientation[2]
         position = odom.pose.pose.position
         self.robot.xs = int(np.round(position.x/self.model.path_unit))
@@ -122,8 +135,7 @@ class InitRobotAcion(object):
         self.robot.G = np.inf*np.ones(self.model.nodes.count)
         self.robot.RHS = np.inf*np.ones(self.model.nodes.count)
         self.robot.RHS[self.robot.goal_node] = 0
-        self.robot.start = {
-            'node': self.robot.start_node, 'key': np.inf*np.ones(2)}
+        self.robot.start = {'node': self.robot.start_node, 'key': np.inf*np.ones(2)}
 
     def initialize(self):
         self.gv.GV[self.robot.start_node] = self.robot.id
@@ -132,4 +144,4 @@ class InitRobotAcion(object):
 
     def shutdown(self):
         print(self.action_name + ', shutting down, from MoveAction')
-        rospy.sleep(1)
+        # rospy.sleep(1)

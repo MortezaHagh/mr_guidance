@@ -26,7 +26,7 @@ def main(model):
         priority_list = cal_priority_time(model, robots, robot_list)
 
         # process time
-        t_start = time.process_time()
+        # t_start = time.process_time() # todo
 
         # adapted MR DstarLite
         for r in priority_list:
@@ -38,7 +38,7 @@ def main(model):
                 robot_list.remove(r)
 
         # time
-        run_times.append(round(time.process_time()-t_start, 3))
+        # run_times.append(round(time.process_time()-t_start, 3))
 
         # modify action times
         robots = modify_action_times(robots)

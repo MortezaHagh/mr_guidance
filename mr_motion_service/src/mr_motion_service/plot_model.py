@@ -10,7 +10,7 @@ def plot_model(model, robots):
             model.map.y_min-1, model.map.y_max+1])
 
     # robots start and target nodes
-    colors = plt.cm.get_cmap('rainbow', 10)  # model.robot_count
+    colors = plt.cm.get_cmap('rainbow', len(robots))  # model.robot_count
     for i, robot in enumerate(robots):
         ax.plot(robot.xs, robot.ys, marker='s',
                 markeredgecolor=colors(i), markerfacecolor=colors(i))
@@ -39,9 +39,3 @@ def plot_model(model, robots):
 
     return fig, ax
 
-
-if __name__ == '__main__':
-    from create_model_1 import CreateModel
-    model = CreateModel()
-    plot_model(model)
-    plt.show()

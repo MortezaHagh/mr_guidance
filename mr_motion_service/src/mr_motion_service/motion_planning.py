@@ -28,20 +28,27 @@ class PathData(object):
     def __init__(self):
         self.heading = []
         self.res_path = []
+        self.path = []
 
     def add_data(self):
         self.heading.append([])
         self.res_path.append([])
+        # if len(self.res_path)>1:
+        #     self.path = list(set(self.path)|set(self.res_path[-2]))
 
 
 class MotionPlanning(object):
-    def __init__(self, model, gv, robot, up_list, action_params):
+    def __init__(self, model, gv, robot, action_params):
 
+        # preallocation
+        self.x = []
+        self.y = []
+        self.z = 0
+        
         # attributes
         self.gv = gv
         self.model = model
         self.robot = robot
-        self.up_list = up_list
         self.action_params = action_params
         self.ns = self.action_params.name_space
         self.goal_neighbors = self.model.predecessors[self.robot.goal_node]
@@ -70,8 +77,7 @@ class MotionPlanning(object):
         # update GV client
         self.up_gv_req = GVUpdateRequest()
         self.up_gv_req.id = self.robot.id
-        self.up_gv_client = rospy.ServiceProxy(
-            self.model.gv_srv_name, GVUpdate)
+        self.up_gv_client = rospy.ServiceProxy(self.model.gv_srv_name, GVUpdate)
 
         # waypoint track action object
         print(self.ns, ": Creating Action Server (" + self.wpt_ac_name + ") ... ")
@@ -91,13 +97,13 @@ class MotionPlanning(object):
                 self.adapted_dstarlite()
 
                 while not self.pp_success:
-                    print(self.ns, "adapted_dstarlite was not successful ! ----------------")
+                    # print(self.ns, "adapted_dstarlite was not successful ! ----------------")
                     self.adapted_dstarlite()
                     rospy.sleep(0.1)
 
-                print(self.ns, "new path by adapted_dstarlite, sending to wp_track ...")
+                # print(self.ns, "new path by adapted_dstarlite, sending to wp_track ...")
                 new_path = self.new_path()
-                print(self.ns, [(p.x, p.y) for p in new_path])
+                # print(self.ns, [(p.x, p.y) for p in new_path])
                 self.plan_flag = False
                 wp.add_path(new_path)
 
@@ -116,18 +122,21 @@ class MotionPlanning(object):
                 # rospy.sleep(0.1)
         
         self.client.wait_for_result()
+        self.x = wp.x
+        self.y = wp.y
+        self.z = wp.z
         print(self.ns, "exiting MotionPlanning ... ")
 
     # *********************  feedback_callback  &  add_path  **************************************** #
 
     def feedback_callback(self, feedback):
-        print(self.ns, "feedback")
+        # print(self.ns, "feedback")
         self.plan_flag = feedback.plan_flag
 
         if feedback.node != -1:
             self.gv.GV[feedback.node] = 0
-            to_update = set(self.model.predecessors[feedback.node]) | {
-                feedback.node}
+            self.model.GVcolor[feedback.node] = 0
+            to_update = set(self.model.predecessors[feedback.node]) | {feedback.node}
             to_update = [int(t) for t in to_update]
             req = GVUpdateRequest()
             req.id = self.robot.id
@@ -138,6 +147,7 @@ class MotionPlanning(object):
 
             if feedback.node in self.goal_neighbors and self.pp_complete:
                 self.gv.GV[self.robot.goal_node] = self.robot.id
+                # self.model.GVcolor[self.robot.goal_node] = self.robot.id 
                 to_update2 = set(self.goal_neighbors) | {self.robot.goal_node}
                 to_update2 = [int(t) for t in to_update2]
                 req = GVUpdateRequest()
@@ -172,9 +182,8 @@ class MotionPlanning(object):
         if self.robot.csp_flag == False:
             nodes = [self.robot.start['node']]
             self.gv.GV[self.robot.start['node']] = self.robot.id
+            self.model.GVcolor[self.robot.start['node']] = self.robot.id + 0.5
             self.update_data(nodes)
-
-            # wait
             self.pp_success = False
             return
 
@@ -186,8 +195,15 @@ class MotionPlanning(object):
 
             # candids for new start node
             succ = self.model.successors[sn]
-            succ_ind = [i for i, n in enumerate(
-                succ) if self.gv.GV[n] in [0, self.robot.id]]
+            succ_ind = [i for i, n in enumerate(succ) if self.gv.GV[n] in [0, self.robot.id]]
+            # succ_ind = [i for i, n in enumerate(succ) if (self.gv.GV[n] in [0, self.robot.id] and n not in self.pd_obj.path)]
+            # if len(succ_ind)==0:
+            #     nodes = [self.robot.start['node']]
+            #     self.gv.GV[self.robot.start['node']] = self.robot.id
+            #     self.model.GVcolor[self.robot.start['node']] = self.robot.id + 0.5
+            #     self.update_data(nodes)
+            #     self.pp_success = False
+            #     return
             candids = succ[succ_ind]
 
             # next node
@@ -206,6 +222,10 @@ class MotionPlanning(object):
             inds = np.lexsort(c2)
             dtheta = dtheta[inds[0]]
             self.robot.heading = self.robot.heading + dtheta
+            if self.robot.heading> np.pi:
+                self.robot.heading = self.robot.heading - np.pi*2
+            elif self.robot.heading<-np.pi:
+                self.robot.heading = self.robot.heading + np.pi*2
 
             # actions
             sn = candids[inds[0]]
@@ -229,13 +249,15 @@ class MotionPlanning(object):
         sly = self.model.nodes.y[self.robot.s_last]
         x = self.model.nodes.x[self.robot.start['node']]
         y = self.model.nodes.y[self.robot.start['node']]
-        self.robot.km = self.robot.km + \
-            distance(x, y, slx, sly, self.model.dist_type)
-        self.robot.s_last = self.robot.start['node']
+        self.robot.km = self.robot.km + distance(x, y, slx, sly, self.model.dist_type)
+        self.robot.s_last = sl
 
         # update GV of new path
-        for node in nodes:
+        for ii, node in enumerate(nodes):
             self.gv.GV[node] = self.robot.id
+            self.model.GVcolor[node] = self.robot.id
+            if ii <self.model.res_len:
+                self.model.GVcolor[node] = self.robot.id + 0.5
 
         # update data
         self.update_data(nodes)
@@ -243,7 +265,7 @@ class MotionPlanning(object):
     # ***************************  update_data  ************************************ #
 
     def update_data(self, nodes):
-
+        # nodes = nodes[self.model.res_len:]
         if len(self.robot.pred_path) == 1 and self.robot.pred_path[0] == self.robot.start_node:
             to_free = set()
             old_pred = set()
@@ -259,12 +281,13 @@ class MotionPlanning(object):
         for n in list(to_free):
             if self.gv.GV[n] == self.robot.id:
                 self.gv.GV[n] = 0
+                self.model.GVcolor[n] = 0
 
         # nodes to update for other robots
         update1 = list(to_free | to_occ)
 
         # pred path
-        self.robot.pred_path = nodes
+        self.robot.pred_path = nodes #[self.model.res_len:]
 
         # add predecessors
         neighbors = []

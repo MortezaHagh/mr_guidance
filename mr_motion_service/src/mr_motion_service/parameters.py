@@ -24,3 +24,5 @@ class Params(object):
         self.ang_tresh1 = 0.2  # 0.2
         # self.ang_tresh2 = 0.01  # 0.2
         self.name_space = ''
+
+        self.path_unit = 0.5

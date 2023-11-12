@@ -1,68 +1,93 @@
 #! /usr/bin/env python
 
+import json
 import rospy
 from copy import copy
-from gv_handle import MyGV
+from gv_handle import GVHandler
 import matplotlib.pyplot as plt
+from mr_settings import Settings 
 from plot_model import plot_model
 from create_mrdsl_model import CreateDstarLiteModel
 from init_robot_service_server import InitRobotService
 # from conversion.results_json import dict_to_json, obj_to_json
 # from conversion.results_yaml import dict_to_yaml, json_to_yaml
 
+class InitMain(object):
+    def __init__(self):
 
-# # Create Shared Model
-# dist_type: manhattan or euclidean
-# expand_method: random or heading
-setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-           'expand_method': 'heading', 'res_len': 4, 'pred_len': 100, 'edge_time': 6,
-           'map_id': 1, 'path_unit': 0.5}
+        # # result
+        self.test = "T1"
+        # self.pred = "/home/morteza/catkin_ws/src/apf/results/"
+        self.pred = "/home/piotr/mori_ws/src/mr_apf/results/"
+        self.dir_p = self.pred + self.test + "/mdsl_paths.json"
+        self.dir_t = self.pred + self.test + "/mdsl_times.json"
+        self.dir_f = self.pred + self.test + "/mdsl_paths"
 
-model = CreateDstarLiteModel(setting)
-model2 = copy(model)
+        # # Create Shared Model
+        setting = Settings()
+        self.paths = {}
+        self.times = {}
+        
+        model = CreateDstarLiteModel(setting)
+        model2 = copy(model)
+        self.model = model
 
-# # model for parameter
-GV = model.GV
-delattr(model, 'GV')
-# delattr(model2, 'GV')
-# delattr(model2, 'map')
-# delattr(model2, 'obst')
-# delattr(model2, 'nodes')
+        # # model for parameter
+        GV = model.GV
+        delattr(model, 'GV')
 
-# # init ros node
-rospy.init_node("init")
-rate = rospy.Rate(5)
+        # ros
+        rate = rospy.Rate(5)
+        rospy.on_shutdown(self.shutdown_hook)
 
-# # GV parameter and class
-# rospy.set_param('GV', GV)
-gv_obj = MyGV(GV, model)
+        # # GV parameter and class
+        gv_obj = GVHandler(GV, model)
+
+        # # init_robot service server ---------------------------------
+        print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
+        self.rsrv = InitRobotService(model, gv_obj)
+
+        while not rospy.is_shutdown():
+            gv_obj.pub_gv()
+            rate.sleep()
+    # ------------------------------------------------------------------
+
+    def data(self):
+        with open(self.dir_p, "w") as outfile:
+            json.dump(self.paths, outfile)
+        with open(self.dir_t, "w") as outfile:
+            json.dump(self.times, outfile)
+
+    def plotting(self):
+        fig, ax = plot_model(self.model, self.rsrv.robots)
+        colors = plt.cm.get_cmap('rainbow', len(self.paths))
+        for k, v in self.paths.items():
+            ax.plot(v[0], v[1], color=colors(k))
+        plt.savefig(self.dir_f, format="png")
+        plt.show()
 
 
-# # init_robot service server
-print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
-rsrv = InitRobotService(model, gv_obj)
+    def shutdown_hook(self):
+        
+        # print result
+        print(self.rsrv.robot_count)
+
+        # paths and times
+        for i, ac in enumerate(self.rsrv.actions):
+            self.paths[i] = [ac.x, ac.y]
+            self.times[i] = ac.time
+        
+        self.data()
+        self.plotting()
+
+        print("------------------------------------")
+        print(" ----- shutting down from main -----")
+
+        
 
 
-while not rospy.is_shutdown():
-    gv_obj.pub_gv()
-    rate.sleep()
 
-
-# ---------------------------------------------
-
-# # result
-print(rsrv.robots_id)
-print(rsrv.robot_count)
-# print(rsrv.robots[0].pred_path)
-
-# ---------------------------------------------
-
-# # plot
-# fig, ax = plot_model(model, rsrv.robots)
-# plot_solution(paths, ax)
-# plt.show()
-
-# ---------------------------------------------
+# --------------------- json --------------------
 
 # # to json
 # json_setting_name = '/home/morteza/catkin_ws/src/roboware_1/mr_motion_service/config/json_setting'
@@ -80,3 +105,10 @@ print(rsrv.robot_count)
 # # plotting
 # plot_model(model)
 # plt.show()
+
+
+if __name__ == "__main__":
+    
+    # init ros node
+    rospy.init_node("init")
+    init = InitMain()

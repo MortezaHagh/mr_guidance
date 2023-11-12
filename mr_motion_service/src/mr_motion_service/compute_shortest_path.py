@@ -55,7 +55,11 @@ def compute_shortest_path(gv, robot, model):
             break
 
         # select top key
-        top_node = top_key(robot.open)
+        try:
+            top_node = top_key(robot.open)
+        except:
+            csp_flag = False
+            break
 
         # update start_key
         c = min(robot.G[start['node']], robot.RHS[start['node']])

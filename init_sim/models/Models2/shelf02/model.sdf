@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <model name="shelf02">
+    <link name="link">
+      <inertial>
+        <mass>2</mass>
+        <inertia>
+          <ixx>0.841</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.954</iyy>
+          <iyz>0</iyz>
+          <izz>1.422</izz>
+        </inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>model://shelf02/meshes/shelf02.DAE</uri>
+          </mesh>
+        </geometry>
+        <meta> <layer> 1 </layer></meta>
+      </visual>
+    </link>
+    <static>1</static>
+  </model>
+</sdf>

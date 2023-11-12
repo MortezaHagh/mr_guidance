@@ -23,8 +23,13 @@ def plot_model(model):
                 {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
 
     # # Obstacles
-    ax.plot(model.obst.x, model.obst.y, 'o',  markersize=5,
-            markeredgecolor='k', markerfacecolor='k')
+    ax.plot(model.obst.x, model.obst.y, 'o',  markersize=5,markeredgecolor='k', markerfacecolor='k')
+#     for i in range(model.nodes.count):
+#         x = model.nodes.x[i]
+#         y =  model.nodes.y[i]
+#         ax.text(x,y+0.1, str(x)+"/"+str(y),
+#                 {'fontsize': 8, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
+
 
     # Walls
     ax.plot([model.map.x_min-0.5, model.map.x_min-0.5],
