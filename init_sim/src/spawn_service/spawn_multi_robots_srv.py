@@ -6,15 +6,11 @@ from initialize import Initialize
 from gazebo_msgs.srv import SpawnModel
 
 # # settings
-# method: single_sys, multi_sys, multi_custome, multi_json
-# stype: db, sql, ''
-stype = ''
 path_unit = 0.5
-warehouse = 'test'
-method = 'multi_custome'
+method = "multi_json" # multi_custome, multi_json
 
 # # get data
-init_obj = Initialize(method, stype, path_unit, warehouse)
+init_obj = Initialize(method, path_unit)
 robots_initial = init_obj.robots_initial
 robots_count = init_obj.robots_count
 
@@ -41,6 +37,5 @@ for rd in range(robots_count):
     model_name = name+str(id)
     robot_namespace = '/r'+str(id)
     rospy.set_param('tf_prefix', '/r'+str(id))
-    spawn_model(model_name, robot_file, robot_namespace,
-                robots_initial[rd], reference_frame)
+    spawn_model(model_name, robot_file, robot_namespace, robots_initial[rd], reference_frame)
     rospy.sleep(0.2)
