@@ -1,9 +1,33 @@
 
 
 class ModelInputs():
-    def __init__(self, map_id=4):
+    def __init__(self, map_id=4, nr=None):
         print("Inputs for creating model")
 
+        #
+        self.nr = nr
+
+        #
+        self.method = "coords"  # coords
+        self.lim = None
+        self.x_min = None
+        self.y_min = None
+        self.x_max = None
+        self.y_max = None
+        self.obst_count = None
+        self.x_obst = None
+        self.y_obst = None
+        self.obst_nodes = []
+        self.robot_count = None
+        self.heading = None
+        self.xs = None
+        self.ys = None
+        self.xt = None
+        self.yt = None
+        self.s_nodes = None
+        self.g_nodes = None
+
+        #
         if map_id == 1:
             self.map1()
         elif map_id == 2:
@@ -172,7 +196,6 @@ class ModelInputs():
         self.xt = [10, 4, 4, 10]
         self.yt = [10, 4, 10, 4]
 
-
     def map_ware1(self):
         # area
         lim = 13
@@ -191,7 +214,7 @@ class ModelInputs():
         yc2 = yc1*5
 
         xc3 = xc2*3
-        yc3 =  [y+4 for y in yc2] + [y+8 for y in yc2] + [y+12 for y in yc2]
+        yc3 = [y+4 for y in yc2] + [y+8 for y in yc2] + [y+12 for y in yc2]
 
         self.x_obst = xc2 + xc3
         self.y_obst = yc2 + yc3
@@ -201,7 +224,7 @@ class ModelInputs():
 
         # robots
         robot_count = 1
-        self.ids = list(range(1,robot_count+1))
+        self.ids = list(range(1, robot_count+1))
         self.heading = [0.0]
         self.xs = [1]
         self.ys = [1]

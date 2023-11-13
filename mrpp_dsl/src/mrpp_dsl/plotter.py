@@ -1,0 +1,101 @@
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+import matplotlib.animation as animation
+
+
+class Plotter:
+    def __init__(self, model):
+        # plt.ion()
+        self.fig, self.ax = plt.subplots(1, 1)
+        self.ax.set_title('MRPP')
+        self.ax.axis('equal')
+        self.ax.axis("off")
+        self.ax.axis([model.map.x_min-1, model.map.x_max+1,
+                      model.map.y_min-1, model.map.y_max+1])
+        self.model = model
+        self.plot_model()
+
+    def plot_model(self):
+
+        # robots start and target nodes
+        colors = plt.cm.get_cmap('rainbow', self.model.robot_count)
+        self.colors = colors
+        for i, robot in enumerate(self.model.robots):
+            self.ax.plot(robot.xs, robot.ys, marker='s', markersize=10,
+                         markeredgecolor=colors(i), markerfacecolor=colors(i))
+            self.ax.plot(robot.xt, robot.yt, marker='p', markersize=10,
+                         markeredgecolor=colors(i), markerfacecolor=colors(i))
+            # text
+            self.ax.text(
+                robot.xs, robot.ys, str(i + 1),
+                {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
+            self.ax.text(
+                robot.xt, robot.yt, str(i + 1),
+                {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
+
+        # # Obstacles
+        self.ax.plot(self.model.obsts.x, self.model.obsts.y, 'o',
+                     markersize=5, markeredgecolor='k', markerfacecolor='k')
+
+        # Walls
+        lx = self.model.map.x_max-self.model.map.x_min + 1
+        ly = self.model.map.y_max-self.model.map.y_min + 1
+        rect = patches.Rectangle((self.model.map.x_min-0.5, self.model.map.y_min-0.5),
+                                 lx, ly, linewidth=2, edgecolor='k', facecolor='none')
+        self.ax.add_patch(rect)
+
+    def plot_solution(self, paths):
+        colors = plt.cm.get_cmap('rainbow', len(paths))
+        for i, p in enumerate(paths):
+            self.ax.plot(p.x, p.y, color=colors(i), linewidth=1)
+            self.ax.plot(p.x, p.y, 'o', markersize=4,
+                         markeredgecolor=colors(i), markerfacecolor=colors(i))
+
+    def plot_anim(self, paths):
+        self.paths = paths
+        robot_count = self.model.robot_count
+        line = [0 for i in range(2*robot_count)]
+        self.path_lens = [len(p.x) for p in paths]
+        self.lmax = max(self.path_lens)
+
+        for i, p in enumerate(paths):
+            line[i], = self.ax.plot(p.x[0], p.y[0], 'o', markerfacecolor=self.colors(i),
+                                    markeredgecolor=self.colors(i), markersize=5)
+            line[i+robot_count], = self.ax.plot(p.x[0:2], p.y[0:2],
+                                                color=self.colors(i), linewidth=2)
+
+        self.robot_count = robot_count
+        self.line = line
+        self.animate()
+
+    def ani_init(self):
+        for i in range(2*self.robot_count):
+            self.line[i].set_data([], [])
+        return self.line
+
+    def ani_update(self, i):
+        for r in range(2*self.robot_count):
+            if r < self.robot_count:
+                if i < self.path_lens[r]:
+                    x = self.paths[r].x[i]
+                    y = self.paths[r].y[i]
+                    self.line[r].set_data(x, y)
+            else:
+                if i < self.path_lens[r-self.robot_count]:
+                    x = self.paths[r-self.robot_count].x[i-1:i+1]
+                    y = self.paths[r-self.robot_count].y[i-1:i+1]
+                    self.line[r].set_data(x, y)
+
+        return self.line
+
+    def animate(self):
+        self.anim = animation.FuncAnimation(
+            self.fig, self.ani_update, init_func=self.ani_init, frames=self.lmax, repeat=False, interval=500,
+            blit=True)
+
+
+if __name__ == '__main__':
+    from create_model import CreateModel
+    model = CreateModel()
+    plotter = Plotter(model)
+    plt.show()

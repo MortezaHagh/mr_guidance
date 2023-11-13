@@ -1,8 +1,8 @@
 import numpy as np
-from mrpp_dsl.distance import distance
-from mrpp_dsl.turn_cost import turn_cost
+from mrpp_dsl.utils import distance
+from mrpp_dsl.utils import turn_cost
+from mrpp_dsl.update import update_vertex
 from mrpp_dsl.action_time import action_time_fix
-from mrpp_dsl.update_vertex import update_vertex
 from mrpp_dsl.compute_shortest_path import compute_shortest_path
 
 # trying to move if possible even if cal_short_path is failed
@@ -27,7 +27,7 @@ def update_data(nodes, robot, model):
     if not deleted_res in robot.res_path:
         update1.append(deleted_res)
 
-     # add predecessors
+    # add predecessors
     neighbors = []
     for i in update1:
         neighbors.extend(model.predecessors[i])
@@ -48,8 +48,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
             is_complete = 2
         nodes = [robot.start['node']]
         model.GV[robot.start['node']] = robot.id
-        [update_list[robot.id-1],
-            robot] = update_data(nodes, robot, model)
+        [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
         return model, open, robot, is_complete, update_list, ac_time
 
     to_update = []
@@ -65,7 +64,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
     if open.list != []:
         [open, robot] = compute_shortest_path(open, robot, model)
 
-    # # not successful
+    # not successful
     # if robot.csp_flag == False:
     #     robot.actions.append('wait')
     #     nodes = [robot.start['node']]
@@ -86,11 +85,9 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         robot.dirs.append(robot.heading)
         model.GV[robot.start['node']] = robot.id
         robot.res_path.append(robot.start['node'])
-        [update_list[robot.id-1],
-            robot] = update_data(nodes, robot, model)
+        [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
         # update time
-        [robot, ac_time] = action_time_fix(
-            model.edge_time, robot, ac_time, 0, -1)
+        [robot, ac_time] = action_time_fix(model.edge_time, robot, ac_time, 0, -1)
         return model, open, robot, is_complete, update_list, ac_time
     else:
         candids = succ[succ_ind]
@@ -101,10 +98,10 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
     c1 = succ_c+succ_g
 
     # tiebreaking value
-    dtheta = turn_cost(robot.start['node'], candids, model, robot.heading)
     if model.expand_method == 'random':
         tie_breaker = np.random.rand(len(candids))
     elif model.expand_method == 'heading':
+        dtheta = turn_cost(robot.start['node'], candids, model, robot.heading)
         tie_breaker = np.abs(dtheta)
 
     c2 = [tie_breaker, c1]
@@ -135,6 +132,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
     y = model.nodes.y[robot.start['node']]
     robot.res_path.append(robot.start['node'])
     robot.km = robot.km + distance(x, y, slx, sly, model.dist_type)
+    robot.s_last = robot.start['node']
 
     # reservation
     if robot.start['node'] != robot.goal_node:
@@ -142,8 +140,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         nodes.append(s)
         while s != robot.goal_node and len(nodes) < (model.pred_len+k+1):
             succ = model.successors[s]
-            succ_ind = [i for i, n in enumerate(
-                succ) if model.GV[n] in [0, robot.id]]
+            succ_ind = [i for i, n in enumerate(succ) if model.GV[n] in [0, robot.id]]
             candids = succ[succ_ind]
             succ_c = model.succ_cost[s][succ_ind]
             succ_g = np.array(robot.G[candids])
@@ -162,11 +159,9 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         model.GV[node] = robot.id
 
     # update data
-    [update_list[robot.id-1],
-        robot] = update_data(nodes, robot, model)
+    [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
 
     # update time
-    [robot, ac_time] = action_time_fix(
-        model.edge_time, robot, ac_time, dtheta, k)
+    [robot, ac_time] = action_time_fix(model.edge_time, robot, ac_time, dtheta, k)
 
     return model, open, robot, is_complete, update_list, ac_time

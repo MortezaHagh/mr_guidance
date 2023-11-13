@@ -1,8 +1,8 @@
 import numpy as np
-from mrpp_dsl.distance import distance
-from mrpp_dsl.turn_cost import turn_cost
+from mrpp_dsl.utils import distance
+from mrpp_dsl.utils import turn_cost
+from mrpp_dsl.update import update_vertex
 from mrpp_dsl.action_time import action_time
-from mrpp_dsl.update_vertex import update_vertex
 from mrpp_dsl.compute_shortest_path import compute_shortest_path
 
 
@@ -46,8 +46,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
             is_complete = 2
         nodes = [robot.start['node']]
         model.GV[robot.start['node']] = robot.id
-        [update_list[robot.id-1],
-            robot] = update_data(nodes, robot, model)
+        [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
         return model, open, robot, is_complete, update_list, ac_time
 
     to_update = []
@@ -71,8 +70,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         robot.dirs.append(robot.heading)
         model.GV[robot.start['node']] = robot.id
         robot.res_path.append(robot.start['node'])
-        [update_list[robot.id-1],
-            robot] = update_data(nodes, robot, model)
+        [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
         # update time
         [robot, ac_time] = action_time(robot, ac_time, 0, -1)
         return model, open, robot, is_complete, update_list, ac_time
@@ -130,8 +128,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         nodes.append(s)
         while s != robot.goal_node and len(nodes) < (model.pred_len+k+1):
             succ = model.successors[s]
-            succ_ind = [i for i, n in enumerate(
-                succ) if model.GV[n] in [0, robot.id]]
+            succ_ind = [i for i, n in enumerate(succ) if model.GV[n] in [0, robot.id]]
             candids = succ[succ_ind]
             succ_c = model.succ_cost[s][succ_ind]
             succ_g = np.array(robot.G[candids])
@@ -150,8 +147,7 @@ def adapted_dstarlite(model, open, robot, is_complete, update_list, ac_time):
         model.GV[node] = robot.id
 
     # update data
-    [update_list[robot.id-1],
-        robot] = update_data(nodes, robot, model)
+    [update_list[robot.id-1], robot] = update_data(nodes, robot, model)
 
     # update time
     [robot, ac_time] = action_time(robot, ac_time, dtheta, k)

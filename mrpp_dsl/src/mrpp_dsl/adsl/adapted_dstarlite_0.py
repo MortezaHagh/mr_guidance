@@ -1,7 +1,7 @@
 import numpy as np
-from mrpp_dsl.distance import distance
-from mrpp_dsl.turn_cost import turn_cost
-from mrpp_dsl.update_vertex import update_vertex
+from mrpp_dsl.utils import distance
+from mrpp_dsl.utils import turn_cost
+from mrpp_dsl.update import update_vertex
 from mrpp_dsl.compute_shortest_path import compute_shortest_path
 
 

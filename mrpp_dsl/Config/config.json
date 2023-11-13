@@ -1,0 +1,14 @@
+{
+    "adj_type": "4adj",
+    "dist_type": "manhattan",
+    "dist_type2": "manhattan",
+    "expand_method": "heading",
+    "res_len": 4,
+    "pred_len": 100,
+    "edge_time": 6,
+    "map_id": 5,
+    "save_path": "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data",
+    "save_name": "results.csv",
+    "method": "mdsl",
+    "id": 20
+}
