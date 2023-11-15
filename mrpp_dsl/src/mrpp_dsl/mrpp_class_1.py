@@ -1,9 +1,9 @@
 import time
 import numpy as np
 from copy import deepcopy
+from plotter import Plotter
 from mrpp_dsl.evaluate import Path
 from mrpp_dsl.utils import distance
-from mrpp_dsl.utils import turn_cost
 from mrpp_dsl.utils import TopNode, Open
 
 
@@ -12,24 +12,29 @@ class MRPP:
 
         self.model = model
         self.GV = self.model.GV
+        self.GVT = self.model.GVT
         del self.model.GV
+        del self.model.GVT
         self.initialize()
         self.main()
 
     def initialize(self):
+        self.do_plot = False
         self.success = False
         self.open = []
         self.paths = []
         self.robots = []
         self.update_list = []
         self.iters_proc_time = []
+        self.current_nodes = []
         self.end_time = None
         self.start_time = None
         self.proc_times = None
         for robot in self.model.robots:
             self.GV[robot.start_node] = robot.id
+            self.GVT[robot.start_node][robot.id-1] = 0
             self.robots.append(deepcopy(robot))
-            self.update_list.append([])
+            self.update_list.append(set())
             # open
             top_node = TopNode()
             top_node.node = robot.goal_node
@@ -37,57 +42,84 @@ class MRPP:
             top_node.key = [top_node.h_cost+0, 0]
             top_node.ind = 0
             self.open.append(Open(top_node))
-        del self.model.robots
+            self.current_nodes.append(robot.start_node)
+
         # environment changes
-        self.update_list.append([])
+        self.update_list.append(set())
+
+        self.t = 0  # for environment change
+        self.k = 0  # for failure check
+        self.iters_proc_time = []  # run time of each iteration
+        self.ac_time = 0.00  # action times at the end of each iteration
+        self.is_complete = [0 for i in range(self.model.robot_count)]
+        self.robots_env_v = list(range(self.model.robot_count+1))
+
+        # plot
+        if self.do_plot:
+            self.plotter = Plotter(self.model)
+            self.plotter.update1(self.current_nodes)
+        del self.model.robots
 
     def main(self):
 
-        self.t = 1  # for environment change
-        self.k = 0  # for failure check
-        iters_proc_time = []  # run time of each iteration
-        self.ac_time = 0.00  # action times at the end of each iteration
-        robot_list = [i for i in range(self.model.robot_count)]
-        self.is_complete = [0 for i in range(self.model.robot_count)]
+        self.all_csp_flags = True
+        self.success = True
         self.start_time = time.process_time()
+        robot_list = np.array([i for i in range(self.model.robot_count)])
 
         # # multirobot D*Lite PP
         while 0 in self.is_complete:
+
+            #
+            self.all_csp_flags = True
+            if self.do_plot:
+                self.plotter.update2(self.current_nodes)
 
             # prioritize_robot_list
             priority_list = self.cal_priority(robot_list)
             # priority_list = cal_priority_time(model, robots, robot_list)
 
             # loop process time
-            t_start = time.process_time()
+            iter_t_start = time.process_time()
 
             # adapted MR DstarLite
             for r in priority_list:
 
                 # ============================================================
                 self.adapted_dstarlite(r)
+                self.current_nodes[r] = self.robots[r].path[-1]
                 # ============================================================
 
                 # update Robot list
                 if self.is_complete[r] == 2:
-                    robot_list.remove(r)
+                    robot_list = np.delete(robot_list, np.where(robot_list == r))
 
             # loop run time
-            iters_proc_time.append(round(time.process_time()-t_start, 3))
+            self.iters_proc_time.append(round(time.process_time()-iter_t_start, 4))
+            self.t = self.t+1
+            print("t:", self.t)
 
-            # modify action times
-            self.modify_action_times()
+            # # modify action times
+            # self.modify_action_times()
+
+            # if all robots find path
+            # if self.all_csp_flags:
+            #     for r in priority_list:
+            #         self.robots[r].path.extend(self.robots[r].pred_path)
+            #     break
 
             # failure check
-            self.t = self.t+1
             is_failed = self.failure_check(robot_list)
+            if is_failed:
+                self.success = False
+                break
 
             # # update data based on the environmental changes
             # [model, update_list] = update_map(model, update_list, t)
 
         # end - path data
         self.end_time = time.process_time()
-        self.proc_times = round((self.end_time - self.start_time), 4)
+        self.proc_time = round((self.end_time - self.start_time), 4)
         for robot in self.robots:
             self.paths.append(Path(self.model, robot))
 
@@ -96,14 +128,12 @@ class MRPP:
         priority_list = []
         dists = np.array([])
         for i in robot_list:
-            robot = self.robots[i]
-            current_node = robot.path[-1]
+            current_node = self.robots[i].path[-1]
             x = self.model.nodes.x[current_node]
             y = self.model.nodes.y[current_node]
-            d = distance(x, y, robot.xt, robot.yt, self.model.dist_type)
+            d = distance(x, y, self.robots[i].xt, self.robots[i].yt, self.model.dist_type)
             dists = np.append(dists, d)
         inds = np.argsort(dists)
-        robot_list = np.array(robot_list)
         priority_list = robot_list[inds]
         return priority_list
 
@@ -121,7 +151,6 @@ class MRPP:
         times = np.array(times)
         m = [dists, times]
         inds = np.lexsort(m)
-        robot_list = np.array(robot_list)
         priority_list = robot_list[inds]
         return priority_list
 
@@ -139,9 +168,9 @@ class MRPP:
 
     def failure_check(self, robot_list):
         is_failed = False
-        if self.t < 3 or robot_list == []:
+        if self.t < 3 or len(robot_list) == 0:
             self.k = 0
-            return is_failed
+            return False
 
         stop_count = 0
         for r in robot_list:
@@ -151,7 +180,8 @@ class MRPP:
         if stop_count == len(robot_list):
             is_failed = True
             if self.k == 4:
-                raise ("\n**** failed in path planning for all robots ****")
+                return True
+                # raise ("\n**** failed in path planning for all robots ****")
             else:
                 self.k += 1
 
@@ -160,7 +190,11 @@ class MRPP:
         else:
             self.k = 0
 
-        return is_failed
+        return False
+
+    # =================================================================================================
+    # =================================================================================================
+    # =================================================================================================
 
     def action_time(self, ind=None, dtheta=0, k=0):
         t0 = self.robots[ind].times[-1]
@@ -194,18 +228,16 @@ class MRPP:
             self.robots[r_ind].times.append(round(t, 2))
 
         t = t + self.model.edge_time
-        self.robots[r_ind].times.append(round(t, 2))
-
-    # =================================================================================================
-    # =================================================================================================
+        self.robots[r_ind].times.append(round(t, 4))
 
     def update_vertex(self, update_list, r_ind):
         for node in update_list:
             if node != self.robots[r_ind].goal_node:
                 if self.GV[node] in [0, self.robots[r_ind].id]:
                     succ = self.model.successors[node]
+                    succ_ind = [i for i, n in enumerate(succ)]
                     succ_ind = [i for i, n in enumerate(succ) if self.GV[n] in [0, self.robots[r_ind].id]]
-                    if not succ_ind == []:
+                    if succ_ind:
                         succ_ind = np.array(succ_ind)
                         succ_c = np.array(self.model.succ_cost[node])
                         succ_c = succ_c[succ_ind]
@@ -217,11 +249,11 @@ class MRPP:
                 else:
                     self.robots[r_ind].RHS[node] = np.inf
 
-            open_nodes = [op.node for op in self.open[r_ind].list]
-            if node in open_nodes:
-                ind = open_nodes.index(node)
+            if node in self.open[r_ind].nodes:
+                ind = self.open[r_ind].nodes.index(node)
                 self.open[r_ind].list.pop(ind)
                 self.open[r_ind].count -= 1
+                self.open[r_ind].nodes.pop(ind)
 
             if self.robots[r_ind].G[node] != self.robots[r_ind].RHS[node]:
                 self.open[r_ind].count += 1
@@ -236,6 +268,7 @@ class MRPP:
                 op.key = [c+self.robots[r_ind].km+op.h_cost, c]
                 op.ind = self.open[r_ind].count
                 self.open[r_ind].list.append(op)
+                self.open[r_ind].nodes.append(node)
 
     def update_map(self, update_list, t):
 
@@ -250,34 +283,94 @@ class MRPP:
 
             update_list[-1] = self.model.predecessors[new_obst_node]
 
-    # =================================================================================================
-    # =================================================================================================
-
     def update_data(self, nodes, r_ind):
 
         # update res_path
-        if self.GV[self.robots[r_ind].res_path[0]] == self.robots[r_ind].id:
-            self.GV[self.robots[r_ind].res_path[0]] = 0
+        # if self.GV[self.robots[r_ind].res_path[0]] == self.robots[r_ind].id:
+        #     self.GV[self.robots[r_ind].res_path[0]] = 0
         deleted_res = self.robots[r_ind].res_path[0]
-        del self.robots[r_ind].res_path[0]
+        self.robots[r_ind].res_path.pop(0)
 
-        for n in self.robots[r_ind].res_path:
-            self.GV[n] = self.robots[r_ind].id
+        # for n in self.robots[r_ind].res_path:
+        #     self.GV[n] = self.robots[r_ind].id
 
         # nodes to update for other robots
-        update1 = list(set(nodes).symmetric_difference(set(self.robots[r_ind].pred_path)))
+        update1 = set(nodes).symmetric_difference(set(self.robots[r_ind].pred_path))
         self.robots[r_ind].pred_path = nodes
 
-        # res_path
-        if not deleted_res in self.robots[r_ind].res_path:
-            update1.append(deleted_res)
+        # # res_path
+        # if not deleted_res in self.robots[r_ind].res_path:
+        #     update1.add(deleted_res)
 
         # add predecessors
         neighbors = []
         for i in update1:
             neighbors.extend(self.model.predecessors[i])
-        to_update = list(set(update1) | set(neighbors))
+        to_update = update1 | set(neighbors)
         self.update_list[self.robots[r_ind].id-1] = to_update
+
+    def turn_cost(self, start_node, succ, current_dir):
+        dtheta = []
+        y = self.model.nodes.y[start_node]
+        x = self.model.nodes.x[start_node]
+        for i in succ:
+            dy = self.model.nodes.y[i]-y
+            dx = self.model.nodes.x[i]-x
+            theta = np.arctan2(dy, dx)
+            dt = np.arctan2(np.sin(theta-current_dir), np.cos(theta-current_dir))
+            dtheta.append(dt)
+        return dtheta
+
+    def next_node(self, old_start_node, old_heading, r_ind, step=None):
+        step = step + self.t
+        succs = self.model.successors[old_start_node]
+
+        succ_inds = [i for i, n in enumerate(succs) if self.GV[n] in [0, self.robots[r_ind].id]]
+
+        # succ_inds = []
+        # for i, s in enumerate(succs):
+        #     flag = True
+        #     # if self.GV[s] not in [0, self.robots[r_ind].id]:
+        #     #     continue
+        #     for k, v in self.GVT[s].items():
+        #         if v == step or v == -1:
+        #             flag = False
+        #             break
+        #         if v == step-1:
+        #             if len(self.robots[k].pred_path) > (step-self.t-1):
+        #                 if self.robots[k].pred_path[step-self.t-1] == old_start_node:
+        #                     flag = False
+        #                     break
+        #     if flag:
+        #         succ_inds.append(i)
+
+        if not succ_inds:
+            return None, None, None
+
+        candids = succs[succ_inds]
+
+        # new start node
+        succ_c = self.model.succ_cost[old_start_node][succ_inds]
+        succ_g = np.array(self.robots[r_ind].G[candids])
+        costs = succ_c+succ_g
+
+        # tiebreaking value
+        dtheta = self.turn_cost(old_start_node, candids, old_heading)
+        if self.model.expand_method == 'random':
+            tie_breaker = np.random.rand(len(candids))
+        elif self.model.expand_method == 'heading':
+            tie_breaker = np.abs(dtheta)
+
+        costs = [tie_breaker, costs]
+        inds = np.lexsort(costs)
+        dtheta = dtheta[inds[0]]
+        new_heading = old_heading + dtheta
+        new_start_node = candids[inds[0]]
+        return new_start_node, new_heading, dtheta
+
+    # =================================================================================================
+    # =================================================================================================
+    # =================================================================================================
 
     def adapted_dstarlite(self, r_ind):
 
@@ -286,120 +379,118 @@ class MRPP:
             if self.GV[node] == self.robots[r_ind].id:
                 self.GV[node] = 0
 
+        for node in self.robots[r_ind].pred_path_t:
+            self.GVT[node].pop(r_ind, None)
+
         # update update_list after reaching the goal
         if self.is_complete[r_ind] == 1:
             if len(self.robots[r_ind].res_path) == 1:
                 self.is_complete[r_ind] = 2
             nodes = [self.robots[r_ind].start['node']]
             self.GV[self.robots[r_ind].start['node']] = self.robots[r_ind].id
+            self.GVT[self.robots[r_ind].start['node']][r_ind] = -1
             self.update_data(nodes, r_ind)
             return
 
-        to_update = []
-        v = [i for i in range(self.model.robot_count+1) if i != (self.robots[r_ind].id-1)]
+        # update vertex
+        to_update = set()
+        v = [i for i in self.robots_env_v if i != (self.robots[r_ind].id-1)]
         for iv in v:
-            to_update = list(set(to_update) | set(self.update_list[iv]))
-
-        # updateVertex
-        if to_update != []:
+            to_update = to_update | self.update_list[iv]
+        if to_update:
             self.update_vertex(to_update, r_ind)
 
         # compute shortest path
-        if self.open[r_ind].list != []:
+        if self.open[r_ind].list:
             self.compute_shortest_path(r_ind)
 
         # not successful
-        if self.robots[r_ind].csp_flag == False:
+        old_start_node = self.robots[r_ind].start['node']
+        old_heading = self.robots[r_ind].heading
+        if not self.robots[r_ind].csp_flag:
+            self.all_csp_flags = False
             self.robots[r_ind].actions.append('wait')
-            nodes = [self.robots[r_ind].start['node']]
+            nodes = [old_start_node]
             self.robots[r_ind].path.append(nodes[-1])
-            self.robots[r_ind].dirs.append(self.robots[r_ind].heading)
-            self.GV[self.robots[r_ind].start['node']] = self.robots[r_ind].id
-            self.robots[r_ind].res_path.append(self.robots[r_ind].start['node'])
+            self.robots[r_ind].dirs.append(old_heading)
+            self.GV[nodes[-1]] = self.robots[r_ind].id
+            self.GVT[nodes[-1]][r_ind] = self.t+1
+            self.robots[r_ind].res_path.append(old_start_node)
             self.update_data(nodes, r_ind)
-            # update time
-            self.action_time_fix(r_ind=r_ind, dtheta=0, k=-1)
             return
 
-        # candids for new start node
-        succ = self.model.successors[self.robots[r_ind].start['node']]
-        succ_ind = [i for i, n in enumerate(succ) if self.GV[n] in [0, self.robots[r_ind].id]]
-        candids = succ[succ_ind]
+        #
+        step = 1
+        new_start_node, new_heading, dtheta = self.next_node(old_start_node, old_heading, r_ind, step)
+        self.robots[r_ind].heading = new_heading
 
-        # new start node
-        succ_c = self.model.succ_cost[self.robots[r_ind].start['node']][succ_ind]
-        succ_g = np.array(self.robots[r_ind].G[candids])
-        c1 = succ_c+succ_g
-
-        # tiebreaking value
-        dtheta = turn_cost(self.robots[r_ind].start['node'], candids, self.model, self.robots[r_ind].heading)
-        if self.model.expand_method == 'random':
-            tie_breaker = np.random.rand(len(candids))
-        elif self.model.expand_method == 'heading':
-            tie_breaker = np.abs(dtheta)
-
-        c2 = [tie_breaker, c1]
-        inds = np.lexsort(c2)
-        dtheta = dtheta[inds[0]]
-        self.robots[r_ind].heading = self.robots[r_ind].heading + dtheta
-
-        # actions
-        if not round(dtheta, 4) == 0:
-            self.robots[r_ind].actions.append('turn')
-            self.robots[r_ind].dirs.append(self.robots[r_ind].heading)
-            self.robots[r_ind].path.append(self.robots[r_ind].start['node'])
-            self.robots[r_ind].res_path.append(self.robots[r_ind].start['node'])
-            nodes = [self.robots[r_ind].start['node']]
-            k = 1
-        else:
-            nodes = []
-            k = 0
+        # # actions
+        # if not round(dtheta, 4) == 0:
+        #     self.robots[r_ind].actions.append('turn')
+        #     self.robots[r_ind].dirs.append(self.robots[r_ind].heading)
+        #     self.robots[r_ind].path.append(old_start_node)
+        #     self.robots[r_ind].res_path.append(old_start_node)
+        #     nodes = [old_start_node]
+        #     k = 1
+        # else:
+        # nodes_t = []
+        nodes = []
+        k = 0
 
         # new start node and move
         self.robots[r_ind].actions.append('move')
-        self.robots[r_ind].start['node'] = candids[inds[0]]
-        self.robots[r_ind].path.append(self.robots[r_ind].start['node'])
+        self.robots[r_ind].start['node'] = new_start_node
+        self.robots[r_ind].path.append(new_start_node)
         self.robots[r_ind].dirs.append(self.robots[r_ind].heading)
         slx = self.model.nodes.x[self.robots[r_ind].s_last]
         sly = self.model.nodes.y[self.robots[r_ind].s_last]
-        x = self.model.nodes.x[self.robots[r_ind].start['node']]
-        y = self.model.nodes.y[self.robots[r_ind].start['node']]
-        self.robots[r_ind].res_path.append(self.robots[r_ind].start['node'])
+        x = self.model.nodes.x[new_start_node]
+        y = self.model.nodes.y[new_start_node]
+        self.robots[r_ind].res_path.append(new_start_node)
         self.robots[r_ind].km = self.robots[r_ind].km + distance(x, y, slx, sly, self.model.dist_type)
-        self.robots[r_ind].s_last = self.robots[r_ind].start['node']
+        self.robots[r_ind].s_last = new_start_node
 
         # reservation
-        if self.robots[r_ind].start['node'] != self.robots[r_ind].goal_node:
-            s = self.robots[r_ind].start['node']
+        if new_start_node != self.robots[r_ind].goal_node:
+            s = new_start_node
+            h = new_heading
             nodes.append(s)
+            # nodes_t.apped(s)
             while s != self.robots[r_ind].goal_node and len(nodes) < (self.model.pred_len+k+1):
-                succ = self.model.successors[s]
-                succ_ind = [i for i, n in enumerate(succ) if self.GV[n] in [0, self.robots[r_ind].id]]
-                candids = succ[succ_ind]
-                succ_c = self.model.succ_cost[s][succ_ind]
-                succ_g = np.array(self.robots[r_ind].G[candids])
-                rand_ = np.random.rand(len(candids))
-                c1 = succ_c+succ_g
-                c2 = [rand_, c1]
-                inds = np.lexsort(c2)
-                s = candids[inds[0]]
-                nodes.append(s)
+                step += 1
+                s, h, _ = self.next_node(s, h, r_ind, step)
+                if s is None:
+                    nodes = [new_start_node]
+                    # nodes_t = [new_start_node]
+                    print("Failed to")
+                    break
+                # nodes_t.append(s)
+                # if len(nodes) < (self.model.pred_len+k+1):
+                    # nodes.append(s)
         else:
+            s = self.robots[r_ind].goal_node
             self.is_complete[r_ind] = 1
-            nodes.append(self.robots[r_ind].goal_node)
+            nodes.append(s)
+            # nodes_t.append(s)
 
         # update GV of new path
         for node in nodes:
             self.GV[node] = self.robots[r_ind].id
 
+        # #
+        # for s in nodes_t:
+        #     self.GVT[s][r_ind] = self.t + step
+        #     self.robots[r_ind].pred_path_t.append(s)
+
         # update data
         self.update_data(nodes, r_ind)
 
-        # update time
-        self.action_time_fix(r_ind, dtheta, k)
+        # # update time
+        # self.action_time_fix(r_ind, dtheta, k)
 
         return
 
+    # =================================================================================================
     # =================================================================================================
     # =================================================================================================
 
@@ -434,7 +525,9 @@ class MRPP:
         c = min(self.robots[r_ind].G[start['node']], self.robots[r_ind].RHS[start['node']])
         start['key'] = [c+self.robots[r_ind].km, c]
 
-        while self.compare_keys(top_node.key, start['key']) or self.robots[r_ind].RHS[start['node']] != self.robots[r_ind].G[start['node']]:
+        while self.compare_keys(
+                top_node.key, start['key']) or (
+                self.robots[r_ind].RHS[start['node']] != self.robots[r_ind].G[start['node']]):
             csp_flag = True
             k_old = top_node.key
             k_new = min(self.robots[r_ind].G[top_node.node], self.robots[r_ind].RHS[top_node.node]) + \
@@ -442,6 +535,7 @@ class MRPP:
 
             # remove topkey from open
             self.open[r_ind].list.pop(top_node.ind)
+            self.open[r_ind].nodes.pop(top_node.ind)
             self.open[r_ind].count = self.open[r_ind].count - 1
 
             # update vertex
@@ -450,6 +544,7 @@ class MRPP:
                 self.open[r_ind].list.append(top_node)
                 self.open[r_ind].list[-1].key = k_new
                 self.open[r_ind].count += 1
+                self.open[r_ind].nodes.append(top_node.node)
             else:
                 if self.robots[r_ind].G[top_node.node] > self.robots[r_ind].RHS[top_node.node]:
                     self.robots[r_ind].G[top_node.node] = self.robots[r_ind].RHS[top_node.node]
@@ -463,7 +558,7 @@ class MRPP:
                 csp_flag = False
                 break
             #
-            if self.open[r_ind].list == []:
+            if not self.open[r_ind].list:
                 break
 
             # select top key

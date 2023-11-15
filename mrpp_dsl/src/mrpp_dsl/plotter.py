@@ -1,3 +1,4 @@
+import time
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import matplotlib.animation as animation
@@ -92,6 +93,30 @@ class Plotter:
         self.anim = animation.FuncAnimation(
             self.fig, self.ani_update, init_func=self.ani_init, frames=self.lmax, repeat=False, interval=500,
             blit=True)
+
+    def update1(self, nodes):
+        x = [self.model.nodes.x[n] for n in nodes]
+        y = [self.model.nodes.y[n] for n in nodes]
+        n = len(x)
+        self.lineu = []
+        for i in range(n):
+            line1, = self.ax.plot(x[i], y[i], 'o', color=self.colors(i))
+            self.lineu.append(line1)
+
+    def update2(self, nodes):
+
+        x = [self.model.nodes.x[n] for n in nodes]
+        y = [self.model.nodes.y[n] for n in nodes]
+
+        for i, l in enumerate(self.lineu):
+            # updating data values
+            l.set_xdata(x[i])
+            l.set_ydata(y[i])
+
+        # drawing updated values
+        self.fig.canvas.draw()
+        self.fig.canvas.flush_events()
+        time.sleep(0.1)
 
 
 if __name__ == '__main__':

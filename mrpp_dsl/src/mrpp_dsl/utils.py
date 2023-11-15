@@ -15,6 +15,8 @@ class Open(object):
     def __init__(self, top_node):
         self.list = [top_node]
         self.count = 1
+        self.nodes = [top_node.node]
+        # self.heap = [((top_node.key[0], top_node.key[1], np.random.rand()), top_node)]
 
 
 def distance(x1, y1, x2, y2, type):

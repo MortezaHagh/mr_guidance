@@ -1,5 +1,5 @@
-# from mrpp import MRPP
-from mrpp_class import MRPP
+# mrpp_class_1, mrpp_class_2
+from mrpp_class_2 import MRPP
 from copy import deepcopy
 from config import Config
 from evaluate import Evaluate
@@ -17,7 +17,7 @@ model_i = deepcopy(model)
 mrpp_obj = MRPP(model)
 
 # evaluate
-eval_obj = Evaluate(mrpp_obj.paths, mrpp_obj.iters_proc_time, settings, model_i)
+eval_obj = Evaluate(mrpp_obj, settings, model_i)
 
 # plot - print - save results
 save_plot_results(model_i, eval_obj)

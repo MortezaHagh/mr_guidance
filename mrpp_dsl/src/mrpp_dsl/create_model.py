@@ -3,6 +3,25 @@ import matplotlib.pyplot as plt
 from mrpp_dsl.model_inputs import ModelInputs
 
 
+def complete_robot(self, nodes_count, id):
+    self.km = 0
+    self.id = id+1
+    self.csp_flag = True
+    self.s_goal = self.goal_node
+    self.s_last = self.start_node
+    self.path = [self.start_node]       # traversed path
+    self.pred_path = [self.start_node]  # planned path
+    self.pred_path_t = [self.start_node]  # planned path
+    self.G = np.inf*np.ones(nodes_count)
+    self.RHS = np.inf*np.ones(nodes_count)
+    self.RHS[self.goal_node] = 0
+    self.start = {'node': self.start_node, 'key': np.inf*np.ones(2)}
+    self.times = [0]
+    self.actions = ['wait']
+    self.dirs = [self.heading]
+    self.res_path = [self.start_node]  # reserved path for traverse
+
+
 class Map(object):
     def __init__(self, inputs):
         self.lim = inputs.lim
@@ -24,34 +43,20 @@ class Robot(object):
         self.heading = np.deg2rad(heading)
         self.start_node = (self.ys - map.y_min)*(map.nx) + self.xs+abs(map.x_min)
         self.goal_node = (self.yt - map.y_min)*(map.nx) + self.xt+abs(map.x_min)
-
-        self.km = 0
-        self.id = id+1
-        self.csp_flag = True
-        self.s_goal = self.goal_node
-        self.s_last = self.start_node
-        self.path = [self.start_node]       # traversed path
-        self.pred_path = [self.start_node]  # planned path
-        self.G = np.inf*np.ones(nodes_count)
-        self.RHS = np.inf*np.ones(nodes_count)
-        self.RHS[self.goal_node] = 0
-        self.start = {'node': self.start_node, 'key': np.inf*np.ones(2)}
-        self.times = [0]
-        self.actions = ['wait']
-        self.dirs = [self.heading]
-        self.res_path = [self.start_node]  # reserved path for traverse
+        complete_robot(self, nodes_count, id)
 
 
 class RobotN(object):
-    def __init__(self, nodes, start_node, goal_node, heading):
+    def __init__(self, nodes, start_node, goal_node, heading, id, nodes_count):
 
         self.xs = nodes.x[start_node]
         self.ys = nodes.y[start_node]
         self.xt = nodes.x[goal_node]
         self.yt = nodes.y[goal_node]
-        self.dir = np.deg2rad(heading)
+        self.heading = np.deg2rad(heading)
         self.start_node = start_node
         self.goal_node = goal_node
+        complete_robot(self, nodes_count, id)
 
 
 class Obstacles(object):
@@ -80,24 +85,24 @@ class Nodes(object):
 
 
 class CreateModel(object):
-    def __init__(self, map_id=4):
+    def __init__(self, settings):
         print('Create Base Model')
 
         # model inputs
-        inputs = ModelInputs(map_id)
+        inputs = ModelInputs(settings)
 
         # Map
         map = Map(inputs)
         self.map = map
+
+        # Nodes
+        self.nodes = Nodes(map)
 
         # Obstacles
         if inputs.method == "node":
             self.obsts = ObstaclesN(self.nodes, inputs)
         else:  # coords
             self.obsts = Obstacles(map, inputs)
-
-        # Nodes
-        self.nodes = Nodes(map)
 
         # Robot
         self.robot_count = inputs.robot_count
@@ -108,7 +113,7 @@ class CreateModel(object):
             s_nodes = inputs.s_nodes
             g_nodes = inputs.g_nodes
             for i in range(self.robot_count):
-                self.robots.append(RobotN(self.nodes, s_nodes[i], g_nodes[i], heading[i]))
+                self.robots.append(RobotN(self.nodes, s_nodes[i], g_nodes[i], heading[i], i, self.nodes.count))
         else:  # coords
             xs = inputs.xs
             ys = inputs.ys

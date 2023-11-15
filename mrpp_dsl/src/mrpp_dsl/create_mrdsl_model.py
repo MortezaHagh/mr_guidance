@@ -3,8 +3,8 @@ from mrpp_dsl.create_model import CreateModel
 
 
 class CreateDstarLiteModel(CreateModel):
-    def __init__(self, settings=None):
-        CreateModel.__init__(self, settings.map_id)
+    def __init__(self, settings):
+        CreateModel.__init__(self, settings)
 
         print('Create DstarLite Model from Base Model')
 
@@ -24,6 +24,7 @@ class CreateDstarLiteModel(CreateModel):
 
         self.res_len = settings.res_len
         self.pred_len = settings.pred_len
+        self.pred_len_t = settings.pred_len_t
         self.adj_type = settings.adj_type
         self.edge_time = settings.edge_time
         self.dist_type = settings.dist_type
@@ -32,6 +33,7 @@ class CreateDstarLiteModel(CreateModel):
 
         # successors and predecessors, GV
         GV = np.zeros(self.nodes.count)
+        GVT = [{} for i in range(self.nodes.count)]
         successors = [np.array([], dtype='int') for i in range(self.nodes.count)]
         succ_cost = [np.array([]) for i in range(self.nodes.count)]
         predecessors = [np.array([], dtype='int') for i in range(self.nodes.count)]
@@ -65,6 +67,7 @@ class CreateDstarLiteModel(CreateModel):
                             pred_cost[new_node] = np.append(pred_cost[new_node], cost)
             else:
                 GV[inode] = -1
+                GVT[inode][-1] = -1
 
         #
         self.successors = successors
@@ -72,6 +75,7 @@ class CreateDstarLiteModel(CreateModel):
         self.predecessors = predecessors
         self.pred_cost = pred_cost
         self.GV = GV
+        self.GVT = GVT
 
 
 if __name__ == '__main__':

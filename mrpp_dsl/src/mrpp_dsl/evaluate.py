@@ -142,10 +142,10 @@ class Path(object):
 
 
 class Evaluate:
-    def __init__(self, paths, iters_proc_time, settings, model):
+    def __init__(self, mrpp_obj, settings, model):
 
         self.model = model
-        self.paths = paths
+        self.paths = mrpp_obj.paths
         self.succeeded = True
         self.is_col = False
         self.coll_list = []
@@ -157,10 +157,10 @@ class Evaluate:
         self.total_length = 0
         self.total_smoothness = 0
         self. max_time = 0
-        self.proc_time = round(sum(iters_proc_time), 3)
+        self.proc_time = mrpp_obj.proc_time
 
-        self.n_expanded_1 = 0
-        self.n_expanded_2 = 0
+        self.n_expanded_1 = mrpp_obj.t
+        self.n_expanded_2 = mrpp_obj.mean_iters_proc_time
         self.n_expanded_3 = 0
         self.n_unique = 0
         self.n_opened = 0
@@ -168,7 +168,7 @@ class Evaluate:
         self.n_final_open = 0
         self.n_closed = 0
 
-        for p in paths:
+        for p in self.paths:
             self.total_length += p.length
             self.total_angles += p.smoothness
             self.total_smoothness += p.smoothness
@@ -176,21 +176,46 @@ class Evaluate:
             self.makespan = max(self.makespan, p.makespan)
             self.max_steps = max(self.max_steps, p.steps_n)
             self.max_time = max(self. max_time, p.times[-1])
+            self.total_steps += p.steps_n
 
         # collision check
-        self.is_col = collision_check(paths)
+        self.is_col = collision_check(self.paths)
         if self.is_col:
             self.succeeded = False
 
         # record results
         self.record(settings)
 
-    def record(self, setting_result):
+    def record(self, settings):
 
-        csv_path = os.path.join(setting_result.save_path, setting_result.save_name)
+        self.fields = ["id", "method", "succ", "nr", "max_indep", "max_steps", "total_steps", "proc_time",
+                       "n_expanded_1", "n_expanded_2", "n_expanded_3", "n_unique", "n_opened", "n_reopened",
+                       "n_final_open", "n_closed"]
+
+        if settings.simple_case:
+            csv_path = os.path.join(settings.simple_save_path, settings.simple_save_name)
+        else:
+            save_base_path = os.path.join(settings.save_path, settings.model_folder_name)
+            csv_path = os.path.join(save_base_path, "n_"+str(settings.nr)) + ".csv"
+
         with open(csv_path, 'a', newline='') as file:
             writer = csv.writer(file)
-            writer.writerow([setting_result.id, setting_result.method,
+            # writer.writerow(self.fields)
+            writer.writerow([settings.id, settings.method,
                              self.succeeded, self.model.robot_count, 0, self.max_steps, self.total_steps,
                              self.proc_time, self.n_expanded_1, self.n_expanded_2, self.n_expanded_3, self.n_unique,
                              self.n_opened, self.n_reopened, self.n_final_open, self.n_closed])
+
+
+def init_record(settings):
+
+    fields = ["id", "method", "succ", "nr", "max_indep", "max_steps", "total_steps", "proc_time",
+              "n_expanded_1", "n_expanded_2", "n_expanded_3", "n_unique", "n_opened", "n_reopened",
+              "n_final_open", "n_closed"]
+
+    save_base_path = os.path.join(settings.save_path, settings.model_folder_name)
+    csv_path = os.path.join(save_base_path, "n_"+str(settings.nr)) + ".csv"
+    with open(csv_path, 'w+', newline='') as file:
+        writer = csv.writer(file)
+        writer.writerow(fields)
+        writer.writerow([settings.id, settings.method])

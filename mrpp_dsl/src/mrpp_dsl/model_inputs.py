@@ -1,11 +1,15 @@
+import os
+import json
 
 
 class ModelInputs():
-    def __init__(self, map_id=4, nr=None):
+    def __init__(self, settings):
         print("Inputs for creating model")
 
         #
-        self.nr = nr
+        map_id = settings.map_id
+        self.nr = settings.nr
+        self.settings = settings
 
         #
         self.method = "coords"  # coords
@@ -38,8 +42,10 @@ class ModelInputs():
             self.map4()
         elif map_id == 5:
             self.map5()
-        else:
+        elif map_id == 6:
             self.map_ware1()
+        elif map_id == 100:
+            self.from_json()
 
     def map1(self):
 
@@ -230,3 +236,42 @@ class ModelInputs():
         self.ys = [1]
         self.xt = [1]
         self.yt = [10]
+
+    def from_json(self):
+
+        nr = self.nr
+
+        if self.settings.simple_case:
+            c_model_path = self.settings.simple_model_path
+        else:
+            model_base_path = os.path.join(self.settings.model_path, self.settings.model_folder_name)
+            model_base_path = os.path.join(model_base_path, self.settings.model_base_name)
+            c_model_path = model_base_path + str(self.settings.model_ind) + ".json"
+
+        with open(c_model_path, "r") as f:
+            model = json.load(f)
+
+        #
+        self.method = model["method"]
+
+        self.lim = model["lim"]
+        self.x_min = model["x_min"]
+        self.y_min = model["y_min"]
+        self.x_max = model["x_max"]
+        self.y_max = model["y_max"]
+
+        self.obst_count = model["obst_count"]
+        self.robot_count = nr  # model["robot_count"]
+        self.heading = model["heading"][:nr+1]
+
+        if self.method == "coords":
+            self.x_obst = model["x_obst"]
+            self.y_obst = model["y_obst"]
+            self.xs = model["xs"][:nr+1]
+            self.ys = model["ys"][:nr+1]
+            self.xt = model["xt"][:nr+1]
+            self.yt = model["yt"][:nr+1]
+        elif self.method == "node":
+            self.obst_nodes = model["obst_nodes"]
+            self.s_nodes = model["s_nodes"][:nr+1]
+            self.g_nodes = model["g_nodes"][:nr+1]
