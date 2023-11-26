@@ -34,12 +34,13 @@ class Map(object):
 
 
 class Robot(object):
-    def __init__(self, map, xs, ys, xt, yt, heading, id, nodes_count):
+    def __init__(self, map, xs, ys, xt, yt, heading, ts, id, nodes_count):
 
         self.xs = xs
         self.ys = ys
         self.xt = xt
         self.yt = yt
+        self.ts = ts
         self.heading = np.deg2rad(heading)
         self.start_node = (self.ys - map.y_min)*(map.nx) + self.xs+abs(map.x_min)
         self.goal_node = (self.yt - map.y_min)*(map.nx) + self.xt+abs(map.x_min)
@@ -47,13 +48,14 @@ class Robot(object):
 
 
 class RobotN(object):
-    def __init__(self, nodes, start_node, goal_node, heading, id, nodes_count):
+    def __init__(self, nodes, start_node, goal_node, heading, ts, id, nodes_count):
 
         self.xs = nodes.x[start_node]
         self.ys = nodes.y[start_node]
         self.xt = nodes.x[goal_node]
         self.yt = nodes.y[goal_node]
         self.heading = np.deg2rad(heading)
+        self.ts = ts
         self.start_node = start_node
         self.goal_node = goal_node
         complete_robot(self, nodes_count, id)
@@ -112,15 +114,17 @@ class CreateModel(object):
         if inputs.method == "node":
             s_nodes = inputs.s_nodes
             g_nodes = inputs.g_nodes
+            ts = inputs.ts
             for i in range(self.robot_count):
-                self.robots.append(RobotN(self.nodes, s_nodes[i], g_nodes[i], heading[i], i, self.nodes.count))
+                self.robots.append(RobotN(self.nodes, s_nodes[i], g_nodes[i], heading[i], ts[i], i, self.nodes.count))
         else:  # coords
             xs = inputs.xs
             ys = inputs.ys
             xt = inputs.xt
             yt = inputs.yt
+            ts = inputs.ts
             for i in range(self.robot_count):
-                self.robots.append(Robot(map, xs[i], ys[i], xt[i], yt[i], heading[i], i, self.nodes.count))
+                self.robots.append(Robot(map, xs[i], ys[i], xt[i], yt[i], heading[i], ts[i], i, self.nodes.count))
 
 
 if __name__ == '__main__':

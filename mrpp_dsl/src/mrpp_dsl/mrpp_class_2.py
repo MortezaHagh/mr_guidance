@@ -19,7 +19,7 @@ class MRPP:
         self.main()
 
     def initialize(self):
-        self.do_plot = False
+        self.do_plot = True
         self.success = False
         self.open = []
         self.paths = []
@@ -74,7 +74,8 @@ class MRPP:
             #
             self.all_csp_flags = True
             if self.do_plot:
-                self.plotter.update2(self.current_nodes)
+                # self.plotter.update2(self.current_nodes)
+                self.plotter.update3(self.robots)
 
             # prioritize_robot_list
             priority_list = self.cal_priority(robot_list)
@@ -85,6 +86,9 @@ class MRPP:
 
             # adapted MR DstarLite
             for r in priority_list:
+
+                # if self.robots[r].ts > self.t:
+                #     continue
 
                 # ============================================================
                 self.adapted_dstarlite(r)
@@ -110,7 +114,7 @@ class MRPP:
             #     break
 
             # failure check
-            is_failed = self.failure_check(robot_list)
+            is_failed = self.failure_check(priority_list)
             if is_failed:
                 self.success = False
                 break
@@ -127,9 +131,10 @@ class MRPP:
 
     def cal_priority(self, robot_list):
         '''calculate robots priority based on distance'''
+        robot_list_ = [r for r in robot_list if self.robots[r].ts < self.t]
         priority_list = []
         dists = np.array([])
-        for i in robot_list:
+        for i in robot_list_:
             current_node = self.robots[i].path[-1]
             x = self.model.nodes.x[current_node]
             y = self.model.nodes.y[current_node]

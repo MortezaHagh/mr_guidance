@@ -6,9 +6,9 @@ import matplotlib.animation as animation
 
 class Plotter:
     def __init__(self, model):
-        # plt.ion()
+        plt.ion()
         self.fig, self.ax = plt.subplots(1, 1)
-        self.ax.set_title('MRPP')
+        # self.ax.set_title('MRPP')
         self.ax.axis('equal')
         self.ax.axis("off")
         self.ax.axis([model.map.x_min-1, model.map.x_max+1,
@@ -22,9 +22,9 @@ class Plotter:
         colors = plt.cm.get_cmap('rainbow', self.model.robot_count)
         self.colors = colors
         for i, robot in enumerate(self.model.robots):
-            self.ax.plot(robot.xs, robot.ys, marker='s', markersize=10,
+            self.ax.plot(robot.xs, robot.ys, marker='s', markersize=6,
                          markeredgecolor=colors(i), markerfacecolor=colors(i))
-            self.ax.plot(robot.xt, robot.yt, marker='p', markersize=10,
+            self.ax.plot(robot.xt, robot.yt, marker='p', markersize=7,
                          markeredgecolor=colors(i), markerfacecolor=colors(i))
             # text
             self.ax.text(
@@ -36,7 +36,7 @@ class Plotter:
 
         # # Obstacles
         self.ax.plot(self.model.obsts.x, self.model.obsts.y, 'o',
-                     markersize=5, markeredgecolor='k', markerfacecolor='k')
+                     markersize=6, markeredgecolor='k', markerfacecolor='k')
 
         # Walls
         lx = self.model.map.x_max-self.model.map.x_min + 1
@@ -49,7 +49,7 @@ class Plotter:
         colors = plt.cm.get_cmap('rainbow', len(paths))
         for i, p in enumerate(paths):
             self.ax.plot(p.x, p.y, color=colors(i), linewidth=1)
-            self.ax.plot(p.x, p.y, 'o', markersize=4,
+            self.ax.plot(p.x, p.y, 'o', markersize=3,
                          markeredgecolor=colors(i), markerfacecolor=colors(i))
 
     def plot_anim(self, paths):
@@ -61,7 +61,7 @@ class Plotter:
 
         for i, p in enumerate(paths):
             line[i], = self.ax.plot(p.x[0], p.y[0], 'o', markerfacecolor=self.colors(i),
-                                    markeredgecolor=self.colors(i), markersize=5)
+                                    markeredgecolor=self.colors(i), markersize=3)
             line[i+robot_count], = self.ax.plot(p.x[0:2], p.y[0:2],
                                                 color=self.colors(i), linewidth=2)
 
@@ -100,7 +100,7 @@ class Plotter:
         n = len(x)
         self.lineu = []
         for i in range(n):
-            line1, = self.ax.plot(x[i], y[i], 'o', color=self.colors(i))
+            line1, = self.ax.plot([x[i], x[i]], [y[i], y[i]], '-o', color=self.colors(i))
             self.lineu.append(line1)
 
     def update2(self, nodes):
@@ -118,9 +118,26 @@ class Plotter:
         self.fig.canvas.flush_events()
         time.sleep(0.1)
 
+    def update3(self, robots):
+
+        x = [[self.model.nodes.x[n] for n in r.path] for r in robots]
+        y = [[self.model.nodes.y[n] for n in r.path] for r in robots]
+
+        for i, l in enumerate(self.lineu):
+            # updating data values
+            l.set_xdata(x[i])
+            l.set_ydata(y[i])
+
+        # drawing updated values
+        self.fig.canvas.draw()
+        self.fig.canvas.flush_events()
+        time.sleep(0.1)
+
 
 if __name__ == '__main__':
+    from config import Config
     from create_model import CreateModel
-    model = CreateModel()
+    settings = Config()
+    model = CreateModel(settings)
     plotter = Plotter(model)
     plt.show()

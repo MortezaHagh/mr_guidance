@@ -26,6 +26,7 @@ class ModelInputs():
         self.heading = None
         self.xs = None
         self.ys = None
+        self.ts = None
         self.xt = None
         self.yt = None
         self.s_nodes = None
@@ -44,6 +45,8 @@ class ModelInputs():
             self.map5()
         elif map_id == 6:
             self.map_ware1()
+        elif map_id == 7:
+            self.map7()
         elif map_id == 100:
             self.from_json()
 
@@ -237,6 +240,38 @@ class ModelInputs():
         self.xt = [1]
         self.yt = [10]
 
+    def map7(self):
+
+        # area
+        lim = 21
+        self.lim = lim
+        self.x_min = 0
+        self.y_min = 0
+        self.x_max = 26
+        self.y_max = lim
+
+        # obstacles
+        xc1 = [3, 3, 3, 5, 5, 5, 7, 7, 7, 9, 9, 9, 11, 11, 11]
+        yc1 = [3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5]
+
+        xc2 = xc1*3
+        yc2 = yc1 + [y+6 for y in yc1] + [y+11 for y in yc1]  # + [y+16 for y in yc1]
+
+        xc3 = [x+12 for x in xc2]
+        yc3 = yc2
+
+        self.x_obst = xc2 + xc3
+        self.y_obst = yc2 + yc3
+
+        # robots
+        self.robot_count = 8
+        self.heading = [0, 0, 0, 0, 0, 0, 0, 0]
+        self.xs = [1, 3, 5, 7, 1, 3, 5, 7]
+        self.ys = [1, 1, 1, 1, 17, 17, 17, 17]
+        self.xt = [16, 18, 20, 22, 17, 19, 21, 23]
+        self.yt = [15, 15, 15, 15, 1, 1, 1, 1]
+        self.ts = [i*4 for i in range(self.robot_count)]
+
     def from_json(self):
 
         nr = self.nr
@@ -275,3 +310,7 @@ class ModelInputs():
             self.obst_nodes = model["obst_nodes"]
             self.s_nodes = model["s_nodes"][:nr+1]
             self.g_nodes = model["g_nodes"][:nr+1]
+
+
+if __name__ == "__main__":
+    m = ModelInputs()
