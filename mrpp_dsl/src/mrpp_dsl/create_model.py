@@ -42,8 +42,8 @@ class Robot(object):
         self.yt = yt
         self.ts = ts
         self.heading = np.deg2rad(heading)
-        self.start_node = (self.ys - map.y_min)*(map.nx) + self.xs+abs(map.x_min)
-        self.goal_node = (self.yt - map.y_min)*(map.nx) + self.xt+abs(map.x_min)
+        self.start_node = (self.ys - map.y_min)*(map.nx) + self.xs-map.x_min
+        self.goal_node = (self.yt - map.y_min)*(map.nx) + self.xt-map.x_min
         complete_robot(self, nodes_count, id)
 
 

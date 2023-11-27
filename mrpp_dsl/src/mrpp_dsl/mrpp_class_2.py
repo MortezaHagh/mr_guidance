@@ -73,9 +73,6 @@ class MRPP:
 
             #
             self.all_csp_flags = True
-            if self.do_plot:
-                # self.plotter.update2(self.current_nodes)
-                self.plotter.update3(self.robots)
 
             # prioritize_robot_list
             priority_list = self.cal_priority(robot_list)
@@ -99,10 +96,14 @@ class MRPP:
                 if self.is_complete[r] == 2:
                     robot_list = np.delete(robot_list, np.where(robot_list == r))
 
+                if self.do_plot:
+                    # self.plotter.update2(self.current_nodes)
+                    self.plotter.update3(self.robots, self.t)
+
             # loop run time
             self.iters_proc_time.append(round(time.process_time()-iter_t_start, 4))
             self.t = self.t+1
-            print("t:", self.t)
+            # print("t:", self.t)
 
             # # modify action times
             # self.modify_action_times()
@@ -116,6 +117,7 @@ class MRPP:
             # failure check
             is_failed = self.failure_check(priority_list)
             if is_failed:
+                print(" failed ==================")
                 self.success = False
                 break
 
@@ -131,7 +133,13 @@ class MRPP:
 
     def cal_priority(self, robot_list):
         '''calculate robots priority based on distance'''
-        robot_list_ = [r for r in robot_list if self.robots[r].ts < self.t]
+        robot_list_ = []
+        for r in robot_list:
+            if self.robots[r].ts >= self.t:
+                self.robots[r].path.append(self.robots[r].path[-1])
+            else:
+                robot_list_.append(r)
+        # robot_list_ = [r for r in robot_list if self.robots[r].ts < self.t]
         priority_list = []
         dists = np.array([])
         for i in robot_list_:
@@ -332,6 +340,11 @@ class MRPP:
         step_ = step + self.t
         succs = self.model.successors[old_start_node]
 
+        succs = [s for s in succs if s not in self.robots[r_ind].path]
+        if not succs:
+            return None, None, None
+        succs = np.array(succs)
+
         # succ_inds = [i for i, n in enumerate(succs) if self.GV[n] in [0, self.robots[r_ind].id]]
 
         succ_inds = []
@@ -357,8 +370,10 @@ class MRPP:
         candids = succs[succ_inds]
 
         # new start node
+        g_old_start = self.robots[r_ind].G[old_start_node]
         succ_c = self.model.succ_cost[old_start_node][succ_inds]
         succ_g = np.array(self.robots[r_ind].G[candids])
+
         costs = succ_c+succ_g
 
         # tiebreaking value
@@ -368,8 +383,12 @@ class MRPP:
         elif self.model.expand_method == 'heading':
             tie_breaker = np.abs(dtheta)
 
-        costs = [tie_breaker, costs]
-        inds = np.lexsort(costs)
+        costss = [tie_breaker, costs]
+        inds = np.lexsort(costss)
+
+        if (g_old_start+0) < costs[inds[0]]:
+            return None, None, None
+
         dtheta = dtheta[inds[0]]
         new_heading = old_heading + dtheta
         new_start_node = candids[inds[0]]
@@ -430,6 +449,21 @@ class MRPP:
         #
         step = 1
         new_start_node, new_heading, dtheta = self.next_node(old_start_node, old_heading, r_ind, step)
+
+        # not successful
+        if not new_start_node:
+            self.robots[r_ind].csp_flag = False
+            self.all_csp_flags = False
+            self.robots[r_ind].actions.append('wait')
+            nodes = [old_start_node]
+            self.robots[r_ind].path.append(nodes[-1])
+            self.robots[r_ind].dirs.append(old_heading)
+            self.GV[nodes[-1]] = self.robots[r_ind].id
+            self.GVT[nodes[-1]][r_ind] = self.t+1
+            self.robots[r_ind].res_path.append(old_start_node)
+            self.update_data(nodes, r_ind)
+            return
+
         self.robots[r_ind].heading = new_heading
 
         # # actions

@@ -1,5 +1,6 @@
 import os
 import json
+import numpy as np
 
 
 class ModelInputs():
@@ -34,7 +35,7 @@ class ModelInputs():
 
         #
         if map_id == 1:
-            self.map1()
+            self.map1_2()
         elif map_id == 2:
             self.map2()
         elif map_id == 3:
@@ -49,6 +50,9 @@ class ModelInputs():
             self.map7()
         elif map_id == 100:
             self.from_json()
+
+        if self.ts is None:
+            self.ts = [i*2 for i in range(self.robot_count)]
 
     def map1(self):
 
@@ -81,6 +85,47 @@ class ModelInputs():
         self.ys = [11, 13, 7, 1]
         self.xt = [14, 20, 1, 20]
         self.yt = [17, 13, 12, 20]
+
+    def map1_2(self):
+
+        # area
+        lim = 20
+        self.lim = lim
+        self.x_min = 0
+        self.y_min = 0
+        self.x_max = 20
+        self.y_max = lim
+
+        # obstacles
+        xc1 = [1, 1, 2, 2, 3, 3, 5, 5, 6, 6, 7, 7]
+        yc1 = [3, 5, 3, 5, 3, 5, 3, 5, 3, 5, 3, 5]
+
+        xc2 = xc1*3
+        yc2 = yc1 + [y+6 for y in yc1] + \
+            [y+12 for y in yc1]
+
+        xc3 = [x+12 for x in xc2]
+        yc3 = yc2
+
+        xc4 = [9, 9, 9, 11, 11, 11]
+        yc4 = [4, 5, 6, 4, 5, 6]
+
+        xc44 = xc4*3
+        yc44 = yc4 + [y+5 for y in yc4] + [y+10 for y in yc4]
+
+        xc5 = [10, 10, 10]
+        yc5 = [9, 10, 11]
+
+        self.x_obst = xc2 + xc3 + xc44 + xc5
+        self.y_obst = yc2 + yc3 + yc44 + yc5
+
+        # robots
+        self.robot_count = 5
+        self.heading = [0, 0, 0, 0, 0, 0]
+        self.xs = [2, 18, 18, 11, 6, 13]
+        self.ys = [4, 4, 10, 1, 10, 1]
+        self.xt = [18, 2, 6, 8, 15, 12]
+        self.yt = [16, 16, 6, 19, 6, 19]
 
     def map2(self):
 
@@ -272,6 +317,47 @@ class ModelInputs():
         self.yt = [15, 15, 15, 15, 1, 1, 1, 1]
         self.ts = [i*4 for i in range(self.robot_count)]
 
+    def map_8(self):
+        """l: 16, with 20% obstacles, random
+        Based on OD Paper
+        """
+
+        #
+        self.method = "node"  # coords
+
+        # area
+        lim = 16
+        self.lim = lim
+        self.x_min = 1
+        self.y_min = 1
+        self.x_max = lim
+        self.y_max = lim
+        self.nx = self.x_max - self.x_min + 1
+        self.ny = self.y_max - self.y_min + 1
+        self.node_count = self.nx*self.ny  # 1024
+
+        #
+        rnd_inds = np.random.permutation(self.node_count)
+        rnd_inds = [int(r) for r in rnd_inds]
+
+        # obstacles
+        obst_count = int(.4 * self.node_count)
+        self.obst_nodes = [rnd_inds[i] for i in range(obst_count)]
+
+        # robots
+        robot_count = int((self.node_count-obst_count)/2) - 1
+        self.robot_count = robot_count
+        self.heading = [0.0 for i in range(robot_count)]
+        self.s_nodes = [rnd_inds[i] for i in range(obst_count, obst_count+robot_count)]
+        self.g_nodes = [rnd_inds[i] for i in range(obst_count+robot_count, obst_count+2*robot_count)]
+
+        # save model as json file
+        name = "model_16x16_i" + str(self.ind) + ".json"
+        model_path = "/home/piotr/dev/MRPP/MRPP-Py/zMethod_Handler/Models/Models_16x16_obst40_1"
+        model_name = os.path.join(model_path, name)
+        with open(model_name, "w") as f:
+            json.dump(self.__dict__, f)
+
     def from_json(self):
 
         nr = self.nr
@@ -310,6 +396,8 @@ class ModelInputs():
             self.obst_nodes = model["obst_nodes"]
             self.s_nodes = model["s_nodes"][:nr+1]
             self.g_nodes = model["g_nodes"][:nr+1]
+
+        self.ts = [i*2 for i in range(self.robot_count)]
 
 
 if __name__ == "__main__":

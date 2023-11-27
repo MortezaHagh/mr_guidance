@@ -6,8 +6,8 @@ import matplotlib.animation as animation
 
 class Plotter:
     def __init__(self, model):
-        plt.ion()
-        self.fig, self.ax = plt.subplots(1, 1)
+        # plt.ion()
+        self.fig, self.ax = plt.subplots(1, 1, figsize=(5, 5))
         # self.ax.set_title('MRPP')
         self.ax.axis('equal')
         self.ax.axis("off")
@@ -27,16 +27,17 @@ class Plotter:
             self.ax.plot(robot.xt, robot.yt, marker='p', markersize=7,
                          markeredgecolor=colors(i), markerfacecolor=colors(i))
             # text
+            shif = 0.15
             self.ax.text(
-                robot.xs, robot.ys, str(i + 1),
+                robot.xs+shif, robot.ys+shif, str(i + 1),
                 {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
             self.ax.text(
-                robot.xt, robot.yt, str(i + 1),
+                robot.xt+shif, robot.yt+shif, str(i + 1),
                 {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
 
         # # Obstacles
         self.ax.plot(self.model.obsts.x, self.model.obsts.y, 'o',
-                     markersize=6, markeredgecolor='k', markerfacecolor='k')
+                     markersize=8, markeredgecolor='k', markerfacecolor='k')
 
         # Walls
         lx = self.model.map.x_max-self.model.map.x_min + 1
@@ -100,7 +101,7 @@ class Plotter:
         n = len(x)
         self.lineu = []
         for i in range(n):
-            line1, = self.ax.plot([x[i], x[i]], [y[i], y[i]], '-o', color=self.colors(i))
+            line1, = self.ax.plot([x[i], x[i]], [y[i], y[i]], '-o', color=self.colors(i), markersize=3)
             self.lineu.append(line1)
 
     def update2(self, nodes):
@@ -118,7 +119,7 @@ class Plotter:
         self.fig.canvas.flush_events()
         time.sleep(0.1)
 
-    def update3(self, robots):
+    def update3(self, robots, t):
 
         x = [[self.model.nodes.x[n] for n in r.path] for r in robots]
         y = [[self.model.nodes.y[n] for n in r.path] for r in robots]
@@ -131,6 +132,8 @@ class Plotter:
         # drawing updated values
         self.fig.canvas.draw()
         self.fig.canvas.flush_events()
+        save_full_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/Figs/Iter/iter-"
+        plt.savefig(save_full_path + str(t) + ".svg", format="svg", dpi=1200)
         time.sleep(0.1)
 
 

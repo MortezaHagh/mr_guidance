@@ -47,7 +47,7 @@ def save_plot_results(model, eval_obj):
             # plot
             plotter.plot_solution(eval_obj.paths)
             if do_save_plot:
-                plt.savefig(save_full_path+".png")
+                plt.savefig(save_full_path+".svg", format='svg', dpi=1200)
         else:
             # animation
             plotter.plot_anim(eval_obj.paths)

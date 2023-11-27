@@ -52,7 +52,7 @@ class CreateDstarLiteModel(CreateModel):
 
                     # check if the Node is within array bound
                     if (self.map.x_min <= newx <= self.map.x_max) and (self.map.y_min <= newy <= self.map.y_max):
-                        new_node = inode+ix+iy*(self.map.nx)
+                        new_node = inode+(ix)+(iy)*(self.map.nx)
 
                         if not new_node in self.obsts.nodes:
                             successors[inode] = np.append(successors[inode], new_node)
