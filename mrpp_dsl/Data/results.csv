@@ -157,3 +157,4 @@ id,method,succ,nr,max_indep,max_steps,total_steps,proc_time,n_expanded_1,n_expan
 20,mdsl,True,5,0,37,147,0.1868,36,0.0051,0,0,0,0,0,0
 20,mdsl,True,5,0,37,147,8.5138,36,0.2362,0,0,0,0,0,0
 20,mdsl,True,5,0,37,147,8.2847,36,0.2299,0,0,0,0,0,0
+20,mdsl,True,5,0,37,147,173.9434,36,4.8316,0,0,0,0,0,0

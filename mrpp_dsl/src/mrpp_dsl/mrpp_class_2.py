@@ -19,7 +19,7 @@ class MRPP:
         self.main()
 
     def initialize(self):
-        self.do_plot = True
+        self.do_plot = False
         self.success = False
         self.open = []
         self.paths = []

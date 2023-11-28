@@ -132,8 +132,8 @@ class Plotter:
         # drawing updated values
         self.fig.canvas.draw()
         self.fig.canvas.flush_events()
-        save_full_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/Figs/Iter/iter-"
-        plt.savefig(save_full_path + str(t) + ".svg", format="svg", dpi=1200)
+        save_full_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/Figs/Iter/png/iter-"
+        plt.savefig(save_full_path + str(t) + ".png", format="png", dpi=1200)
         time.sleep(0.1)
 
 
