@@ -6,7 +6,7 @@ import matplotlib.animation as animation
 
 class Plotter:
     def __init__(self, model):
-        # plt.ion()
+        plt.ion()
         self.fig, self.ax = plt.subplots(1, 1, figsize=(5, 5))
         # self.ax.set_title('MRPP')
         self.ax.axis('equal')
@@ -29,10 +29,10 @@ class Plotter:
             # text
             shif = 0.15
             self.ax.text(
-                robot.xs+shif, robot.ys+shif, str(i + 1),
+                robot.xs+shif, robot.ys+shif, "r"+str(i + 1),
                 {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
             self.ax.text(
-                robot.xt+shif, robot.yt+shif, str(i + 1),
+                robot.xt+shif, robot.yt+shif, "r"+str(i + 1)+"g1",
                 {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
 
         # # Obstacles
@@ -132,9 +132,17 @@ class Plotter:
         # drawing updated values
         self.fig.canvas.draw()
         self.fig.canvas.flush_events()
-        save_full_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/Figs/Iter/iter-"
+        save_full_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/Figs/Tasks/iter-"
         plt.savefig(save_full_path + str(t) + ".svg", format="svg", dpi=1200)
         time.sleep(0.1)
+
+    def add_goal(self, goal, r, i):
+        shif = 0.15
+        self.ax.plot(goal.x, goal.y, marker='p', markersize=7,
+                     markeredgecolor=self.colors(r), markerfacecolor=self.colors(r))
+        self.ax.text(
+            goal.x+shif, goal.y+shif, "r"+str(r + 1)+"g" + str(i),
+            {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
 
 
 if __name__ == '__main__':

@@ -3,6 +3,13 @@ import json
 import numpy as np
 
 
+class Goals:
+    def __init__(self, node):
+        self.x = None
+        self.y = None
+        self.node = node
+
+
 class ModelInputs():
     def __init__(self, settings):
         print("Inputs for creating model")
@@ -11,6 +18,7 @@ class ModelInputs():
         map_id = settings.map_id
         self.nr = settings.nr
         self.settings = settings
+        self.ind = 1
 
         #
         self.method = "coords"  # coords
@@ -32,6 +40,7 @@ class ModelInputs():
         self.yt = None
         self.s_nodes = None
         self.g_nodes = None
+        self.goals = []
 
         #
         if map_id == 1:
@@ -48,6 +57,8 @@ class ModelInputs():
             self.map_ware1()
         elif map_id == 7:
             self.map7()
+        elif map_id == 8:
+            self.map_8()
         elif map_id == 100:
             self.from_json()
 
@@ -352,8 +363,9 @@ class ModelInputs():
         self.g_nodes = [rnd_inds[i] for i in range(obst_count+robot_count, obst_count+2*robot_count)]
 
         # save model as json file
+        self.ind = 1
         name = "model_16x16_i" + str(self.ind) + ".json"
-        model_path = "/home/piotr/dev/MRPP/MRPP-Py/zMethod_Handler/Models/Models_16x16_obst40_1"
+        model_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/Models/Models_16x16_obst20_1"
         model_name = os.path.join(model_path, name)
         with open(model_name, "w") as f:
             json.dump(self.__dict__, f)
@@ -397,7 +409,13 @@ class ModelInputs():
             self.s_nodes = model["s_nodes"][:nr+1]
             self.g_nodes = model["g_nodes"][:nr+1]
 
-        self.ts = [i*2 for i in range(self.robot_count)]
+        self.ts = [0 for i in range(self.robot_count)]
+
+        for i in range(nr+1, nr+8):  # len(model["s_nodes"])
+            if i in [nr+4, nr+5]:
+                continue
+            g = Goals(model["g_nodes"][i+1])
+            self.goals.append(g)
 
 
 if __name__ == "__main__":

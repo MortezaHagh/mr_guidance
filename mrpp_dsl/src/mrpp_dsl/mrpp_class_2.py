@@ -19,7 +19,7 @@ class MRPP:
         self.main()
 
     def initialize(self):
-        self.do_plot = False
+        self.do_plot = True
         self.success = False
         self.open = []
         self.paths = []
@@ -48,6 +48,7 @@ class MRPP:
         # environment changes
         self.update_list.append(set())
 
+        self.goal_i = 0
         self.t = 0  # for environment change
         self.k = 0  # for failure check
         self.iters_proc_time = []  # run time of each iteration
@@ -94,7 +95,11 @@ class MRPP:
 
                 # update Robot list
                 if self.is_complete[r] == 2:
-                    robot_list = np.delete(robot_list, np.where(robot_list == r))
+                    if len(self.model.goals) > 0:
+                        self.set_new_goal(r)
+                        self.is_complete[r] = 0
+                    else:
+                        robot_list = np.delete(robot_list, np.where(robot_list == r))
 
                 if self.do_plot:
                     # self.plotter.update2(self.current_nodes)
@@ -130,6 +135,49 @@ class MRPP:
         self.mean_iters_proc_time = round(sum(self.iters_proc_time)/self.t, 4)
         for robot in self.robots:
             self.paths.append(Path(self.model, robot))
+
+    def set_new_goal(self, r_ind):
+        self.goal_i += 1
+        self.robots[r_ind].goal_i += 1
+        print("goal_i", self.goal_i)
+        new_goal = self.model.goals.pop(0)
+        self.robots[r_ind].xs = self.robots[r_ind].xt
+        self.robots[r_ind].ys = self.robots[r_ind].yt
+        self.robots[r_ind].xt = new_goal.x
+        self.robots[r_ind].yt = new_goal.y
+        self.robots[r_ind].ts = self.t
+        self.robots[r_ind].heading = np.deg2rad(0)
+        self.robots[r_ind].start_node = self.robots[r_ind].goal_node
+        self.robots[r_ind].goal_node = new_goal.node
+
+        self.robots[r_ind].km = 0
+        self.robots[r_ind].csp_flag = True
+        self.robots[r_ind].s_goal = new_goal.node
+        self.robots[r_ind].s_last = self.robots[r_ind].start_node
+        # self.robots[r_ind].path = [self.robots[r_ind].start_node]       # traversed path
+        self.robots[r_ind].pred_path = [self.robots[r_ind].start_node]  # planned path
+        self.robots[r_ind].pred_path_t = [self.robots[r_ind].start_node]  # planned path
+        self.robots[r_ind].G = np.inf*np.ones(self.model.nodes.count)
+        self.robots[r_ind].RHS = np.inf*np.ones(self.model.nodes.count)
+        self.robots[r_ind].RHS[self.robots[r_ind].goal_node] = 0
+        self.robots[r_ind].start = {'node': self.robots[r_ind].start_node, 'key': np.inf*np.ones(2)}
+        self.robots[r_ind].times = [0]
+        self.robots[r_ind].actions = ['wait']
+        self.robots[r_ind].dirs = [self.robots[r_ind].heading]
+        self.robots[r_ind].res_path = [self.robots[r_ind].start_node]  # reserved path for traverse
+
+        self.GV[self.robots[r_ind].start_node] = self.robots[r_ind].id
+        self.GVT[self.robots[r_ind].start_node][self.robots[r_ind].id-1] = self.t+1
+        # open
+        top_node = TopNode()
+        top_node.node = self.robots[r_ind].goal_node
+        top_node.h_cost = distance(self.robots[r_ind].xs, self.robots[r_ind].ys,
+                                   self.robots[r_ind].xt, self.robots[r_ind].yt, self.model.dist_type2)
+        top_node.key = [top_node.h_cost+0, 0]
+        top_node.ind = 0
+        self.open[r_ind] = Open(top_node)
+
+        self.plotter.add_goal(new_goal, r_ind, self.robots[r_ind].goal_i)
 
     def cal_priority(self, robot_list):
         '''calculate robots priority based on distance'''
@@ -340,10 +388,10 @@ class MRPP:
         step_ = step + self.t
         succs = self.model.successors[old_start_node]
 
-        succs = [s for s in succs if s not in self.robots[r_ind].path]
-        if not succs:
-            return None, None, None
-        succs = np.array(succs)
+        # succs = [s for s in succs if s not in self.robots[r_ind].path]
+        # if not succs:
+        #     return None, None, None
+        # succs = np.array(succs)
 
         # succ_inds = [i for i, n in enumerate(succs) if self.GV[n] in [0, self.robots[r_ind].id]]
 
@@ -386,8 +434,8 @@ class MRPP:
         costss = [tie_breaker, costs]
         inds = np.lexsort(costss)
 
-        if (g_old_start+0) < costs[inds[0]]:
-            return None, None, None
+        # if (g_old_start+0) < costs[inds[0]]:
+        #     return None, None, None
 
         dtheta = dtheta[inds[0]]
         new_heading = old_heading + dtheta

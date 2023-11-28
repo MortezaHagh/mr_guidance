@@ -4,6 +4,7 @@ from mrpp_dsl.model_inputs import ModelInputs
 
 
 def complete_robot(self, nodes_count, id):
+    self.goal_i = 1
     self.km = 0
     self.id = id+1
     self.csp_flag = True
@@ -100,6 +101,13 @@ class CreateModel(object):
         # Nodes
         self.nodes = Nodes(map)
 
+        #
+        self.goals = inputs.goals
+        for i in range(len(inputs.goals)):
+            n = self.goals[i].node
+            self.goals[i].x = self.nodes.x[n]
+            self.goals[i].y = self.nodes.y[n]
+
         # Obstacles
         if inputs.method == "node":
             self.obsts = ObstaclesN(self.nodes, inputs)
@@ -123,6 +131,7 @@ class CreateModel(object):
             xt = inputs.xt
             yt = inputs.yt
             ts = inputs.ts
+
             for i in range(self.robot_count):
                 self.robots.append(Robot(map, xs[i], ys[i], xt[i], yt[i], heading[i], ts[i], i, self.nodes.count))
 
