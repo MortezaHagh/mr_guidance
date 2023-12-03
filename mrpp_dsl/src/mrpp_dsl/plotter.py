@@ -6,8 +6,8 @@ import matplotlib.animation as animation
 
 class Plotter:
     def __init__(self, model):
-        plt.ion()
-        self.fig, self.ax = plt.subplots(1, 1, figsize=(5, 5))
+        # plt.ion()
+        self.fig, self.ax = plt.subplots(1, 1)  # , figsize=(5, 5)
         # self.ax.set_title('MRPP')
         self.ax.axis('equal')
         self.ax.axis("off")
@@ -28,12 +28,12 @@ class Plotter:
                          markeredgecolor=colors(i), markerfacecolor=colors(i))
             # text
             shif = 0.15
-            self.ax.text(
-                robot.xs+shif, robot.ys+shif, "r"+str(i + 1),
-                {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
-            self.ax.text(
-                robot.xt+shif, robot.yt+shif, "r"+str(i + 1)+"g1",
-                {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
+            # self.ax.text(
+            #     robot.xs+shif, robot.ys+shif, "r"+str(i + 1),
+            #     {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
+            # self.ax.text(
+            #     robot.xt+shif, robot.yt+shif, "r"+str(i + 1)+"g1",
+            #     {'fontsize': 10, 'fontweight': 'normal', 'horizontalalignment': 'center', 'fontname': 'serif'})
 
         # # Obstacles
         self.ax.plot(self.model.obsts.x, self.model.obsts.y, 'o',
