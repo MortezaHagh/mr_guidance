@@ -1,7 +1,7 @@
 import time
 import numpy as np
 from copy import deepcopy
-from plotter import Plotter
+from mrpp_dsl.plotter import Plotter
 from mrpp_dsl.evaluate import Path
 from mrpp_dsl.utils import distance
 from mrpp_dsl.utils import TopNode, Open
@@ -30,6 +30,7 @@ class MRPP:
         self.end_time = None
         self.start_time = None
         self.proc_times = None
+        self.mean_iters_proc_time = None
         for robot in self.model.robots:
             self.GV[robot.start_node] = robot.id
             self.GVT[robot.start_node][robot.id-1] = 0
@@ -120,6 +121,7 @@ class MRPP:
         # end - path data
         self.end_time = time.process_time()
         self.proc_time = round((self.end_time - self.start_time), 4)
+        self.mean_iters_proc_time = round(sum(self.iters_proc_time)/self.t, 4)
         for robot in self.robots:
             self.paths.append(Path(self.model, robot))
 
@@ -322,7 +324,7 @@ class MRPP:
         return dtheta
 
     def next_node(self, old_start_node, old_heading, r_ind, step=None):
-        step = step + self.t
+        step_ = step + self.t
         succs = self.model.successors[old_start_node]
 
         succ_inds = [i for i, n in enumerate(succs) if self.GV[n] in [0, self.robots[r_ind].id]]
@@ -333,10 +335,10 @@ class MRPP:
         #     # if self.GV[s] not in [0, self.robots[r_ind].id]:
         #     #     continue
         #     for k, v in self.GVT[s].items():
-        #         if v == step or v == -1:
+        #         if v == step_ or v == -1:
         #             flag = False
         #             break
-        #         if v == step-1:
+        #         if v == step_-1:
         #             if len(self.robots[k].pred_path) > (step-self.t-1):
         #                 if self.robots[k].pred_path[step-self.t-1] == old_start_node:
         #                     flag = False
@@ -422,6 +424,20 @@ class MRPP:
         #
         step = 1
         new_start_node, new_heading, dtheta = self.next_node(old_start_node, old_heading, r_ind, step)
+        # not successful
+        if not new_start_node:
+            self.robots[r_ind].csp_flag = False
+            self.all_csp_flags = False
+            self.robots[r_ind].actions.append('wait')
+            nodes = [old_start_node]
+            self.robots[r_ind].path.append(nodes[-1])
+            self.robots[r_ind].dirs.append(old_heading)
+            self.GV[nodes[-1]] = self.robots[r_ind].id
+            self.GVT[nodes[-1]][r_ind] = self.t+1
+            self.robots[r_ind].res_path.append(old_start_node)
+            self.update_data(nodes, r_ind)
+            return
+
         self.robots[r_ind].heading = new_heading
 
         # # actions
@@ -464,9 +480,9 @@ class MRPP:
                     # nodes_t = [new_start_node]
                     print("Failed to")
                     break
-                # nodes_t.append(s)
+                nodes.append(s)
                 # if len(nodes) < (self.model.pred_len+k+1):
-                    # nodes.append(s)
+                # nodes.append(s)
         else:
             s = self.robots[r_ind].goal_node
             self.is_complete[r_ind] = 1
@@ -477,10 +493,12 @@ class MRPP:
         for node in nodes:
             self.GV[node] = self.robots[r_ind].id
 
-        # #
+        #
+        # step = 1
         # for s in nodes_t:
         #     self.GVT[s][r_ind] = self.t + step
         #     self.robots[r_ind].pred_path_t.append(s)
+        # step += 1
 
         # update data
         self.update_data(nodes, r_ind)

@@ -1,0 +1,6 @@
+id,method,succ,nr,max_indep,max_steps,total_steps,proc_time,n_expanded_1,n_expanded_2,n_expanded_3,n_unique,n_opened,n_reopened,n_final_open,n_closed
+20,mdsl
+20,mdsl,True,75,0,100,3534,81.2276,0,0,0,0,0,0,0,0
+20,mdsl,True,75,0,112,3542,80.0005,0,0,0,0,0,0,0,0
+20,mdsl,True,75,0,98,3290,65.8679,0,0,0,0,0,0,0,0
+20,mdsl,True,75,0,114,3534,72.0111,0,0,0,0,0,0,0,0

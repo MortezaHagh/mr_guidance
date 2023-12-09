@@ -1,7 +1,7 @@
 import time
 import numpy as np
 from copy import deepcopy
-from plotter import Plotter
+from mrpp_dsl.plotter import Plotter
 from mrpp_dsl.evaluate import Path
 from mrpp_dsl.utils import distance
 from mrpp_dsl.utils import TopNode, Open
@@ -98,7 +98,7 @@ class MRPP:
             # loop run time
             self.iters_proc_time.append(round(time.process_time()-iter_t_start, 4))
             self.t = self.t+1
-            print("t:", self.t)
+            # print("t:", self.t)
 
             # # modify action times
             # self.modify_action_times()
@@ -426,19 +426,19 @@ class MRPP:
         step = 1
         new_start_node, new_heading, dtheta = self.next_node(old_start_node, old_heading, r_ind, step)
 
-        # # not successful
-        # if not new_start_node:
-        #     self.robots[r_ind].csp_flag = False
-        #     self.all_csp_flags = False
-        #     self.robots[r_ind].actions.append('wait')
-        #     nodes = [old_start_node]
-        #     self.robots[r_ind].path.append(nodes[-1])
-        #     self.robots[r_ind].dirs.append(old_heading)
-        #     self.GV[nodes[-1]] = self.robots[r_ind].id
-        #     self.GVT[nodes[-1]][r_ind] = self.t+1
-        #     self.robots[r_ind].res_path.append(old_start_node)
-        #     self.update_data(nodes, r_ind)
-        #     return
+        # not successful
+        if not new_start_node:
+            self.robots[r_ind].csp_flag = False
+            self.all_csp_flags = False
+            self.robots[r_ind].actions.append('wait')
+            nodes = [old_start_node]
+            self.robots[r_ind].path.append(nodes[-1])
+            self.robots[r_ind].dirs.append(old_heading)
+            self.GV[nodes[-1]] = self.robots[r_ind].id
+            self.GVT[nodes[-1]][r_ind] = self.t+1
+            self.robots[r_ind].res_path.append(old_start_node)
+            self.update_data(nodes, r_ind)
+            return
 
         self.robots[r_ind].heading = new_heading
 
