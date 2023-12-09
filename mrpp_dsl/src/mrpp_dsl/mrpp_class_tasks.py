@@ -85,6 +85,7 @@ class MRPP:
             # adapted MR DstarLite
             for r in priority_list:
 
+                # check start time
                 # if self.robots[r].ts > self.t:
                 #     continue
 
@@ -94,6 +95,7 @@ class MRPP:
                 # ============================================================
 
                 # update Robot list
+                # assign new task
                 if self.is_complete[r] == 2:
                     if len(self.model.goals) > 0:
                         self.set_new_goal(r)

@@ -120,7 +120,8 @@ class Plotter:
         time.sleep(0.1)
 
     def update3(self, robots, t):
-
+        """all robot paths
+        """
         x = [[self.model.nodes.x[n] for n in r.path] for r in robots]
         y = [[self.model.nodes.y[n] for n in r.path] for r in robots]
 
