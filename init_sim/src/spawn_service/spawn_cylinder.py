@@ -31,5 +31,4 @@ model_namespace = ''
 model_name = 'cylinder'
 reference_frame = 'world'
 init_pose = Pose(Point(x=-1, y=0, z=0), Quaternion())
-spawn_model(model_name, model_file, model_namespace,
-            init_pose, reference_frame)
+spawn_model(model_name, model_file, model_namespace, init_pose, reference_frame)

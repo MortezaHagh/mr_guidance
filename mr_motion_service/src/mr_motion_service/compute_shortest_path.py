@@ -47,11 +47,11 @@ def compute_shortest_path(gv, robot, model):
         #
         if top_node.node == robot.start['node'] and robot.RHS[robot.start['node']] == np.inf:
             csp_flag = False
-            print("csp_flag = False")
+            # print("csp_flag = False")
             break
         #
         if robot.open.list == []:
-            print("open.list == []")
+            # print("open.list == []")
             break
 
         # select top key

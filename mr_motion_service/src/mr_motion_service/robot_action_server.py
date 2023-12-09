@@ -11,17 +11,24 @@ from mr_utils import TopNode, Open
 from motion_planning import MotionPlanning
 from tf.transformations import euler_from_quaternion
 from mr_motion_service.msg import InitaRobotAction, InitaRobotResult, InitaRobotFeedback
-
+from waypoint_track import WayPointsTrack
+from mr_motion_service.msg import ppath, ppoint
+from geometry_msgs.msg import Point
 
 class InitRobotAcion(object):
 
     def __init__(self, model, gv, robot):
+
+        self.counter = 0
 
         # preallocation
         self.x = []
         self.y = []
         self.z = []
         self.time = [0, 0, 0]
+        self.time1 = []
+        self.time2 = []
+        self.task_count = 0
 
         # setting
         self.use_odom = True
@@ -39,6 +46,13 @@ class InitRobotAcion(object):
         action_params.set_name_space(self.name_s)
         self.action_params = action_params
 
+        # waypoint track action object
+        self.wpt_ac_name = self.name_s + '/wp_track'
+        print(self.name_s, ": Creating Action Server (" + self.wpt_ac_name + ") ... ")
+        self.wp = WayPointsTrack(self.action_params)
+
+        rospy.Subscriber(self.name_s+"/xyz", Point, self.xyz_callback)
+
         # shutdown hook
         rospy.on_shutdown(self.shutdown)
 
@@ -55,19 +69,15 @@ class InitRobotAcion(object):
     def goal_callback(self, goal):
 
         print(self.name_s + ": Robot Action Server (" + self.action_name + ") is called.")
-
-        # preallocation
-        self.x = []
-        self.y = []
-        self.z = 0
+        self.task_count +=1
 
         # goal received
         self.robot.xt = goal.xt
         self.robot.yt = goal.yt
 
         # get robots initial odom - start state
-        if self.use_odom:
-            self.get_odom()
+        # if self.use_odom:
+        self.get_odom()
 
         # create robot
         self.update_robot()
@@ -78,27 +88,43 @@ class InitRobotAcion(object):
 
         # start timer
         self.time[0] = rospy.get_time()
+        self.time1.append(rospy.get_time())
+
+        p1 = ppoint()
+        p1.x = self.robot.xs*self.model.path_unit
+        p1.y = self.robot.ys*self.model.path_unit
+        p1.theta = self.robot.heading
+        p1.node = self.robot.start_node
+        self.wp.set_start(p1, self.counter)
+        self.counter +=1
+    
 
         # motion planning   # --------------------------------------------------------------
         mp = MotionPlanning(self.model, self.gv, self.robot, self.action_params)
         success = mp.is_reached
-        self.x = mp.x
-        self.y = mp.y
-        self.z = mp.z
+        # self.x.append(mp.x) 
+        # self.y.append(mp.y) 
+        # self.z.append([mp.z]) 
+
+        del mp
 
         # time
         self.time[1] = rospy.get_time()
         self.time[2] = round(self.time[1] - self.time[0], 2)
+        self.time2.append(rospy.get_time())
 
-        # result
-        if success:
-            self._result.goal_node = self.robot.goal_node
-            self._result.start_node = self.robot.start_node
-            rospy.loginfo('%s: Succeeded' % self.action_name)
-            self._as.set_succeeded(self._result)
-        else:
-            rospy.loginfo('%s: Failed' % self.action_name)
-            self._as.set_aborted(self._result)
+        try:
+            # result
+            if success:
+                self._result.goal_node = self.robot.goal_node
+                self._result.start_node = self.robot.start_node
+                rospy.loginfo('%s: Succeeded' % self.action_name)
+                self._as.set_succeeded(self._result)
+            else:
+                rospy.loginfo('%s: Failed' % self.action_name)
+                self._as.set_aborted(self._result)
+        except:
+            print("4444444444")
 
     # ************************************************************************** #
 
@@ -119,6 +145,7 @@ class InitRobotAcion(object):
         self.robot.xs = int(np.round(position.x/self.model.path_unit))
         self.robot.ys = int(np.round(position.y/self.model.path_unit))
         self.robot.heading = round(orientation, 2)
+        del topic_msg
 
     def update_robot(self):
         self.robot.start_node = (self.robot.ys - self.model.map.y_min)*(self.model.map.nx) + \
@@ -145,3 +172,8 @@ class InitRobotAcion(object):
     def shutdown(self):
         print(self.action_name + ', shutting down, from MoveAction')
         # rospy.sleep(1)
+
+    def xyz_callback(self, msg):
+        self.x.append(msg.x)
+        self.y.append(msg.y)
+        self.z.append(msg.z)

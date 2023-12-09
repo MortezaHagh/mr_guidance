@@ -7,14 +7,15 @@ from create_model import CreateModel
 class Tasks:
     def __init__(self):
 
+        # settings
+        N = 22
+        name = 'tasks5_22.json'
+        
         model = CreateModel(map_id=-1)
 
         nodes = list(range(model.nodes.count))
         free_nodes = list(set(nodes)-set(model.obst.nodes))
-
-        n_free_nodes = len(free_nodes)
-
-        N = 100
+        
         NN = N + 1
         rand_nodes = random.sample(free_nodes, NN)
         rand_x = [model.nodes.x[i] for i in rand_nodes]
@@ -29,7 +30,7 @@ class Tasks:
         #
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('mr_motion_service')
-        save_path = pkg_path + '/config/' + 'tasks.json'
+        save_path = pkg_path + '/config/' + name
         with open(save_path, "w") as outfile:
             json.dump(final_data, outfile, indent=2)
             outfile.write("\n")

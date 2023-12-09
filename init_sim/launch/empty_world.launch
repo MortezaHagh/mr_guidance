@@ -1,12 +1,16 @@
 <?xml version="1.0"?>
 <launch>
   <include file="$(find init_sim)/launch/empty_world_complete.launch">
-    <arg name="world_name" value="$(find init_sim)/worlds/empty_world.world"/> 
-    
-    <arg name="paused" value="false"/>
-    <arg name="use_sim_time" value="true"/>
-    <arg name="gui" value="true"/>
-    <arg name="recording" value="false"/>
-    <arg name="debug" value="false"/>
+    <arg name="world_name" value="$(find init_sim)/worlds/empty_world.world" />
+
+    <arg name="paused" value="false" />
+    <arg name="use_sim_time" value="true" />
+    <arg name="gui" value="true" />
+    <arg name="recording" value="false" />
+    <arg name="debug" value="false" />
   </include>
+
+  <node pkg="rviz" type="rviz" name="rviz" required="true"
+    args="-d $(find init_sim)/rviz/config-i1.rviz" />
+
 </launch>

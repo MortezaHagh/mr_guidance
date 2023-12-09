@@ -43,5 +43,4 @@ for i in range(obst_count):
     pose = Point(x=obst_x[i], y=obst_y[i], z=0)
     init_pose = Pose(pose, Quaternion())
     model_name = name+str(i)
-    spawn_model(model_name, model_file, robot_namespace,
-                init_pose, reference_frame)
+    spawn_model(model_name, model_file, robot_namespace, init_pose, reference_frame)

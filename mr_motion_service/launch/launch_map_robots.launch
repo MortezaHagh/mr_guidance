@@ -1,16 +1,9 @@
 <?xml version="1.0"?>
 <launch>
   
-  <!-- my args
-  <arg name="from_database" default="False"/>
-  <arg name="warehouse" default="DKN"/>
-  <arg name="path_unit" default="0.5"/>
-  <arg name="method" default="multi_json"/>
-  <arg name="stype" default=""/> -->
-
   <include file="$(find init_sim)/launch/empty_world_complete.launch">
     <arg name="world_name" value="$(find init_sim)/worlds/warehouse2.world"/> 
-    <!-- warehouse5 -->
+    <!-- walls2 - warehouse2  -->
     
     <arg name="paused" value="false"/>
     <arg name="use_sim_time" value="true"/>
@@ -19,11 +12,6 @@
     <arg name="debug" value="false"/>
   </include>
 
-  <!-- <node pkg="init_sim" type="spawn_obstacles.py" name="spawn_obstacles" output="screen"/>
-  <node pkg="init_sim" type="spawn_multiple_robots.py" name="spawn_multiple_robots" output="screen"/> -->
-
-  <!-- <node pkg="init_sim" type="spawn_map.py" name="spawn_map" output="screen" args="=-from_database $(arg from_database) -warehouse $(arg warehouse) -path_unit $(arg path_unit) -method $(arg method) -stype $(arg stype)">
-  </node> -->
 
   <node pkg="tf" type="static_transform_publisher" name="map_broadcaster" args="0 0 0 0 0 0 1 map odom 100" />
   <node pkg="tf" type="static_transform_publisher" name="link1_broadcaster" args="0 0 0 0 0 0 1 odom r1/odom 100" />
@@ -36,14 +24,19 @@
   <node pkg="tf" type="static_transform_publisher" name="link8_broadcaster" args="0 0 0 0 0 0 1 odom r8/odom 100" />
   <node pkg="tf" type="static_transform_publisher" name="link9_broadcaster" args="0 0 0 0 0 0 1 odom r9/odom 100" />
   <node pkg="tf" type="static_transform_publisher" name="link10_broadcaster" args="0 0 0 0 0 0 1 odom r10/odom 100" />
-  <node pkg="tf" type="static_transform_publisher" name="link11_broadcaster" args="0 0 0 0 0 0 1 odom r11/odom 100" />
+  <!-- <node pkg="tf" type="static_transform_publisher" name="link11_broadcaster" args="0 0 0 0 0 0 1 odom r11/odom 100" />
   <node pkg="tf" type="static_transform_publisher" name="link12_broadcaster" args="0 0 0 0 0 0 1 odom r12/odom 100" />
   <node pkg="tf" type="static_transform_publisher" name="link13_broadcaster" args="0 0 0 0 0 0 1 odom r13/odom 100" />
   <node pkg="tf" type="static_transform_publisher" name="link14_broadcaster" args="0 0 0 0 0 0 1 odom r14/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link15_broadcaster" args="0 0 0 0 0 0 1 odom r15/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link16_broadcaster" args="0 0 0 0 0 0 1 odom r16/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link17_broadcaster" args="0 0 0 0 0 0 1 odom r17/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link18_broadcaster" args="0 0 0 0 0 0 1 odom r18/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link19_broadcaster" args="0 0 0 0 0 0 1 odom r19/odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="link20_broadcaster" args="0 0 0 0 0 0 1 odom r20/odom 100" /> -->
 
   <!-- Load RVIZ -->
   <!-- /home/morteza/catkin_ws/src/roboware_1/rviz/config1.rviz -->
-  <!-- <arg name="dir"/home/piotr/mori_ws/src/mr_guide/rviz/config1.rviz -->
   <node pkg="rviz" type="rviz" name="rviz" required="true" args="-d /home/piotr/mori_ws/src/mr_guide/rviz/config1.rviz" />
 
 </launch>

@@ -5,9 +5,11 @@ import rospkg
 import numpy as np
 
 class Results:
-    def __init__(self, paths, times, angles, path_unit, test_id):
+    def __init__(self, paths, times, times1, times2, angles, path_unit, test_id):
         self.paths = paths
         self.times = times
+        self.times1 = times1
+        self.times2 = times2
         self.lens = []
         self.times = []
         self.angles = []

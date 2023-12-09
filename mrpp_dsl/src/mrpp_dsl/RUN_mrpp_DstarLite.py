@@ -1,4 +1,4 @@
-from main_time import main  # main_time, main, main_0
+from main import main  # main_time, main, main_0
 from results import results
 import matplotlib.pyplot as plt
 from plot_model import plot_model
@@ -10,7 +10,9 @@ from create_mrdsl_model import CreateDstarLiteModel
 # dist_type: manhattan or euclidean
 # expand_method: random or heading
 setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-           'expand_method': 'heading', 'res_len': 4, 'pred_len': 100, 'edge_time': 6, 'map_id': 5}
+           'expand_method': 'heading', 'res_len': 4, 'pred_len': 3, 'edge_time': 6, 'map_id': 5}
+
+# model
 model = CreateDstarLiteModel(setting)
 
 # # mrpp dstar lite

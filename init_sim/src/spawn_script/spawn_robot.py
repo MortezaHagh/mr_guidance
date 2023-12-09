@@ -11,14 +11,6 @@ from gazebo_msgs.srv import *
 from gazebo_ros import gazebo_interface
 from geometry_msgs.msg import Point, Pose, Quaternion, Twist, Wrench
 
-model_database_template = """<sdf version="1.4">
-  <world name="default">
-    <include>
-      <uri>model://MODEL_NAME</uri>
-    </include>
-  </world>
-</sdf>"""
-
 
 class SpawnModel():
     def __init__(self, model_name, param_name, robot_data, robot_namespace):
@@ -62,9 +54,6 @@ class SpawnModel():
                 self.wait_for_model_exists = True
 
     # Generate a blank SDF file with an include for the model from the model database
-
-    def createDatabaseCode(self, database_name):
-        return model_database_template.replace("MODEL_NAME", database_name)
 
     def callSpawnService(self):
 

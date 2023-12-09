@@ -32,7 +32,7 @@ class GVHandler(object):
             if m==-1:
                 self.map.data[i]=100
             elif m==0:
-                self.map.data[i]=1
+                self.map.data[i]=0
             else:
                 self.map.data[i] = int(round((self.model.GVcolor[i]+1)*step))
                 

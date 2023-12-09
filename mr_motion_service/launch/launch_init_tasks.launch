@@ -1,6 +1,4 @@
 <?xml version="1.0"?>
 <launch>
     <node pkg="mr_motion_service" type="init_tasks.py" name="initialize" output="screen"/>
-    <!-- <node pkg="mr_motion_service" type="init_main.py" name="initialize" output="screen"/> -->
-    <!-- <node pkg="mr_motion_service" type="call_init_services.py" name="call_init_services" output="screen"/> -->
 </launch>
