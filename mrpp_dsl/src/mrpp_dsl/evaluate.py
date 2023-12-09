@@ -159,14 +159,8 @@ class Evaluate:
         self. max_time = 0
         self.proc_time = mrpp_obj.proc_time
 
-        self.n_expanded_1 = mrpp_obj.t
-        self.n_expanded_2 = mrpp_obj.mean_iters_proc_time
-        self.n_expanded_3 = 0
-        self.n_unique = 0
-        self.n_opened = 0
-        self.n_reopened = 0
-        self.n_final_open = 0
-        self.n_closed = 0
+        self.total_time_steps = mrpp_obj.t
+        self.mean_iters_proc_time = mrpp_obj.mean_iters_proc_time  # self.iters_proc_time)/self.t
 
         for p in self.paths:
             self.total_length += p.length
@@ -189,8 +183,7 @@ class Evaluate:
     def record(self, settings):
 
         self.fields = ["id", "method", "succ", "nr", "max_indep", "max_steps", "total_steps", "proc_time",
-                       "n_expanded_1", "n_expanded_2", "n_expanded_3", "n_unique", "n_opened", "n_reopened",
-                       "n_final_open", "n_closed"]
+                       "t_time_steps", "m_i_p_time", "total_smoothness", "total_turns", "total_length"]
 
         if settings.simple_case:
             csv_path = os.path.join(settings.simple_save_path, settings.simple_save_name)
@@ -203,15 +196,18 @@ class Evaluate:
             # writer.writerow(self.fields)
             writer.writerow([settings.id, settings.method,
                              self.succeeded, self.model.robot_count, 0, self.max_steps, self.total_steps,
-                             self.proc_time, self.n_expanded_1, self.n_expanded_2, self.n_expanded_3, self.n_unique,
-                             self.n_opened, self.n_reopened, self.n_final_open, self.n_closed])
+                             self.proc_time, self.total_time_steps, self.mean_iters_proc_time, self.total_smoothness, self.total_turns,
+                             self.total_length])
 
 
 def init_record(settings):
 
+    # fields = ["id", "method", "succ", "nr", "max_indep", "max_steps", "total_steps", "proc_time",
+    #           "n_expanded_1", "n_expanded_2", "n_expanded_3", "n_unique", "n_opened", "n_reopened",
+    #           "n_final_open", "n_closed"]
+
     fields = ["id", "method", "succ", "nr", "max_indep", "max_steps", "total_steps", "proc_time",
-              "n_expanded_1", "n_expanded_2", "n_expanded_3", "n_unique", "n_opened", "n_reopened",
-              "n_final_open", "n_closed"]
+              "t_time_steps", "m_i_p_time", "total_smoothness", "total_turns", "total_length"]
 
     save_base_path = os.path.join(settings.save_path, settings.model_folder_name)
     csv_path = os.path.join(save_base_path, "n_"+str(settings.nr)) + ".csv"

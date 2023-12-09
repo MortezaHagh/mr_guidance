@@ -2,6 +2,9 @@ import csv
 import copy
 import pandas as pd
 
+# self.fields = ["id", "method", "succ", "nr", "max_indep", "max_steps", "total_steps", "proc_time",
+#                        "t_time_steps", "m_i_p_time", "total_smoothness", "total_turns", "total_length"]
+
 
 def compute_mean_results(
         filename=None, failed=False, nr=None, method_name=None, method_id=None, fields=None, n_tests=None,):
@@ -19,18 +22,27 @@ def compute_mean_results(
     i_max_steps = fields.index("max_steps")
     i_total_steps = fields.index("total_steps")
     i_proc_time = fields.index("proc_time")
-    i_n_expanded_1 = fields.index("n_expanded_1")
-    i_n_expanded_2 = fields.index("n_expanded_2")
-    i_n_expanded_3 = fields.index("n_expanded_3")
-    i_n_unique = fields.index("n_unique")
-    i_n_opened = fields.index("n_opened")
-    i_n_reopened = fields.index("n_reopened")
-    i_n_final_open = fields.index("n_final_open")
-    i_n_closed = fields.index("n_closed")
 
-    #
-    numeric_inds = [i_max_indep, i_max_steps, i_total_steps, i_proc_time, i_n_expanded_1, i_n_expanded_2,
-                    i_n_expanded_3, i_n_unique, i_n_opened, i_n_reopened, i_n_final_open, i_n_closed]
+    i_t_time_steps = fields.index("t_time_steps")
+    i_m_i_p_time = fields.index("m_i_p_time")
+    i_total_smoothness = fields.index("total_smoothness")
+    i_total_turns = fields.index("total_turns")
+    i_total_length = fields.index("total_length")
+
+    # i_n_expanded_1 = fields.index("n_expanded_1")
+    # i_n_expanded_2 = fields.index("n_expanded_2")
+    # i_n_expanded_3 = fields.index("n_expanded_3")
+    # i_n_unique = fields.index("n_unique")
+    # i_n_opened = fields.index("n_opened")
+    # i_n_reopened = fields.index("n_reopened")
+    # i_n_final_open = fields.index("n_final_open")
+    # i_n_closed = fields.index("n_closed")
+
+    # numeric_inds = [i_max_indep, i_max_steps, i_total_steps, i_proc_time, i_n_expanded_1, i_n_expanded_2,
+    #                 i_n_expanded_3, i_n_unique, i_n_opened, i_n_reopened, i_n_final_open, i_n_closed]
+
+    numeric_inds = [i_max_indep, i_max_steps, i_total_steps, i_proc_time, i_t_time_steps, i_m_i_p_time,
+                    i_total_smoothness, i_total_turns, i_total_length]
 
     #
     new_fields = fields

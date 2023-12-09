@@ -20,9 +20,12 @@ class ManageMethods:
         # methods and fields
         self.method_names = ["mdsl-t"]
 
+        # self.fields = ["id", "method", "succ", "nr", "max_indep", "max_steps", "total_steps", "proc_time",
+        #                "n_expanded_1", "n_expanded_2", "n_expanded_3", "n_unique", "n_opened", "n_reopened",
+        #                "n_final_open", "n_closed"]
+
         self.fields = ["id", "method", "succ", "nr", "max_indep", "max_steps", "total_steps", "proc_time",
-                       "n_expanded_1", "n_expanded_2", "n_expanded_3", "n_unique", "n_opened", "n_reopened",
-                       "n_final_open", "n_closed"]
+                       "t_time_steps", "m_i_p_time", "total_smoothness", "total_turns", "total_length"]
 
         # paths
         script_path = os.path.dirname(os.path.abspath(sys.argv[0]))

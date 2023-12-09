@@ -62,6 +62,7 @@ class ModelInputs():
         elif map_id == 100:
             self.from_json()
 
+        # start time
         if self.ts is None:
             self.ts = [i*2 for i in range(self.robot_count)]
 
