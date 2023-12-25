@@ -101,5 +101,5 @@ class ManageMethods:
 
 
 mh = ManageMethods()
-# mh.handler_run_batch()
-mh.process_results()
+mh.handler_run_batch()
+# mh.process_results()

@@ -98,7 +98,7 @@ class MRPP:
             # loop run time
             self.iters_proc_time.append(round(time.process_time()-iter_t_start, 4))
             self.t = self.t+1
-            print("t:", self.t)
+            # print("t:", self.t)
 
             # # modify action times
             # self.modify_action_times()
