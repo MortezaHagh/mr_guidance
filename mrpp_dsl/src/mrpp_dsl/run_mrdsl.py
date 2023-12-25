@@ -1,5 +1,5 @@
-# mrpp_class_1, mrpp_class_2
-from mrpp_class_2 import MRPP
+# mrpp_class_time, mrpp_class_base
+from mrpp_dsl.mrpp_class_time import MRPP
 from copy import deepcopy
 from config import Config
 from evaluate import Evaluate

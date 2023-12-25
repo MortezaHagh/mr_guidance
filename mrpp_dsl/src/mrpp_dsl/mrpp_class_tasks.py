@@ -1,7 +1,7 @@
 import time
 import numpy as np
 from copy import deepcopy
-from plotter import Plotter
+from mrpp_dsl.plotter import Plotter
 from mrpp_dsl.evaluate import Path
 from mrpp_dsl.utils import distance
 from mrpp_dsl.utils import TopNode, Open

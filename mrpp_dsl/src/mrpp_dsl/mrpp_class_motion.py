@@ -98,7 +98,7 @@ class MRPP:
             # loop run time
             self.iters_proc_time.append(round(time.process_time()-iter_t_start, 4))
             self.t = self.t+1
-            print("t:", self.t)
+            # print("t:", self.t)
 
             # # modify action times
             # self.modify_action_times()
@@ -424,6 +424,7 @@ class MRPP:
         #
         step = 1
         new_start_node, new_heading, dtheta = self.next_node(old_start_node, old_heading, r_ind, step)
+
         # not successful
         if not new_start_node:
             self.robots[r_ind].csp_flag = False
@@ -441,17 +442,17 @@ class MRPP:
         self.robots[r_ind].heading = new_heading
 
         # # actions
-        # if not round(dtheta, 4) == 0:
-        #     self.robots[r_ind].actions.append('turn')
-        #     self.robots[r_ind].dirs.append(self.robots[r_ind].heading)
-        #     self.robots[r_ind].path.append(old_start_node)
-        #     self.robots[r_ind].res_path.append(old_start_node)
-        #     nodes = [old_start_node]
-        #     k = 1
-        # else:
-        # nodes_t = []
-        nodes = []
-        k = 0
+        if not round(dtheta, 4) == 0:
+            self.robots[r_ind].actions.append('turn')
+            self.robots[r_ind].dirs.append(self.robots[r_ind].heading)
+            self.robots[r_ind].path.append(old_start_node)
+            self.robots[r_ind].res_path.append(old_start_node)
+            nodes = [old_start_node]
+            k = 1
+        else:
+            # nodes_t = []
+            nodes = []
+            k = 0
 
         # new start node and move
         self.robots[r_ind].actions.append('move')
