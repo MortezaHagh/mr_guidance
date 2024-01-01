@@ -7,10 +7,10 @@
     "adj_type": "4adj",
     "dist_type": "manhattan",
     "dist_type2": "manhattan",
-    "expand_method": "random",
+    "expand_method": "heading",
     "res_len": 2,
     "pred_len": 2,
-    "pred_len_t": 2,
+    "pred_len_t": 100,
     "edge_time": 6,
     "simple_case": false,
     "simple_save_name": "results.csv",
@@ -21,8 +21,8 @@
     "model_folder_name": "Models_30x34_obst20_1",
     "model_path": "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/Models",
     "max_time": 360,
-    "min_n_robots": 60,
-    "max_n_robots": 74,
+    "min_n_robots": 5,
+    "max_n_robots": 71,
     "model_min_id": 1,
     "model_max_id": 50
 }

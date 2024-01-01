@@ -48,7 +48,7 @@ class ManageMethods:
         self.set_settings_batch()
         save_base_path = os.path.join(self.settings.save_path, self.settings.model_folder_name)
 
-        n_tests = 10
+        n_tests = 50
         nr_v = [2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70]
         success_datas = {m: [] for m in self.method_names}
         mean_datas_all = []
@@ -101,5 +101,5 @@ class ManageMethods:
 
 
 mh = ManageMethods()
-mh.handler_run_batch()
-# mh.process_results()
+# mh.handler_run_batch()
+mh.process_results()

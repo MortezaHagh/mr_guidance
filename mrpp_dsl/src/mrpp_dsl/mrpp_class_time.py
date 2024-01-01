@@ -347,7 +347,9 @@ class MRPP:
                 succ_inds.append(i)
 
         if not succ_inds:
-            return None, None, None
+            succ_inds = [i for i, n in enumerate(succs) if self.GV[n] in [0, self.robots[r_ind].id]]
+            if not succ_inds:
+                return None, None, None
 
         candids = succs[succ_inds]
 

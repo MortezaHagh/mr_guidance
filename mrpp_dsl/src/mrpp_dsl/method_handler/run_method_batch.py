@@ -5,7 +5,7 @@ import pandas as pd
 import multiprocessing
 from copy import deepcopy
 from mrpp_dsl.config import Config
-from mrpp_dsl.mrpp_class_base import MRPP  # mrpp_class_time mrpp_class_base
+from mrpp_dsl.mrpp_class_time import MRPP  # mrpp_class_time mrpp_class_base
 from mrpp_dsl.evaluate import Evaluate, init_record
 from mrpp_dsl.create_mrdsl_model import CreateDstarLiteModel
 
