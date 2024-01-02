@@ -1,12 +1,12 @@
 #! /usr/bin/bash python
 
 import tf
-import rospy
 import time
+import rospy
 import numpy as np
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Twist
-from math import sqrt, pow, pi, atan2
+from math import sqrt, pow, atan2
 from tf.transformations import euler_from_quaternion
 
 
@@ -40,8 +40,7 @@ class WayPointsTrack():
         rospy.on_shutdown(self.shutdown)
 
         # /cmd_vel puplisher
-        self.cmd_vel = rospy.Publisher(
-            init_params.cmd_topic, Twist, queue_size=5)
+        self.cmd_vel = rospy.Publisher(init_params.cmd_topic, Twist, queue_size=5)
 
         # listener
         self.topic = init_params.lis_topic
@@ -52,15 +51,12 @@ class WayPointsTrack():
         # move one by one to waypoints in the list
         self.motion_1()
 
-    #----------------------------------------------------------------------------#
-
     def check_topic(self):
         self.topic_msg = None
         rospy.loginfo(self.action_name + " WayPointsTrack, checking topic ...")
         while self.topic_msg is None:
             try:
-                self.topic_msg = rospy.wait_for_message(
-                    self.topic, self.topic_type, timeout=3.0)
+                self.topic_msg = rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
                 rospy.logdebug(self.action_name +
                                " WayPointsTrack, current topic is ready => " + str(self.topic_msg))
             except:
@@ -70,16 +66,13 @@ class WayPointsTrack():
 
     def get_odom(self, odom):
         quaternion = odom.pose.pose.orientation
-        orientation = euler_from_quaternion(
-            [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
+        orientation = euler_from_quaternion([quaternion.x, quaternion.y, quaternion.z, quaternion.w])
         self.orientation = orientation[2]
         self.position = odom.pose.pose.position
 
     def shutdown(self):
         print(self.action_name+" WayPointsTrack, shutting down.")
         self.stop()
-
-    #----------------------------------------------------------------------------#
 
     def motion_0(self):
         waypoints = self.path
@@ -122,8 +115,6 @@ class WayPointsTrack():
         t = rospy.Time.now().to_sec()-t0
         rospy.loginfo(self.name_space+" time: "+str(t))
 
-    #----------------------------------------------------------------------------#
-
     def heading(self, theta, ang_tresh):
         move_cmd = Twist()
         orientation = self.orientation
@@ -141,8 +132,7 @@ class WayPointsTrack():
             if angular_speed >= 0:
                 move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
             else:
-                move_cmd.angular.z = max(
-                    angular_speed, -self.angular_max_speed)
+                move_cmd.angular.z = max(angular_speed, -self.angular_max_speed)
 
             move_cmd.linear.x = 0.0
             self.cmd_vel.publish(move_cmd)
@@ -166,8 +156,7 @@ class WayPointsTrack():
         move_cmd = Twist()
         position = self.position
         orientation = self.orientation
-        distance = sqrt(pow(goal_x - position.x, 2) +
-                        pow(goal_y - position.y, 2))
+        distance = sqrt(pow(goal_x - position.x, 2) + pow(goal_y - position.y, 2))
 
         while distance > self.dis_tresh:
 
@@ -176,16 +165,14 @@ class WayPointsTrack():
             orientation = self.orientation
 
             # distance
-            distance = sqrt(pow((goal_x - position.x), 2) +
-                            pow((goal_y - position.y), 2))
+            distance = sqrt(pow((goal_x - position.x), 2) + pow((goal_y - position.y), 2))
 
             if distance <= self.dis_tresh:
                 break
 
             # linear velocity
             x_speed = self.linear_speed * (distance)
-            move_cmd.linear.x = min(
-                x_speed, self.linear_max_speed)
+            move_cmd.linear.x = min(x_speed, self.linear_max_speed)
 
             # angular velocity
             path_angle = atan2(goal_y - position.y, goal_x - position.x)
@@ -196,8 +183,7 @@ class WayPointsTrack():
             if angular_speed >= 0:
                 move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
             else:
-                move_cmd.angular.z = max(
-                    angular_speed, -self.angular_max_speed)
+                move_cmd.angular.z = max(angular_speed, -self.angular_max_speed)
 
             if abs(angle_diff) > self.ang_tresh1:
                 move_cmd.linear.x = 0.0
@@ -228,8 +214,7 @@ class WayPointsTrack():
         move_cmd = Twist()
         position = self.position
         orientation = self.orientation
-        distance = sqrt(pow(goal_x - position.x, 2) +
-                        pow(goal_y - position.y, 2))
+        distance = sqrt(pow(goal_x - position.x, 2) + pow(goal_y - position.y, 2))
 
         while distance > self.dis_tresh:
 
@@ -243,7 +228,7 @@ class WayPointsTrack():
             if distance <= self.dis_tresh:
                 break
 
-            #triangle
+            # triangle
             if dy == 0:
                 delxy = goal_y - current_y
                 tempxy = goal_x - current_x
@@ -263,15 +248,13 @@ class WayPointsTrack():
 
             angular_speed = self.angular_speed * angle_diff
             if angular_speed >= 0:
-                move_cmd.angular.z = min(
-                    angular_speed, self.angular_max_speed)
+                move_cmd.angular.z = min(angular_speed, self.angular_max_speed)
             else:
-                move_cmd.angular.z = max(
-                    angular_speed, -self.angular_max_speed)
+                move_cmd.angular.z = max(angular_speed, -self.angular_max_speed)
 
             # linear velocity
-            x_speed = self.linear_speed * (distance-self.dis_tresh*0) * \
-                min(1, (self.ang_tresh1/abs(angle_diff))**1) #**2
+            x_speed = self.linear_speed * (distance-self.dis_tresh*0) * min(1,
+                                                                            (self.ang_tresh1/abs(angle_diff))**1)  # **2
             move_cmd.linear.x = min(x_speed, self.linear_max_speed)
 
             # publish cmd

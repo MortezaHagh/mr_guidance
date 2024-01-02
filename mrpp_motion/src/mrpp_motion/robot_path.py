@@ -37,7 +37,7 @@ def modify_path(paths):
                 i += 1
 
             if flag:
-                while(i < len(p.actions)-1 and p.actions[i+1] == 'move'):
+                while (i < len(p.actions)-1 and p.actions[i+1] == 'move'):
                     i += 1
                 inds.append(i)
                 i += 1
@@ -58,7 +58,6 @@ def robot_path(model, path_strategy="", path_unit=0.5):
     # model
     settings = Config()
     model = CreateDstarLiteModel(settings)
-    model_i = deepcopy(model)
 
     # # mrpp dstar lite
     # [paths, iters_proc_time] = main(model)
@@ -104,9 +103,9 @@ if __name__ == '__main__':
     path_strategy = ""  # summery
     [paths, robot_count] = robot_path(path_strategy, path_unit)
 
-    # print(paths[1].headings_rad)
     print(paths[0].nodes)
     print(paths[0].actions)
+    # print(paths[1].headings_rad)
     # print(paths[0].times)
     # print(paths[1].x)
     # print(paths[1].y)

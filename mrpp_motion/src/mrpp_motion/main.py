@@ -6,7 +6,6 @@ from parameters import Params
 from robot_path import robot_path
 from motion_ac_client import Client
 from motion_ac_server import MotionActionServer
-from mrpp_dsl.create_mrdsl_model import CreateDstarLiteModel
 
 # settings
 # path strategy: 'summery', ''
@@ -18,7 +17,6 @@ path_strategy = ""
 # for i in range(0, len(sys.argv)):
 #     if sys.argv[i] == '-path_unit':
 #         path_unit = float(sys.argv[i+1])
-
 
 # ros node
 rospy.init_node("MRPP", anonymous=True)
@@ -32,7 +30,6 @@ for ir in range(robot_count):
     name_s = '/r' + str(ir)
     action_params.append(Params())
     action_params[ir].set_name_space(name_s)
-
     MotionActionServer(action_params[ir])
     rospy.sleep(0.1)
 
