@@ -9,7 +9,7 @@
     "dist_type2": "manhattan",
     "expand_method": "heading",
     "res_len": 2,
-    "pred_len": 2,
+    "pred_len": 100,
     "pred_len_t": 100,
     "edge_time": 6,
     "simple_case": true,
