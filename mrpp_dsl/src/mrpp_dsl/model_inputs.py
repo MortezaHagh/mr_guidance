@@ -366,7 +366,7 @@ class ModelInputs():
         # save model as json file
         self.ind = 1
         name = "model_16x16_i" + str(self.ind) + ".json"
-        model_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/Models/Models_16x16_obst20_1"
+        model_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Data/Models/Models_16x16_obst20_1"
         model_name = os.path.join(model_path, name)
         with open(model_name, "w") as f:
             json.dump(self.__dict__, f)

@@ -17,7 +17,7 @@ class NpEncoder(json.JSONEncoder):
 
 
 def save_obj_to_json(model):
-    save_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/"
+    save_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Data/"
     with open(save_path+'jsonObst.json', 'w') as f:
         jsonObst = json.dump(model.obsts.__dict__, f, cls=NpEncoder)
 
@@ -37,7 +37,7 @@ def save_plot_results(model, eval_obj):
     do_anim = False
     do_save_json = False
     do_save_plot = True
-    save_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/Figs/"
+    save_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Data/Figs/"
     save_name = "mrpp_1"
     save_full_path = os.path.join(save_path, save_name)
 

@@ -37,6 +37,6 @@
 
   <!-- Load RVIZ -->
   <!-- /home/morteza/catkin_ws/src/roboware_1/rviz/config1.rviz -->
-  <node pkg="rviz" type="rviz" name="rviz" required="true" args="-d /home/piotr/mori_ws/src/mr_guide/rviz/config1.rviz" />
+  <node pkg="rviz" type="rviz" name="rviz" required="true" args="-d /home/morteza/mo_ws/src/mr_guide/rviz/config1.rviz" />
 
 </launch>

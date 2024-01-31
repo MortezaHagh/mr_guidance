@@ -33,7 +33,7 @@ class Config:
         self.load_json()
 
     def load_json(self):
-        config_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Config/config.json"
+        config_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Config/config.json"
         with open(config_path, "r") as f:
             configs = json.load(f)
         self.method = configs["method"]

@@ -19,6 +19,6 @@ def add_new_column(base_file_path, name):
 
 if __name__ == "__main__":
     files = ["z_max_steps", "z_proc_time", "z_succ_perc", "z_total_steps"]
-    base_file_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/Results_Paper/Model_30x34/MRPP_Results/"
+    base_file_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Data/Results_Paper/Model_30x34/MRPP_Results/"
     for f in files:
         add_new_column(base_file_path, f)

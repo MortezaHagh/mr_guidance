@@ -31,10 +31,10 @@ class ManageMethods:
         script_path = os.path.dirname(os.path.abspath(sys.argv[0]))
         base_path = script_path
         self.setting_path = ""
-        self.setting_batch_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Config/config.json"
+        self.setting_batch_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Config/config.json"
         self.script_path = script_path
         self.base_path = base_path
-        self.results_mean_path = "/home/piotr/mori_ws/src/mr_guidance/mrpp_dsl/Data/Results"
+        self.results_mean_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Data/Results"
 
     def set_settings_batch(self):
         settings = Config()
