@@ -45,7 +45,7 @@ name = 'robot'
 reference_frame = 'world'
 
 for rd in range(robots_count):
-    id = init_obj.id[rd]
+    id = init_obj.id[rd] - 1
     model_name = name+str(id)
     robot_namespace = '/r'+str(id)
     rospy.set_param('tf_prefix', '/r'+str(id))
