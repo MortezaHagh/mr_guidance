@@ -98,7 +98,6 @@ def robot_path(model, path_strategy="", path_unit=0.5):
 
 
 if __name__ == '__main__':
-    pass
     path_unit = 0.5
     path_strategy = ""  # summery
     [paths, robot_count] = robot_path(path_strategy, path_unit)
