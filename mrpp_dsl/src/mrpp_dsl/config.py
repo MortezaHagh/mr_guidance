@@ -29,11 +29,12 @@ class Config:
         self.max_n_robots = None
         self.model_min_id = None
         self.model_max_id = None
+        self.path_unit = 1.0 # for mr_motion_srv
 
         self.load_json()
 
-    def load_json(self):
-        config_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Config/config.json"
+    def load_json(self, cfg_name="config"):
+        config_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Config/" + cfg_name + ".json"
         with open(config_path, "r") as f:
             configs = json.load(f)
         self.method = configs["method"]

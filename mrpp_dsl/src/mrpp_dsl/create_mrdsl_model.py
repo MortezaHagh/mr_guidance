@@ -24,16 +24,21 @@ class CreateDstarLiteModel(CreateModel):
 
         self.res_len = settings.res_len
         self.pred_len = settings.pred_len
-        self.pred_len_t = settings.pred_len_t
         self.adj_type = settings.adj_type
+        self.pred_len_t = settings.pred_len_t
         self.edge_time = settings.edge_time
         self.dist_type = settings.dist_type
         self.dist_type2 = settings.dist_type2
         self.expand_method = settings.expand_method
 
+        # for mr_motion_service
+        self.gv_srv_name = "/update_GV" 
+        self.path_unit = settings.path_unit
+
         # successors and predecessors, GV
         GV = np.zeros(self.nodes.count)
         GVT = [{} for i in range(self.nodes.count)]
+        GVcolor = np.zeros(self.nodes.count) # for mr_motion_service
         successors = [np.array([], dtype='int') for i in range(self.nodes.count)]
         succ_cost = [np.array([]) for i in range(self.nodes.count)]
         predecessors = [np.array([], dtype='int') for i in range(self.nodes.count)]
@@ -76,6 +81,7 @@ class CreateDstarLiteModel(CreateModel):
         self.pred_cost = pred_cost
         self.GV = GV
         self.GVT = GVT
+        self.GVcolor = GVcolor
 
 
 if __name__ == '__main__':
