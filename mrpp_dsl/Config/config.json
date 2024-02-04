@@ -1,7 +1,7 @@
 {
     "method": "mdsl",
     "id": 20,
-    "map_id": 4,
+    "map_id": 200,
     "nr": 2,
     "model_ind": 1,
     "adj_type": "4adj",
@@ -12,6 +12,7 @@
     "pred_len": 100,
     "pred_len_t": 100,
     "edge_time": 6,
+    "path_unit": 1.0,
     "simple_case": true,
     "simple_save_name": "results.csv",
     "simple_save_path": "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Data/Results",

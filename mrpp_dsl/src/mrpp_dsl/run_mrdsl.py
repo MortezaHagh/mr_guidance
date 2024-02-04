@@ -1,3 +1,5 @@
+#! /usr/bin/env python
+
 # mrpp_class_time, mrpp_class_base
 from mrpp_dsl.mrpp_class_time import MRPP
 from copy import deepcopy

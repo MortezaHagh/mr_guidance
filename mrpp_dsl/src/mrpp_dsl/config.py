@@ -16,6 +16,7 @@ class Config:
         self.pred_len = 100
         self.pred_len_t = 100
         self.edge_time = 6
+        self.path_unit = 1.0  # for mr_motion_srv
         self.simple_case = True
         self.simple_save_name = ""
         self.simple_save_path = ""
@@ -29,12 +30,15 @@ class Config:
         self.max_n_robots = None
         self.model_min_id = None
         self.model_max_id = None
-        self.path_unit = 1.0 # for mr_motion_srv
 
         self.load_json()
 
-    def load_json(self, cfg_name="config"):
-        config_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Config/" + cfg_name + ".json"
+    def load_json(self, cfg_name=None):
+        if cfg_name is None:
+            config_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Config/config.json"
+        else:
+            config_path = cfg_name
+
         with open(config_path, "r") as f:
             configs = json.load(f)
         self.method = configs["method"]
@@ -50,6 +54,7 @@ class Config:
         self.pred_len = configs["pred_len"]
         self.pred_len_t = configs["pred_len_t"]
         self.edge_time = configs["edge_time"]
+        self.path_unit = configs["path_unit"]
         self.simple_case = configs["simple_case"]
         self.simple_save_name = configs["simple_save_name"]
         self.simple_save_path = configs["simple_save_path"]

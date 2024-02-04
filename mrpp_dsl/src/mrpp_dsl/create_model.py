@@ -23,6 +23,16 @@ def complete_robot(self, nodes_count, id):
     self.res_path = [self.start_node]  # reserved path for traverse
 
 
+class RobotInp(object):
+    def __init__(self, inputs):
+        self.xs = inputs.xs
+        self.ys = inputs.ys 
+        self.xt = inputs.xt 
+        self.yt = inputs.yt 
+        self.ids = inputs.ids
+        self.robot_count = len(inputs.ids)
+
+
 class Map(object):
     def __init__(self, inputs):
         self.lim = inputs.lim
@@ -114,6 +124,9 @@ class CreateModel(object):
         else:  # coords
             self.obsts = Obstacles(map, inputs)
 
+        # 
+        self.robots_i = RobotInp(inputs) 
+        
         # Robot
         self.robot_count = inputs.robot_count
         heading = inputs.heading

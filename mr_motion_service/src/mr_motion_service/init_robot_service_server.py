@@ -1,7 +1,5 @@
 #! /usr/bin/env python
 
-# pyright: reportMissingImports=false
-
 import rospy
 import numpy as np
 from update_vector_srv import UpdateVectorSrv
@@ -46,6 +44,8 @@ class Robot(object):
 class InitRobotService(object):
     def __init__(self, model, gv_obj):
 
+        print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
+        
         # all robots
         self.robots = []
         self.actions = []

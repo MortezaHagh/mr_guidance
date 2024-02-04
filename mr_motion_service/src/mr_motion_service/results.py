@@ -63,11 +63,11 @@ class Results:
     def cal_len(self, p):
         path_len = 0
         for i in range(len(p[0])-1):
-            x1 = p[0][i]*self.path_unit
-            y1 = p[1][i]*self.path_unit
-            x2 = p[0][i+1]*self.path_unit
-            y2 = p[1][i+1]*self.path_unit
-            path_len = path_len + self.distance(x1, x2, y1, y2)
+            x1 = p[0][i]
+            y1 = p[1][i]
+            x2 = p[0][i+1]
+            y2 = p[1][i+1]
+            path_len = path_len + self.distance(x1, x2, y1, y2)*self.path_unit
         return path_len
     
 
@@ -78,10 +78,10 @@ class Results:
         thetas = [0]
         n = 1
         for i in range(len(p[0])-1):
-            x1 = p[0][i*n]*self.path_unit
-            y1 = p[1][i*n]*self.path_unit
-            x2 = p[0][i+1]*self.path_unit  #[(i+1)*n-1]
-            y2 = p[1][i+1]*self.path_unit  #[(i+1)*n-1]
+            x1 = p[0][i*n]
+            y1 = p[1][i*n]
+            x2 = p[0][i+1]
+            y2 = p[1][i+1]
             dx = x2-x1
             dy = y2-y1
             theta = round(np.arctan2(dy, dx),2)
