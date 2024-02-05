@@ -6,9 +6,7 @@ Panels:
       Expanded:
         - /Global Options1
         - /Status1
-        - /TF1
         - /TF1/Frames1
-        - /Map1
       Splitter Ratio: 0.5
     Tree Height: 719
   - Class: rviz/Selection
@@ -106,6 +104,16 @@ Visualization Manager:
       Value: true
     - Alpha: 0.699999988079071
       Class: rviz/Map
+      Color Scheme: map
+      Draw Behind: false
+      Enabled: true
+      Name: BackMap
+      Topic: /back_map
+      Unreliable: false
+      Use Timestamp: false
+      Value: true
+    - Alpha: 0.699999988079071
+      Class: rviz/Map
       Color Scheme: costmap
       Draw Behind: false
       Enabled: true
@@ -151,10 +159,10 @@ Visualization Manager:
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Scale: 107.28184509277344
+      Scale: 80.70360565185547
       Target Frame: <Fixed Frame>
-      X: 2.6795389652252197
-      Y: 3.300504446029663
+      X: 3.403306484222412
+      Y: 3.536653995513916
     Saved: ~
 Window Geometry:
   Displays:
@@ -173,4 +181,4 @@ Window Geometry:
     collapsed: true
   Width: 1048
   X: 872
-  Y: 27
+  Y: 0
