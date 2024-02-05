@@ -4,7 +4,7 @@ from geometry_msgs.msg import Point
 from nav_msgs.msg import OccupancyGrid
 
 
-class GVHandler(object):
+class GVMap(object):
     def __init__(self, gv, model):
 
         rate = rospy.Rate(5)
@@ -41,9 +41,9 @@ class GVHandler(object):
         self.back_map_pub.publish(back_map)
 
         # publish map
-        self.pub_gv()
+        self.pub_gv_map()
 
-    def pub_gv(self):
+    def pub_gv_map(self):
         count = self.model.robot_count
         step = 100/(count+2)
         for i, m in enumerate(self.GV):

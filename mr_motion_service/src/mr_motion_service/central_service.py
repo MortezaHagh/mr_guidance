@@ -38,11 +38,11 @@ class Robot(object):
         self.start = {'node': self.start_node, 'key': np.inf*np.ones(2)}
         
 
-    # -------------------------------- InitRobotService -------------------------- #
+    # -------------------------------- CentralService -------------------------- #
 
 
-class InitRobotService(object):
-    def __init__(self, model, gv_obj):
+class CentralService(object):
+    def __init__(self, model, gv_map_obj):
 
         print("Initializing Central Service Server (init_robot_srv) for adding robots ... ")
         
@@ -54,7 +54,7 @@ class InitRobotService(object):
         self.up_vector_common = "/update_vector"
 
         # shared data
-        self.gv = gv_obj
+        self.gv = gv_map_obj
         self.model = model
 
         # GV update service server

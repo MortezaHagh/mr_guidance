@@ -27,10 +27,10 @@ class Results:
         #
         for k, v in paths.items():
             self.lens.append(round(self.cal_len(v), 2))
-            self.times.append(round(times[k][-1], 2))
+            self.times.append(round(times[k]["operation"], 2))
             self.angles.append(round(sum(angles[k]), 2))
             self.angles2.append(sum(angles[k]))
-            self.headings.append(round(self.cal_angle(v), 2))
+            self.headings.append(round(self.cal_headings(v), 2))    # change in robots heading based on waypoints
 
         self.total_len = round(sum(self.lens), 2)
         self.total_time = round(sum(self.times), 2)
@@ -48,17 +48,22 @@ class Results:
         hwading_data = {"headings": self.headings, "total_heading": self.total_headings}
         robot_count = {"robot_count": len(paths)}
 
+        all_data = {**final_data, **hwading_data, **robot_count}
+
         #
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('mr_motion_service')
         save_path = pkg_path + '/results/' + self.test_name
+        all_data
         with open(save_path, "w") as outfile:
-            json.dump(final_data, outfile, indent=2)
-            outfile.write("\n")
-        with open(save_path, "a") as outfile:
-            json.dump(hwading_data, outfile, indent=2)
-            outfile.write("\n")
-            json.dump(robot_count, outfile, indent=2)
+            json.dump(all_data, outfile, indent=2)
+        # with open(save_path, "w") as outfile:
+        #     json.dump(final_data, outfile, indent=2)
+        #     outfile.write("\n")
+        # with open(save_path, "a") as outfile:
+        #     json.dump(hwading_data, outfile, indent=2)
+        #     outfile.write("\n")
+        #     json.dump(robot_count, outfile, indent=2)
 
     def cal_len(self, p):
         path_len = 0
@@ -67,13 +72,13 @@ class Results:
             y1 = p[1][i]
             x2 = p[0][i+1]
             y2 = p[1][i+1]
-            path_len = path_len + self.distance(x1, x2, y1, y2)*self.path_unit
-        return path_len
+            path_len = path_len + self.distance(x1, x2, y1, y2)
+        return path_len*self.path_unit
 
     def distance(self, x1, x2, y1, y2):
         return round(np.sqrt((x1-x2)**2 + (y1-y2)**2), 2)
 
-    def cal_angle(self, p):
+    def cal_headings(self, p):
         thetas = [0]
         n = 1
         for i in range(len(p[0])-1):
@@ -87,6 +92,10 @@ class Results:
             if theta < 0:
                 theta = theta + 2*np.pi
             thetas.append(theta)
-        dif_theta = [abs(thetas[i+1]-thetas[i]) for i in range(len(thetas)-1)]
+        #
+        dif_theta = [abs(self.min_theta_diff(thetas[i+1], thetas[i])) for i in range(len(thetas)-1)]
         dif_theta = sum(dif_theta)
         return dif_theta
+
+    def min_theta_diff(self, a1, a2):
+        return np.arctan2(np.sin(a1-a2), np.cos(a1-a2))
