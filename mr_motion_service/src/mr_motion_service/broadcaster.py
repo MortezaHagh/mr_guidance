@@ -3,15 +3,15 @@
 import tf
 import rospy
 from nav_msgs.msg import Odometry
-from tf2_ros.static_transform_broadcaster import StaticTransformBroadcaster
 from geometry_msgs.msg import TransformStamped
+from tf2_ros.static_transform_broadcaster import StaticTransformBroadcaster
+
 
 class BroadCast:
     def __init__(self, ind):
         self.topic = "/r"+str(ind)+"/odom"
-        
+
         self.rate = rospy.Rate(10)
-        
         self.br = tf.TransformBroadcaster()
         msg = rospy.wait_for_message(self.topic, Odometry, 2)
         self.pose = msg.pose.pose.position
@@ -30,7 +30,6 @@ class BroadCast:
         #              rospy.Time.now(),
         #              self.topic,
         #              "odom")
-    
 
     def make_transforms(self):
         t = TransformStamped()
@@ -50,10 +49,9 @@ class BroadCast:
         self.tf_static_broadcaster.sendTransform(t)
 
 
-
-if __name__=="__main__":
+if __name__ == "__main__":
     rospy.init_node("broadcasters")
-    ids = [1,2,3,4]
+    ids = [1, 2, 3, 4]
     for i in ids:
         BroadCast(i)
     rospy.spin()

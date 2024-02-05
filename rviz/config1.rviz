@@ -60,158 +60,48 @@ Visualization Manager:
       Filter (whitelist): ""
       Frame Timeout: 15
       Frames:
-        All Enabled: false
+        All Enabled: true
         map:
           Value: true
         odom:
           Value: true
-        r0/base_footprint:
-          Value: true
-        r0/base_link:
-          Value: false
-        r0/caster_back_left_link:
-          Value: false
-        r0/caster_back_right_link:
-          Value: false
-        r0/imu_link:
-          Value: false
-        r0/odom:
-          Value: false
-        r0/wheel_left_link:
-          Value: false
-        r0/wheel_right_link:
-          Value: false
         r1/base_footprint:
           Value: true
-        r1/base_link:
-          Value: false
-        r1/caster_back_left_link:
-          Value: false
-        r1/caster_back_right_link:
-          Value: false
-        r1/imu_link:
-          Value: false
         r1/odom:
-          Value: false
-        r1/wheel_left_link:
-          Value: false
-        r1/wheel_right_link:
-          Value: false
+          Value: true
         r2/base_footprint:
           Value: true
-        r2/base_link:
-          Value: false
-        r2/caster_back_left_link:
-          Value: false
-        r2/caster_back_right_link:
-          Value: false
-        r2/imu_link:
-          Value: false
         r2/odom:
-          Value: false
-        r2/wheel_left_link:
-          Value: false
-        r2/wheel_right_link:
-          Value: false
+          Value: true
         r3/base_footprint:
           Value: true
-        r3/base_link:
-          Value: false
-        r3/caster_back_left_link:
-          Value: false
-        r3/caster_back_right_link:
-          Value: false
-        r3/imu_link:
-          Value: false
         r3/odom:
-          Value: false
-        r3/wheel_left_link:
-          Value: false
-        r3/wheel_right_link:
-          Value: false
+          Value: true
         r4/base_footprint:
-          Value: false
-        r4/base_link:
-          Value: false
-        r4/caster_back_left_link:
-          Value: false
-        r4/caster_back_right_link:
-          Value: false
-        r4/imu_link:
-          Value: false
+          Value: true
         r4/odom:
-          Value: false
+          Value: true
       Marker Alpha: 1
       Marker Scale: 1
       Name: TF
-      Show Arrows: true
+      Show Arrows: false
       Show Axes: true
       Show Names: true
       Tree:
         map:
           odom:
-            r0/odom:
-              r0/base_footprint:
-                r0/base_link:
-                  r0/caster_back_left_link:
-                    {}
-                  r0/caster_back_right_link:
-                    {}
-                  r0/imu_link:
-                    {}
-                  r0/wheel_left_link:
-                    {}
-                  r0/wheel_right_link:
-                    {}
             r1/odom:
               r1/base_footprint:
-                r1/base_link:
-                  r1/caster_back_left_link:
-                    {}
-                  r1/caster_back_right_link:
-                    {}
-                  r1/imu_link:
-                    {}
-                  r1/wheel_left_link:
-                    {}
-                  r1/wheel_right_link:
-                    {}
+                {}
             r2/odom:
               r2/base_footprint:
-                r2/base_link:
-                  r2/caster_back_left_link:
-                    {}
-                  r2/caster_back_right_link:
-                    {}
-                  r2/imu_link:
-                    {}
-                  r2/wheel_left_link:
-                    {}
-                  r2/wheel_right_link:
-                    {}
+                {}
             r3/odom:
               r3/base_footprint:
-                r3/base_link:
-                  r3/caster_back_left_link:
-                    {}
-                  r3/caster_back_right_link:
-                    {}
-                  r3/imu_link:
-                    {}
-                  r3/wheel_left_link:
-                    {}
-                  r3/wheel_right_link:
-                    {}
+                {}
             r4/odom:
-              {}
-        r4/base_footprint:
-          r4/base_link:
-            r4/caster_back_left_link:
-              {}
-            r4/caster_back_right_link:
-              {}
-            r4/imu_link:
-              {}
+              r4/base_footprint:
+                {}
       Update Interval: 0
       Value: true
     - Alpha: 0.699999988079071
@@ -261,7 +151,7 @@ Visualization Manager:
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Scale: 85.52442932128906
+      Scale: 107.28184509277344
       Target Frame: <Fixed Frame>
       X: 2.6795389652252197
       Y: 3.300504446029663

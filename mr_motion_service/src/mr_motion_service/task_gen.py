@@ -14,7 +14,7 @@ class Tasks:
         model = CreateModel(map_id=-1)
 
         nodes = list(range(model.nodes.count))
-        free_nodes = list(set(nodes)-set(model.obst.nodes))
+        free_nodes = list(set(nodes)-set(model.obsts.nodes))
 
         NN = N + 1
         rand_nodes = random.sample(free_nodes, NN)

@@ -4,8 +4,9 @@ import json
 import rospkg
 import numpy as np
 
+
 class Results:
-    def __init__(self, paths, times, times1, times2, angles, path_unit, test_id):
+    def __init__(self, paths, times, angles, path_unit, test_id, times1=None, times2=None):
         self.paths = paths
         self.times = times
         self.times1 = times1
@@ -27,24 +28,24 @@ class Results:
         for k, v in paths.items():
             self.lens.append(round(self.cal_len(v), 2))
             self.times.append(round(times[k][-1], 2))
-            self.angles.append(round(angles[k], 2))
-            self.angles2.append(angles[k])
+            self.angles.append(round(sum(angles[k]), 2))
+            self.angles2.append(sum(angles[k]))
             self.headings.append(round(self.cal_angle(v), 2))
-        
+
         self.total_len = round(sum(self.lens), 2)
-        self.total_time = round(sum(self.times),2)
+        self.total_time = round(sum(self.times), 2)
         self.operation_time = max(self.times)
         self.total_angle = [round(sum(self.angles2), 2)]
-        self.total_angle.append(round(180*self.total_angle[0]/np.pi, 2)) 
+        self.total_angle.append(round(180*self.total_angle[0]/np.pi, 2))
         self.total_headings = [round(sum(self.headings), 2)]
-        self.total_headings.append(round(180*self.total_headings[0]/np.pi, 2)) 
+        self.total_headings.append(round(180*self.total_headings[0]/np.pi, 2))
 
-        # 
-        final_data = {"lens":self.lens, "times": self.times, "total_time": self.total_time, 
-                      "total_len": self.total_len, "operation_time":self.operation_time, 
+        #
+        final_data = {"lens": self.lens, "times": self.times, "total_time": self.total_time,
+                      "total_len": self.total_len, "operation_time": self.operation_time,
                       "angles": self.angles, "total_angle": self.total_angle}
 
-        hwading_data = {"headings":self.headings, "total_heading":self.total_headings} 
+        hwading_data = {"headings": self.headings, "total_heading": self.total_headings}
         robot_count = {"robot_count": len(paths)}
 
         #
@@ -59,7 +60,6 @@ class Results:
             outfile.write("\n")
             json.dump(robot_count, outfile, indent=2)
 
-
     def cal_len(self, p):
         path_len = 0
         for i in range(len(p[0])-1):
@@ -69,7 +69,6 @@ class Results:
             y2 = p[1][i+1]
             path_len = path_len + self.distance(x1, x2, y1, y2)*self.path_unit
         return path_len
-    
 
     def distance(self, x1, x2, y1, y2):
         return round(np.sqrt((x1-x2)**2 + (y1-y2)**2), 2)
@@ -84,11 +83,10 @@ class Results:
             y2 = p[1][i+1]
             dx = x2-x1
             dy = y2-y1
-            theta = round(np.arctan2(dy, dx),2)
-            if theta<0:
+            theta = round(np.arctan2(dy, dx), 2)
+            if theta < 0:
                 theta = theta + 2*np.pi
             thetas.append(theta)
         dif_theta = [abs(thetas[i+1]-thetas[i]) for i in range(len(thetas)-1)]
         dif_theta = sum(dif_theta)
         return dif_theta
-

@@ -4,7 +4,7 @@ import json
 import rospy
 import rospkg
 from copy import copy
-from results import Results
+from cal_results import Results
 from spawn_map import Spawning
 from gv_handle import GVHandler
 from send_goals import SendGoal
@@ -60,11 +60,11 @@ class InitMain(object):
 
     def initialize(self):
         # result
-        self.test_id = 22
+        self.test_id = 1
         self.test_name = "T" + str(self.test_id)
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('mr_motion_service')
-        self.result_path = pkg_path + "/results/Test1"
+        self.result_path = pkg_path + "/results/Test1/"
         self.dir_fig = self.result_path + self.test_name + "/mdsl_paths"
         self.dir_time = self.result_path + self.test_name + "/mdsl_times.json"
         self.dir_path = self.result_path + self.test_name + "/mdsl_paths.json"
@@ -106,14 +106,13 @@ class InitMain(object):
             self.res_times[i] = ac.time
             self.res_angles[i] = ac.z
 
-        Results(self.res_paths, self.res_times, self.res_angles,
-                self.settings.path_unit, self.test_id)
+        Results(self.res_paths, self.res_times, self.res_angles, self.settings.path_unit, self.test_id)
         self.data()
         self.plotting()
 
     def data(self):
-        with open(self.dir_path, "w") as outfile:
-            json.dump(self.res_paths, outfile)
+        # with open(self.dir_path, "w") as outfile:
+        #     json.dump(self.res_paths, outfile)
         with open(self.dir_time, "w") as outfile:
             json.dump(self.res_times, outfile)
 

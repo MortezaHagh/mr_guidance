@@ -1,7 +1,7 @@
 import rospy
-import actionlib
 from geometry_msgs.msg import Point
-from nav_msgs.msg import OccupancyGrid 
+from nav_msgs.msg import OccupancyGrid
+
 
 class GVHandler(object):
     def __init__(self, gv, model):
@@ -13,8 +13,8 @@ class GVHandler(object):
         map = OccupancyGrid()
         map.header.frame_id = "map"
         map.info.width = model.map.nx
-        map.info.height = model.map.ny    
-        map.info.origin.position = Point(-0.25,-0.25,0) 
+        map.info.height = model.map.ny
+        map.info.origin.position = Point(-0.25, -0.25, 0)
         map.info.origin.orientation.w = 1
         map.info.resolution = 0.5
         msize = model.map.nx * model.map.ny
@@ -23,17 +23,15 @@ class GVHandler(object):
         self.map = map
         self.map_pub = rospy.Publisher("/map", OccupancyGrid, queue_size=10)
 
-        
-
     def pub_gv(self):
         count = self.model.robot_count
         step = 100/(count+2)
         for i, m in enumerate(self.GV):
-            if m==-1:
-                self.map.data[i]=100
-            elif m==0:
-                self.map.data[i]=0
+            if m == -1:
+                self.map.data[i] = 100
+            elif m == 0:
+                self.map.data[i] = 0
             else:
                 self.map.data[i] = int(round((self.model.GVcolor[i]+1)*step))
-                
+
         self.map_pub.publish(self.map)

@@ -2,7 +2,12 @@ import json
 
 
 class Config:
-    def __init__(self):
+    def __init__(self, cfg_name=None):
+        if cfg_name is None:
+            self.config_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Config/config.json"
+        else:
+            self.config_path = cfg_name
+
         self.method = "mdsl"
         self.id = 20
         self.map_id = 5
@@ -33,13 +38,8 @@ class Config:
 
         self.load_json()
 
-    def load_json(self, cfg_name=None):
-        if cfg_name is None:
-            config_path = "/home/morteza/mo_ws/src/mr_guidance/mrpp_dsl/Config/config.json"
-        else:
-            config_path = cfg_name
-
-        with open(config_path, "r") as f:
+    def load_json(self):
+        with open(self.config_path, "r") as f:
             configs = json.load(f)
         self.method = configs["method"]
         self.id = configs["id"]

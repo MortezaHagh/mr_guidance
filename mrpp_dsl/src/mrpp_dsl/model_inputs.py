@@ -68,7 +68,10 @@ class ModelInputs():
         # map_f_test_visualize
         # map_f_warehouse_1
         # map_f_warehouse_2
-        # map_f_now
+        # map_f_now\
+
+        #
+        self.ids = [i+1 for i in range(self.robot_count)]
 
         # start time
         if self.ts is None:

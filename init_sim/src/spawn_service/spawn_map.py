@@ -71,8 +71,7 @@ for i in range(obstacles['count']):
     pose = Point(x=obstacles['x'][i], y=obstacles['y'][i], z=0)
     init_pose = Pose(pose, Quaternion())
     model_name = name+str(i)
-    spawn_obst(model_name, model_file, model_namespace,
-               init_pose, reference_frame)
+    spawn_obst(model_name, model_file, model_namespace, init_pose, reference_frame)
     rospy.sleep(0.2)
 
 
