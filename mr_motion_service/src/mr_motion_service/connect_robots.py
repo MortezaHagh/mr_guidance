@@ -4,7 +4,7 @@ import rospy
 from mr_motion_service.srv import InitRobot, InitRobotRequest
 
 
-def call_init_service(ids):
+def connect_robots_to_central(ids):
     rate = rospy.Rate(5)
 
     # call services

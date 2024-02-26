@@ -3,17 +3,17 @@
 import json
 import rospy
 import rospkg
-from copy import copy
+# from copy import copy
 from gv_map import GVMap
+from plotter import Plotter
 from cal_results import Results
 from spawn_map import Spawning
 from send_goals import SendGoal
 from broadcaster import BroadCast
 import matplotlib.pyplot as plt
-from plotter import Plotter
 from mrpp_dsl.config import Config
-from call_init_services import call_init_service
 from central_service import CentralService
+from connect_robots import connect_robots_to_central
 from mrpp_dsl.create_mrdsl_model import CreateDstarLiteModel
 
 
@@ -47,7 +47,7 @@ class InitMain(object):
         # self.tf_broadcasters()
 
         # calling services
-        call_init_service(self.model.robots_i.ids)
+        connect_robots_to_central(self.model.robots_i.ids)
 
         # send goals
         self.clients = SendGoal(self.model.robots_i)
