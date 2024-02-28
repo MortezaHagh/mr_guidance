@@ -54,7 +54,6 @@ class Results:
         rospack = rospkg.RosPack()
         pkg_path = rospack.get_path('mr_motion_service')
         save_path = pkg_path + '/results/' + self.test_name
-        all_data
         with open(save_path, "w") as outfile:
             json.dump(all_data, outfile, indent=2)
         # with open(save_path, "w") as outfile:

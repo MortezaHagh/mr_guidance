@@ -5,7 +5,7 @@ Panels:
     Property Tree Widget:
       Expanded:
         - /Global Options1
-        - /Status1
+        - /TF1
         - /TF1/Frames1
       Splitter Ratio: 0.5
     Tree Height: 719
@@ -58,27 +58,87 @@ Visualization Manager:
       Filter (whitelist): ""
       Frame Timeout: 15
       Frames:
-        All Enabled: true
+        All Enabled: false
         map:
           Value: true
         odom:
           Value: true
+        r0/base_footprint:
+          Value: true
+        r0/base_link:
+          Value: false
+        r0/caster_back_left_link:
+          Value: false
+        r0/caster_back_right_link:
+          Value: false
+        r0/imu_link:
+          Value: false
+        r0/odom:
+          Value: false
+        r0/wheel_left_link:
+          Value: false
+        r0/wheel_right_link:
+          Value: false
         r1/base_footprint:
           Value: true
+        r1/base_link:
+          Value: false
+        r1/caster_back_left_link:
+          Value: false
+        r1/caster_back_right_link:
+          Value: false
+        r1/imu_link:
+          Value: false
         r1/odom:
-          Value: true
+          Value: false
+        r1/wheel_left_link:
+          Value: false
+        r1/wheel_right_link:
+          Value: false
         r2/base_footprint:
           Value: true
+        r2/base_link:
+          Value: false
+        r2/caster_back_left_link:
+          Value: false
+        r2/caster_back_right_link:
+          Value: false
+        r2/imu_link:
+          Value: false
         r2/odom:
-          Value: true
+          Value: false
+        r2/wheel_left_link:
+          Value: false
+        r2/wheel_right_link:
+          Value: false
         r3/base_footprint:
           Value: true
+        r3/base_link:
+          Value: false
+        r3/caster_back_left_link:
+          Value: false
+        r3/caster_back_right_link:
+          Value: false
+        r3/imu_link:
+          Value: false
         r3/odom:
-          Value: true
+          Value: false
+        r3/wheel_left_link:
+          Value: false
+        r3/wheel_right_link:
+          Value: false
         r4/base_footprint:
           Value: true
+        r4/base_link:
+          Value: false
+        r4/caster_back_left_link:
+          Value: false
+        r4/caster_back_right_link:
+          Value: false
+        r4/imu_link:
+          Value: false
         r4/odom:
-          Value: true
+          Value: false
       Marker Alpha: 1
       Marker Scale: 1
       Name: TF
@@ -88,18 +148,68 @@ Visualization Manager:
       Tree:
         map:
           odom:
+            r0/odom:
+              r0/base_footprint:
+                r0/base_link:
+                  r0/caster_back_left_link:
+                    {}
+                  r0/caster_back_right_link:
+                    {}
+                  r0/imu_link:
+                    {}
+                  r0/wheel_left_link:
+                    {}
+                  r0/wheel_right_link:
+                    {}
             r1/odom:
               r1/base_footprint:
-                {}
+                r1/base_link:
+                  r1/caster_back_left_link:
+                    {}
+                  r1/caster_back_right_link:
+                    {}
+                  r1/imu_link:
+                    {}
+                  r1/wheel_left_link:
+                    {}
+                  r1/wheel_right_link:
+                    {}
             r2/odom:
               r2/base_footprint:
-                {}
+                r2/base_link:
+                  r2/caster_back_left_link:
+                    {}
+                  r2/caster_back_right_link:
+                    {}
+                  r2/imu_link:
+                    {}
+                  r2/wheel_left_link:
+                    {}
+                  r2/wheel_right_link:
+                    {}
             r3/odom:
               r3/base_footprint:
-                {}
+                r3/base_link:
+                  r3/caster_back_left_link:
+                    {}
+                  r3/caster_back_right_link:
+                    {}
+                  r3/imu_link:
+                    {}
+                  r3/wheel_left_link:
+                    {}
+                  r3/wheel_right_link:
+                    {}
             r4/odom:
-              r4/base_footprint:
-                {}
+              {}
+        r4/base_footprint:
+          r4/base_link:
+            r4/caster_back_left_link:
+              {}
+            r4/caster_back_right_link:
+              {}
+            r4/imu_link:
+              {}
       Update Interval: 0
       Value: true
     - Alpha: 0.699999988079071
@@ -181,4 +291,4 @@ Window Geometry:
     collapsed: true
   Width: 1048
   X: 872
-  Y: 0
+  Y: 27
