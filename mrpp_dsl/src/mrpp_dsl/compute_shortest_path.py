@@ -1,7 +1,25 @@
 import numpy as np
-from mrpp_dsl.top_key import top_key
-from mrpp_dsl.compare_keys import compare_keys
-from mrpp_dsl.update_vertex import update_vertex
+from mrpp_dsl.update import update_vertex
+
+
+def top_key(open):
+
+    keys = np.array([[np.random.rand(1)[-1], op.key[1], op.key[0]] for op in open.list])
+    ind = np.lexsort(keys.T)
+    top_node = open.list[ind[0]]
+    top_node.ind = ind[0]
+
+    return top_node
+
+
+def compare_keys(key1, key2):
+    result = True
+    if key1[0] > key2[0]:
+        result = False
+    elif key1[0] == key2[0]:
+        if key1[1] >= key2[1]:
+            result = False
+    return result
 
 
 def compute_shortest_path(open, robot, model):

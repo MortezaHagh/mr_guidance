@@ -1,0 +1,2 @@
+id,method,succ,nr,max_indep,max_steps,total_steps,proc_time,t_time_steps,m_i_p_time,total_smoothness,total_turns,total_length,succ_perc
+20,mdsl,0,5,0.0,43.2,120.4,0.1639,42.2,0.0,3816.0,42.4,114.9,1.0

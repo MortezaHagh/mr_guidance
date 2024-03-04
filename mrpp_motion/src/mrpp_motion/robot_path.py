@@ -1,6 +1,9 @@
 #! /usr/bin/env python
 import numpy as np
-from mrpp_dsl.main_time import main  # main_time, main, main_0
+from copy import deepcopy
+from mrpp_dsl.config import Config
+from mrpp_dsl.mrpp_class_motion import MRPP
+from mrpp_dsl.create_mrdsl_model import CreateDstarLiteModel
 
 
 def remove_wait(paths):
@@ -26,15 +29,15 @@ def modify_path(paths):
             flag = False
             if i < len(p.actions)-1 and p.actions[i] == 'move' and p.actions[i+1] == 'move':
                 flag = True
-
             elif i < len(p.actions)-1 and (p.actions[i] in ['wait', 'turn']) and p.actions[i+1] == 'move':
                 inds.append(i)
                 flag = True
             else:
                 inds.append(i)
                 i += 1
+
             if flag:
-                while(i < len(p.actions)-1 and p.actions[i+1] == 'move'):
+                while (i < len(p.actions)-1 and p.actions[i+1] == 'move'):
                     i += 1
                 inds.append(i)
                 i += 1
@@ -43,7 +46,7 @@ def modify_path(paths):
         paths[r].x = paths[r].x[inds]
         paths[r].y = paths[r].y[inds]
         paths[r].nodes = paths[r].nodes[inds]
-        paths[r].times = paths[r].times[inds]
+        # paths[r].times = paths[r].times[inds]
         paths[r].actions = paths[r].actions[inds]
         paths[r].headings_rad = paths[r].headings_rad[inds]
 
@@ -52,15 +55,22 @@ def modify_path(paths):
 
 def robot_path(model, path_strategy="", path_unit=0.5):
 
-    # path coords, nodes, directionsby main
-    [paths, times, robot_count] = main(model)
+    # model
+    settings = Config()
+    model = CreateDstarLiteModel(settings)
+
+    # # mrpp dstar lite
+    # [paths, iters_proc_time] = main(model)
+    mrpp_obj = MRPP(model)
+
+    paths = mrpp_obj.paths
+    robot_count = model.robot_count
 
     # modify paths
     paths = modify_path(paths)
     # paths = remove_wait(paths)
 
     if not path_strategy == "summery":
-        # return main path
         for p in paths:
             p.x = p.x * path_unit
             p.y = p.y * path_unit
@@ -88,18 +98,13 @@ def robot_path(model, path_strategy="", path_unit=0.5):
 
 
 if __name__ == '__main__':
-    from mrpp_dsl.create_mrdsl_model import CreateDstarLiteModel
-    setting = {'adj_type': '4adj', 'dist_type': 'manhattan', 'dist_type2': 'manhattan',
-               'expand_method': 'heading', 'res_len': 4, 'pred_len': 1000, 'edge_time': 6, 'map_id': 4}
-    model = CreateDstarLiteModel(setting)
     path_unit = 0.5
     path_strategy = ""  # summery
-    [paths, robot_count] = robot_path(model, path_strategy, path_unit)
-    print('------------\n', 'paths are ready\n', '------------')
+    [paths, robot_count] = robot_path(path_strategy, path_unit)
 
-    # print(paths[1].headings_rad)
+    print(paths[0].nodes)
     print(paths[0].actions)
-    print(paths[0].times)
-    # print(paths[1].nodes)
+    # print(paths[1].headings_rad)
+    # print(paths[0].times)
     # print(paths[1].x)
     # print(paths[1].y)

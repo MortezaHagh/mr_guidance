@@ -2,9 +2,6 @@
 
 import rospy
 import actionlib
-import numpy as np
-from nav_msgs.msg import Odometry
-from geometry_msgs.msg import Twist
 from waypoint_track_2 import WayPointsTrack
 from mrpp_motion.msg import MotionAction, MotionResult, MotionFeedback
 

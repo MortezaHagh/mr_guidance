@@ -16,7 +16,7 @@ class Params(object):
         self.cmd_topic = '/cmd_vel'
         self.path_strategy = ""  # summery
         self.angular_max_speed = 1.0  # 0.8
-        self.linear_max_speed = 0.2  # 0.15
+        self.linear_max_speed = 0.5  # 0.15
         self.angular_min_speed = 0.0
         self.linear_min_speed = 0.0
         self.dis_tresh = 0.05

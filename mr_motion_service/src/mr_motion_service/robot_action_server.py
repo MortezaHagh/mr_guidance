@@ -25,7 +25,7 @@ class InitRobotAcion(object):
         self.x = []
         self.y = []
         self.z = []
-        self.time = [0, 0, 0]
+        self.time = {"start": 0, "end": 0, "operation": 0}
         self.time1 = []
         self.time2 = []
         self.task_count = 0
@@ -69,7 +69,7 @@ class InitRobotAcion(object):
     def goal_callback(self, goal):
 
         print(self.name_s + ": Robot Action Server (" + self.action_name + ") is called.")
-        self.task_count +=1
+        self.task_count += 1
 
         # goal received
         self.robot.xt = goal.xt
@@ -87,7 +87,7 @@ class InitRobotAcion(object):
         self.robot.mission = True
 
         # start timer
-        self.time[0] = rospy.get_time()
+        self.time["start"] = rospy.get_time()
         self.time1.append(rospy.get_time())
 
         p1 = ppoint()
@@ -96,21 +96,20 @@ class InitRobotAcion(object):
         p1.theta = self.robot.heading
         p1.node = self.robot.start_node
         self.wp.set_start(p1, self.counter)
-        self.counter +=1
-    
+        self.counter += 1
 
         # motion planning   # --------------------------------------------------------------
         mp = MotionPlanning(self.model, self.gv, self.robot, self.action_params)
         success = mp.is_reached
-        # self.x.append(mp.x) 
-        # self.y.append(mp.y) 
-        # self.z.append([mp.z]) 
+        # self.x.append(mp.x)
+        # self.y.append(mp.y)
+        # self.z.append([mp.z])
 
         del mp
 
         # time
-        self.time[1] = rospy.get_time()
-        self.time[2] = round(self.time[1] - self.time[0], 2)
+        self.time["end"] = rospy.get_time()
+        self.time["operation"] = round(self.time["end"] - self.time["start"], 2)
         self.time2.append(rospy.get_time())
 
         try:

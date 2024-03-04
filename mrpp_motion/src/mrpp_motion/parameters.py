@@ -48,8 +48,3 @@ class Params(object):
         self.dis_tresh = 0.10
         self.ang_tresh = 0.05
         self.name_space = 'cynor'
-
-        # self.angular_max_speed = 0.2
-        # self.linear_max_speed = 0.3
-        # self.dis_tresh = 0.07
-        # self.ang_tresh = 0.1

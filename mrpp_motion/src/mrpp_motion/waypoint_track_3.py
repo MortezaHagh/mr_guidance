@@ -1,8 +1,8 @@
 #! /usr/bin/bash python
 
 import tf
-import rospy
 import time
+import rospy
 from math import hypot, atan, atan2, sin, cos
 import numpy as np
 from nav_msgs.msg import Odometry, Path
@@ -38,8 +38,7 @@ class WayPointsTrack():
         rospy.on_shutdown(self.shutdown)
 
         # /cmd_vel puplisher
-        self.cmd_vel = rospy.Publisher(
-            init_params.cmd_topic, Twist, queue_size=5)
+        self.cmd_vel = rospy.Publisher(init_params.cmd_topic, Twist, queue_size=5)
 
         # /ti/path publisher (for diagnostics)
         self.path_publisher = rospy.Publisher(f'{init_params.name_space}/path', Path, queue_size=10)
@@ -167,8 +166,7 @@ class WayPointsTrack():
         rospy.loginfo(self.action_name + " WayPointsTrack, checking topic ...")
         while self.topic_msg is None:
             try:
-                self.topic_msg = rospy.wait_for_message(
-                    self.topic, self.topic_type, timeout=3.0)
+                self.topic_msg = rospy.wait_for_message(self.topic, self.topic_type, timeout=3.0)
                 rospy.logdebug(self.action_name +
                                " WayPointsTrack, current topic is ready => " + str(self.topic_msg))
             except:
@@ -179,8 +177,7 @@ class WayPointsTrack():
 
     def get_odom(self, odom):
         quaternion = odom.pose.pose.orientation
-        orientation = euler_from_quaternion(
-            [quaternion.x, quaternion.y, quaternion.z, quaternion.w])
+        orientation = euler_from_quaternion([quaternion.x, quaternion.y, quaternion.z, quaternion.w])
         self.orientation = orientation[2]
         # print(np.rad2deg(self.orientation))
         self.position = odom.pose.pose.position

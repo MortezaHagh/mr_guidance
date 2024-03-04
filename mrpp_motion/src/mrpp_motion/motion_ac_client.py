@@ -1,22 +1,21 @@
 import rospy
 import actionlib
 from geometry_msgs.msg import Pose2D
-from mrpp_motion.msg import MotionAction, MotionGoal, MotionResult
+from mrpp_motion.msg import MotionAction, MotionGoal
 
 
 class Client():
 
     def __init__(self, action_name, path, path_unit):
-        self.path = path
         print(path)
+        self.path = path
         self.path_unit = 1
         self.action_name = action_name
         self.client()
 
     def client(self):
         rospy.loginfo("client, waiting for action server")
-        self.client_obj = actionlib.SimpleActionClient(
-            self.action_name, MotionAction)
+        self.client_obj = actionlib.SimpleActionClient(self.action_name, MotionAction)
         self.client_obj.wait_for_server()
 
         # creating pose2D array from path data
@@ -52,8 +51,7 @@ class Client():
         goal.actions = action_array
         goal.time = time_array
 
-        rospy.loginfo(self.action_name +
-                      " client, sending goal to action server")
+        rospy.loginfo(self.action_name + " client, sending goal to action server")
         self.client_obj.send_goal(goal)
 
 

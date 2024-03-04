@@ -1,8 +1,6 @@
-# pyright: reportMissingImports=false
-
 import numpy as np
 from mr_utils import TopNode
-from mrpp_dsl.distance import distance
+from mrpp_dsl.utils import distance
 
 
 def update_vertex(gv, robot, model, update_list):

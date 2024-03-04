@@ -1,11 +1,9 @@
 #! /usr/bin/env python
 
-# pyright: reportMissingImports=false
-
 import rospy
 import numpy as np
 from mr_utils import TopNode
-from mrpp_dsl.distance import distance
+from mrpp_dsl.utils import distance
 from mr_motion_service.srv import UpdateVector, UpdateVectorResponse
 
 
