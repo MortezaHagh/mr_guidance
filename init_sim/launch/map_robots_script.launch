@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <launch>
 
-  <include file="$(find init_sim)/launch/empty_world_complete.launch"> 
+  <include file="$(find init_sim)/launch/empty_world_complete.launch">
     <arg name="world_name" value="$(find init_sim)/worlds/empty_world.world" />
     <arg name="paused" value="false" />
     <arg name="use_sim_time" value="true" />
@@ -11,12 +11,13 @@
   </include>
 
   <!-- Load RVIZ -->
-  <node pkg="rviz" type="rviz" name="rviz" required="true" args="-d /home/morteza/mo_ws/src/mr_guidance/rviz/config1.rviz" />
-  
-  
-  <node pkg="init_sim" type="spawn_map.py" name="spawn_multi_robots_srv" output="screen"/>
+  <node pkg="rviz" type="rviz" name="rviz" required="true"
+    args="-d /home/morteza/mo_ws/src/mr_guidance/rviz/config1.rviz" />
 
-  <include file="$(find init_sim)/launch/states_publisher.launch"/> 
-  <include file="$(find init_sim)/launch/static_transforms.launch"/> 
+
+  <node pkg="init_sim" type="spawn_map.py" name="spawn_multi_robots_srv" output="screen" />
+
+  <include file="$(find init_sim)/launch/states_publishers.launch" />
+  <include file="$(find init_sim)/launch/static_transforms.launch" />
 
 </launch>

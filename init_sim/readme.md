@@ -2,15 +2,14 @@
 
 Initialize gazebo world including robots and obstacles (cylinders)
 
-based on three methods:
+Inputs based on three methods:
 
-- by user (custom)
-- from database
+- by user (custom script)
 - from json file
 
 ## Methods
 
-single_sys, single_custome, multi_sys, multi_custome, multi_json
+single_sys, single_custome, multi_custome, multi_json
 
 # Directories
 
@@ -21,9 +20,8 @@ single_sys, single_custome, multi_sys, multi_custome, multi_json
 
 # scripts
 
-src/ spawn_1_script
-
-src/ spawn_2_service *
+- src/ spawn_1_script
+- src/ spawn_2_service *
 
 #
 

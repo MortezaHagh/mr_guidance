@@ -3,14 +3,14 @@
 import rospy
 import rospkg
 from spawn_robot import SpawnModel
-from initialize_sc import Initialize
+from initialize_sc import SimWorldData
 
 # # settings
 path_unit = 0.5
 
-# # get data
-init_obj = Initialize(path_unit)
-robots_initial = init_obj.robots_initial
+# # get simulation data
+init_obj = SimWorldData(path_unit)
+robots_initial = init_obj.robots_poses
 robots_count = init_obj.robots_count
 
 # start node

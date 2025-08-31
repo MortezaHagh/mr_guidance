@@ -1,13 +1,13 @@
 #! /usr/bin/env python
 
 # import tf
-import json
+# import json
 import rospy
 import rospkg
 from gazebo_msgs.srv import SpawnModel
 from geometry_msgs.msg import Pose, Point, Quaternion
 
-
+# initialize ROS node
 rospy.init_node("spawn_obstacles")
 rospack = rospkg.RosPack()
 pkg_path = rospack.get_path('init_sim')
@@ -25,7 +25,7 @@ obst_y = [1, 2, 3]
 # obst_x = obstacles['x']
 # obst_y = obstacles['y']
 
-# spawn sercice
+# spawn service
 print("Waiting for gazebo services...")
 rospy.wait_for_service("gazebo/spawn_sdf_model")
 spawn_model = rospy.ServiceProxy("gazebo/spawn_sdf_model", SpawnModel)

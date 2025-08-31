@@ -1,5 +1,11 @@
 <?xml version="1.0"?>
 <launch>
+
+  <!-- <include file="$(find gazebo_ros)/launch/empty_world.launch">
+  <arg name="world_name" value="$(find pf_gazebo_simulation)/worlds/$(arg world_name)"/>
+  <arg name="gui" value="$(arg gui)"/>
+  </include> -->
+
   <include file="$(find init_sim)/launch/empty_world_complete.launch">
     <arg name="world_name" value="$(find init_sim)/worlds/empty_world.world" />
 
@@ -10,7 +16,6 @@
     <arg name="debug" value="false" />
   </include>
 
-  <node pkg="rviz" type="rviz" name="rviz" required="true"
-    args="-d $(find init_sim)/rviz/config-i1.rviz" />
+  <node pkg="rviz" type="rviz" name="rviz" required="true" args="-d $(find init_sim)/rviz/config-i1.rviz" />
 
 </launch>
